@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El presupuesto como un plano: vallas, bolsas y transferencias</title>
+<style>
+:root{
+  --paper:#edf2f0; --sheet:#ffffff; --ink:#14213d; --soft:#5b6b7f; --grid:#c9d3d0;
+  --fence:#2f3bd1; --fence-soft:rgba(47,59,209,.07); --coin:#e0a100; --coin-dark:#8a6200;
+  --ok:#1f8a5b; --ok-soft:#dff3ea; --mid:#b86e00; --mid-soft:#fff0d6; --bad:#c81d35; --bad-soft:#fde3e7;
+  --lock:#7a2fb3; --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#0f1720; --sheet:#16212c; --ink:#e6edf3; --soft:#9fb0c0; --grid:#2b3a48;
+  --fence:#8f98ff; --fence-soft:rgba(143,152,255,.10); --coin:#f2c230; --coin-dark:#7a5a00;
+  --ok:#4fd39a; --ok-soft:#11301f; --mid:#ffb547; --mid-soft:#352510; --bad:#ff6b80; --bad-soft:#3a1720; --lock:#c79bff;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans)}
+main{max-width:820px;margin:0 auto;padding:28px 16px 70px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,4.6vw,2.6rem);line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
+h2{font-family:var(--serif);font-weight:600;font-size:1.55rem;margin:44px 0 8px}
+.intro{color:var(--soft);max-width:62ch;margin:0 0 20px}
+:focus-visible{outline:3px solid var(--fence);outline-offset:2px;border-radius:6px}
+button,select,input{font:inherit;color:var(--ink)}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--grid);background:var(--sheet);padding:8px 14px}
+button.main{background:var(--fence);border-color:var(--fence);color:#fff;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+/* escenario */
+.stage-wrap{overflow-x:auto;background:var(--sheet);border:1.5px solid var(--grid);border-radius:16px;-webkit-overflow-scrolling:touch}
+.stage{position:relative;width:766px;height:542px;margin:0 auto}
+.hint{display:none;font-size:.8rem;color:var(--soft);margin:6px 2px 0}
+@media (max-width:800px){.hint{display:block}}
+.hdr{position:absolute;font-size:12px;line-height:1.2;color:var(--soft);display:flex;flex-direction:column;justify-content:center}
+.hdr b{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ink);font-size:13px}
+.hdr.col{text-align:center;align-items:center}
+.hdr.row{padding-left:10px}
+.hdr .d{color:var(--fence);font-weight:900}
+.axis{position:absolute;font-size:11px;font-weight:700;color:var(--soft)}
+.cell{position:absolute;display:grid;place-items:center;border-radius:8px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;transition:background .4s,opacity .4s,box-shadow .4s,color .4s}
+.cell.has{background:var(--paper);border:1px solid var(--grid)}
+.cell.hole{border:1.5px dashed var(--grid);color:transparent}
+.cell.neg{color:var(--bad)}
+.cell.target{box-shadow:0 0 0 3px var(--coin);z-index:3}
+.cell.origin{box-shadow:0 0 0 3px var(--mid);z-index:3}
+.cell.dim{opacity:.28}
+.cell.born{border:2px dashed var(--ok);background:var(--ok-soft);color:var(--ok)}
+.cell .tag{position:absolute;top:2px;right:4px;font-size:10px;font-weight:800;color:var(--lock)}
+.cell .tag.sup{color:var(--mid)}
+.fence{position:absolute;border:3px solid var(--fence);background:var(--fence-soft);border-radius:12px;transition:left .7s ease,top .7s ease,width .7s ease,height .7s ease,opacity .5s,border-color .4s,background .4s;pointer-events:none;z-index:1}
+.fence.red{border-color:var(--bad);background:rgba(200,29,53,.07)}
+.fence.green{border-color:var(--ok);background:rgba(31,138,91,.08)}
+.fence.faded{opacity:.25}
+.fence.lockf{border:3px dashed var(--lock);background:transparent;z-index:2}
+.pill{position:absolute;right:8px;top:-13px;background:var(--fence);color:#fff;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:99px;white-space:nowrap;transition:opacity .4s}
+.fence.red .pill{background:var(--bad)} .fence.green .pill{background:var(--ok)}
+.fence.lockf .pill{background:var(--lock)}
+.coin{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe58a,var(--coin) 60%,var(--coin-dark));box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:6;opacity:0;transition:transform 1.4s cubic-bezier(.45,0,.2,1),opacity .3s;display:grid;place-items:center;font-size:12px;font-weight:900;color:#4a3600}
+.stamp{position:absolute;z-index:7;padding:6px 14px;border-radius:10px;font-weight:900;font-size:17px;color:#fff;transform:translate(-50%,-50%) scale(1.7) rotate(-6deg);opacity:0;transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .3s;white-space:nowrap}
+.stamp.on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-6deg)}
+.stamp.pleno{background:var(--bad)} .stamp.alc{background:var(--ok)} .stamp.no{background:#333}
+svg.ov{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:visible}
+svg.ov path{fill:none;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 1.3s ease}
+@media (prefers-reduced-motion:reduce){.fence,.coin,.stamp,.cell,svg.ov path{transition:none!important}}
+/* panel */
+.panel{background:var(--sheet);border:1.5px solid var(--grid);border-radius:16px;padding:16px 18px;margin-top:12px;min-height:190px}
+.panel .k{font-size:.85rem;color:var(--soft);font-weight:700}
+.panel h3{font-family:var(--serif);font-weight:600;font-size:1.35rem;margin:2px 0 6px}
+.panel p{margin:0 0 6px;max-width:68ch}
+.verdict{display:inline-block;font-weight:800;font-size:.9rem;padding:4px 12px;border-radius:99px;margin-top:4px}
+.v-ok{background:var(--ok-soft);color:var(--ok)} .v-mid{background:var(--mid-soft);color:var(--mid)} .v-bad{background:var(--bad-soft);color:var(--bad)} .v-info{background:var(--fence-soft);color:var(--fence)}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.dots button{min-height:32px;min-width:32px;padding:0 8px;font-size:.8rem;border-radius:99px}
+.dots button[aria-current="step"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.timer{height:4px;background:var(--grid);border-radius:99px;overflow:hidden;margin-top:10px}
+.timer i{display:block;height:100%;width:0;background:var(--fence)}
+/* modo libre */
+.free{background:var(--sheet);border:1.5px solid var(--grid);border-radius:16px;padding:16px 18px}
+.free .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.free label{display:block;font-size:.88rem;font-weight:700;margin-bottom:4px}
+.free select,.free input{min-height:44px;border-radius:10px;border:1.5px solid var(--grid);background:var(--paper);padding:6px 10px}
+.mode{display:flex;gap:0;border:1.5px solid var(--grid);border-radius:12px;overflow:hidden;width:max-content;margin-bottom:12px}
+.mode button{border:0;border-radius:0;min-height:42px}
+.mode button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+ol.ladder{padding-left:0;list-style:none;counter-reset:l}
+ol.ladder li{counter-increment:l;position:relative;padding:10px 0 10px 52px;border-bottom:1px solid var(--grid)}
+ol.ladder li::before{content:counter(l);position:absolute;left:0;top:8px;width:36px;height:36px;border-radius:50%;background:var(--sheet);border:2px solid var(--fence);color:var(--fence);display:grid;place-items:center;font-weight:900}
+ol.ladder li b{display:block}
+.src{font-size:.88rem;color:var(--soft)}
+.src a{color:var(--fence)}
+</style>
+<style id="hdr-vallas">
+.vh{position:sticky;top:0;z-index:20;background:var(--sheet);border-bottom:1px solid var(--grid);box-shadow:0 8px 20px -14px rgba(0,0,0,.35)}
+.vh-in{max-width:820px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.vh .mark{flex:none;display:grid;place-items:center;min-width:46px;height:40px;padding:0 8px;border-radius:10px;background:var(--fence);color:#fff;font:800 15px/1 var(--sans);text-decoration:none}
+.vh .mark:hover{filter:brightness(1.1)}
+.vh .tt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.vh .tt b{font:600 16px/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vh .tt small{color:var(--soft);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vh .ig{flex:none;color:var(--fence);font-size:13.5px;font-weight:650;text-decoration:none;white-space:nowrap}
+.vh .ig:hover{text-decoration:underline}
+@media (max-width:560px){.vh .ig .lg{display:none}.vh .tt b{font-size:15px}}
+@media print{.vh{display:none}}
+</style>
+</head>
+<body>
+<header class="vh" role="banner"><div class="vh-in">
+  <a class="mark" href="TEMA_8_indice.html" title="Volver al índice del tema 8">B2+</a>
+  <span class="tt"><b>Tema 8 · Vinculación y transferencias</b><small>Complemento del bloque 2 · TRLHL arts. 172-182 · RD 500/1990</small></span>
+  <a class="ig" href="indice.html" title="Volver al índice general">↩ <span class="lg">Índice general</span></a>
+</div></header>
+<main>
+<h1>El presupuesto es un plano. Las bases dibujan vallas.</h1>
+<p class="intro">Olvida los códigos un momento. Imagina el presupuesto de un ayuntamiento como una cuadrícula: las filas dicen <strong>para qué</strong> se gasta y las columnas <strong>en qué</strong>. Pulsa ▶ y sigue la historia: 16 escenas cortas que cubren todos los casos.</p>
+
+<div class="mode" role="group" aria-label="Modo">
+  <button type="button" id="mStory" aria-pressed="true">Ver la historia</button>
+  <button type="button" id="mFree" aria-pressed="false">Probar yo</button>
+</div>
+
+<div class="stage-wrap"><div class="stage" id="stage" aria-describedby="panelTxt">
+  <svg class="ov" id="ov" width="766" height="542" viewBox="0 0 766 542" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs><path id="arrow" d=""/></svg>
+  <div class="coin" id="coin" aria-hidden="true">€</div>
+  <div class="stamp" id="stamp" aria-hidden="true"></div>
+</div></div>
+<p class="hint">Desliza la cuadrícula hacia los lados para verla entera.</p>
+
+<div id="storyUI">
+  <div class="panel" aria-live="polite">
+    <div class="k" id="panelK"></div>
+    <h3 id="panelH"></h3>
+    <div id="panelTxt"></div>
+    <div id="panelV"></div>
+  </div>
+  <div class="controls">
+    <button type="button" id="prev" aria-label="Escena anterior">◀ Anterior</button>
+    <button type="button" class="main" id="play">▶ Reproducir</button>
+    <button type="button" id="next" aria-label="Escena siguiente">Siguiente ▶</button>
+    <button type="button" id="replay">↻ Repetir escena</button>
+  </div>
+  <div class="timer" aria-hidden="true"><i id="timerBar"></i></div>
+  <nav class="dots" id="dots" aria-label="Escenas"></nav>
+</div>
+
+<div id="freeUI" hidden>
+  <div class="free">
+    <div class="row">
+      <div><label for="fp">Cifras del programa que miran las bases</label>
+        <select id="fp"><option value="1">1 · área de gasto (máximo legal)</option><option value="2">2 · política de gasto</option><option value="3">3 · grupo de programas</option><option value="4">4 · programa completo</option></select></div>
+      <div><label for="fe">Cifras de la económica</label>
+        <select id="fe"><option value="1">1 · capítulo (máximo legal)</option><option value="2">2 · artículo</option><option value="3">3 · concepto</option><option value="5">5 · subconcepto completo</option></select></div>
+      <div><label for="fi">Importe del gasto (€)</label><input id="fi" type="number" min="1" step="100" value="5000" style="width:150px"></div>
+    </div>
+    <p style="margin:12px 0 0">Ahora <strong>pulsa cualquier casilla</strong> de la cuadrícula, también los huecos punteados. Verás su valla, el saldo común y qué habría que hacer.</p>
+    <div id="freeOut" aria-live="polite" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<h2>La regla en cinco preguntas</h2>
+<p class="intro" style="margin-bottom:4px">Para cualquier gasto, pregunta en este orden y para en la primera respuesta afirmativa.</p>
+<ol class="ladder">
+  <li><b>¿Tiene saldo su propia casilla (la aplicación)?</b>Se paga. No hay que hacer nada.</li>
+  <li><b>¿Tiene saldo su valla (la bolsa de vinculación)?</b>Se paga igual, aunque la casilla quede en negativo. Si la casilla no existe pero el hueco está dentro de la valla, normalmente se puede abrir.</li>
+  <li><b>¿Llega dinero nuevo de fuera?</b>Una subvención o una venta permiten <em>generar</em> crédito. Un crédito ampliable se <em>amplía</em>. Lo que quedó sin gastar el año pasado se <em>incorpora</em>.</li>
+  <li><b>¿Otra valla puede ceder dinero?</b><em>Transferencia</em>. La aprueba el Pleno si cambia el área de gasto (salvo personal) y, en los demás casos, quien digan las bases. Respeta las tres prohibiciones del art. 180.</li>
+  <li><b>Si nada de lo anterior sirve, va al Pleno.</b><em>Suplemento</em> si la valla existe pero no llega; <em>crédito extraordinario</em> si no hay crédito para esa finalidad. En los dos casos, el gasto no puede esperar al año siguiente.</li>
+</ol>
+
+<p class="src" style="margin-top:28px">Fuentes: <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2004-4214" target="_blank" rel="noopener">TRLRHL</a> (arts. 172, 173.5, 177 a 182), <a href="https://www.boe.es/buscar/act.php?id=BOE-A-1990-9664" target="_blank" rel="noopener">RD 500/1990</a> (arts. 27 a 29 sobre niveles; 34 a 51 sobre modificaciones) y <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2008-19916" target="_blank" rel="noopener">Orden EHA/3565/2008</a> (estructura de códigos). El ayuntamiento y los importes son ficticios. En cada entidad mandan sus bases de ejecución.</p>
+</main>
+
+<script>
+(function(){
+"use strict";
+var X0=150,W=88,H0=62,H=60;
+var ROWS=[['1320','Policía'],['1610','Agua'],['1650','Alumbrado'],['2310','Serv. sociales'],['3380','Fiestas'],['3420','Deportes'],['4320','Turismo'],['9200','Administración']];
+var COLS=[['12000','Sueldos'],['15000','Productividad'],['21000','Reparaciones'],['22100','Luz'],['22609','Actividades'],['48000','Ayudas'],['61900','Obras']];
+var BASE={
+ '1320.12000':30000,'1320.15000':0,'1320.21000':2000,
+ '1610.21000':0,'1610.22100':12000,
+ '1650.21000':13000,'1650.22100':60000,'1650.61900':40000,
+ '2310.12000':15000,'2310.48000':1000,
+ '3380.22609':60000,
+ '3420.21000':200,'3420.48000':0,'3420.61900':60000,
+ '9200.12000':40000,'9200.22100':3000
+};
+var LOCK={'1650.61900':'CE del año','3420.48000':'nominativa'};
+var SUP={'1650.22100':true};
+var stage=document.getElementById('stage');
+var fmt=new Intl.NumberFormat('es-ES');
+function eur(n){return fmt.format(Math.round(n))+' €';}
+function short(n){var a=Math.abs(n);var s=a>=1000?(fmt.format(Math.round(a/100)/10)+' mil'):fmt.format(a);return (n<0?'−':'')+s;}
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* encabezados */
+function hl(code,n){return '<span class="d">'+code.slice(0,n)+'</span>'+code.slice(n);}
+var axisP=document.createElement('div');axisP.className='axis';axisP.style.cssText='left:10px;top:20px;width:130px';axisP.textContent='Para qué ↓ · En qué →';stage.appendChild(axisP);
+var colHdr=COLS.map(function(c,i){var d=document.createElement('div');d.className='hdr col';d.style.cssText='left:'+(X0+i*W)+'px;top:4px;width:'+W+'px;height:'+(H0-6)+'px';stage.appendChild(d);return d;});
+var rowHdr=ROWS.map(function(r,i){var d=document.createElement('div');d.className='hdr row';d.style.cssText='left:0;top:'+(H0+i*H)+'px;width:'+X0+'px;height:'+H+'px';stage.appendChild(d);return d;});
+function headers(lp,le){
+  COLS.forEach(function(c,i){colHdr[i].innerHTML='<b>'+hl(c[0],le)+'</b>'+c[1];});
+  ROWS.forEach(function(r,i){rowHdr[i].innerHTML='<b>'+hl(r[0],lp)+'</b>'+r[1];});
+}
+/* casillas */
+var cells={};
+ROWS.forEach(function(r,ri){COLS.forEach(function(c,ci){
+  var k=r[0]+'.'+c[0],d=document.createElement('div');
+  d.className='cell';d.style.cssText='left:'+(X0+ci*W+6)+'px;top:'+(H0+ri*H+6)+'px;width:'+(W-12)+'px;height:'+(H-12)+'px';
+  d.dataset.k=k;d.setAttribute('role','button');d.tabIndex=-1;
+  stage.appendChild(d);cells[k]={el:d,r:ri,c:ci};
+});});
+function center(k){var c=cells[k];return {x:X0+c.c*W+W/2,y:H0+c.r*H+H/2};}
+
+/* estado */
+var vals={};
+function resetVals(){vals={};for(var k in BASE)vals[k]=BASE[k];}
+function paintCells(opt){
+  opt=opt||{};
+  Object.keys(cells).forEach(function(k){
+    var c=cells[k],el=c.el,has=k in vals,cls='cell';
+    if(has){cls+=' has';if(vals[k]<0)cls+=' neg';}else cls+=' hole';
+    if(opt.born&&opt.born.indexOf(k)>=0)cls+=' born';
+    if(opt.target===k)cls+=' target';
+    if(opt.origin===k)cls+=' origin';
+    if(opt.focus&&opt.focus.indexOf(k)<0&&opt.target!==k&&opt.origin!==k)cls+=' dim';
+    el.className=cls;
+    el.innerHTML=has?(short(vals[k])+(LOCK[k]?'<span class="tag">🔒</span>':SUP[k]?'<span class="tag sup">↑sup</span>':'')):'';
+    el.setAttribute('aria-label',k+(has?': saldo '+eur(vals[k]):': sin aplicación'));
+  });
+}
+/* vallas */
+function groups(lp,le){
+  var g={};
+  Object.keys(vals).forEach(function(k){
+    if(LOCK[k])return;
+    var p=k.slice(0,4),e=k.slice(5),key=p.slice(0,lp)+'|'+e.slice(0,le);
+    if(!g[key])g[key]={key:key,sum:0,r0:99,r1:-1,c0:99,c1:-1,members:[]};
+    g[key].sum+=vals[k];g[key].members.push(k);
+  });
+  // extender a filas/columnas completas del prefijo (incluye huecos)
+  Object.keys(g).forEach(function(key){
+    var pp=key.split('|')[0],ep=key.split('|')[1],G=g[key];
+    ROWS.forEach(function(r,i){if(r[0].indexOf(pp)===0&&rowUsed(i,ep,lp,pp)){G.r0=Math.min(G.r0,i);G.r1=Math.max(G.r1,i);}});
+    COLS.forEach(function(c,i){if(c[0].indexOf(ep)===0){G.c0=Math.min(G.c0,i);G.c1=Math.max(G.c1,i);}});
+  });
+  return g;
+}
+function rowUsed(i){var p=ROWS[i][0];return Object.keys(vals).some(function(k){return k.indexOf(p)===0;});}
+function keyOf(k,lp,le){if(LOCK[k])return 'L:'+k;return k.slice(0,lp)+'|'+k.slice(5,5+le);}
+var fences={};
+function drawFences(lp,le,style){
+  style=style||{};
+  var g=groups(lp,le),seen={};
+  Object.keys(g).forEach(function(key){
+    var G=g[key],anchor=G.r0+','+G.c0,f=fences[anchor];
+    if(!f){f=document.createElement('div');f.className='fence';f.style.opacity='0';f.innerHTML='<span class="pill"></span>';stage.appendChild(f);fences[anchor]=f;
+      f.style.left=(X0+G.c0*W+2)+'px';f.style.top=(H0+G.r0*H+2)+'px';f.style.width=((G.c1-G.c0+1)*W-4)+'px';f.style.height=((G.r1-G.r0+1)*H-4)+'px';
+      void f.offsetWidth;}
+    seen[anchor]=1;f.dataset.key=key;
+    f.style.left=(X0+G.c0*W+2)+'px';f.style.top=(H0+G.r0*H+2)+'px';f.style.width=((G.c1-G.c0+1)*W-4)+'px';f.style.height=((G.r1-G.r0+1)*H-4)+'px';
+    var cls='fence';if(style[key])cls+=' '+style[key];else if(style._fadeOthers)cls+=' faded';
+    f.className=cls;f.style.opacity=style.hide?'0':'';
+    var pill=f.firstChild;var showPill=style.pills==='all'||(style[key]&&style[key]!=='faded')||(style.pills==='multi'&&G.members.length>1);
+    pill.textContent=(style.label&&style.label[key])||('Saldo común '+eur(G.sum));pill.style.opacity=showPill?'1':'0';
+  });
+  Object.keys(fences).forEach(function(a){if(!seen[a]){var f=fences[a];f.style.opacity='0';setTimeout(function(){if(f.style.opacity==='0'&&f.parentNode){f.remove();delete fences[a];}},600);}});
+  // vallas propias (candados)
+  Object.keys(LOCK).forEach(function(k){
+    var id='lock-'+k,f=document.getElementById(id);
+    if(!f){f=document.createElement('div');f.id=id;f.className='fence lockf';f.innerHTML='<span class="pill">🔒 '+LOCK[k]+'</span>';stage.appendChild(f);}
+    var c=cells[k];f.style.left=(X0+c.c*W+1)+'px';f.style.top=(H0+c.r*H+1)+'px';f.style.width=(W-2)+'px';f.style.height=(H-2)+'px';
+    f.style.opacity=style.locks===false?'0':'1';f.firstChild.style.opacity=style.lockPills?'1':'0';
+  });
+  headers(lp,le);
+  return g;
+}
+/* efectos */
+var coin=document.getElementById('coin'),stamp=document.getElementById('stamp'),arrow=document.getElementById('arrow');
+var timers=[];
+function later(fn,ms){timers.push(setTimeout(fn,reduce?0:ms));}
+function clearFx(){timers.forEach(clearTimeout);timers=[];coin.style.transition='none';coin.style.opacity='0';coin.style.transform='none';stamp.className='stamp';arrow.setAttribute('d','');}
+function moveCoin(from,to,label,delay){
+  var a=from==='out'?{x:740,y:-20}:center(from),b=center(to);
+  later(function(){coin.style.transition='none';coin.style.left=a.x+'px';coin.style.top=a.y+'px';coin.style.transform='none';coin.textContent=label||'€';coin.style.opacity='1';void coin.offsetWidth;
+    coin.style.transition='';coin.style.transform='translate('+(b.x-a.x)+'px,'+(b.y-a.y)+'px)';},delay||0);
+  later(function(){coin.style.opacity='0';},(delay||0)+1900);
+}
+function drawArrow(from,to,color,delay){
+  var a=center(from),b=center(to),mx=(a.x+b.x)/2,my=Math.min(a.y,b.y)-70;
+  var d='M'+a.x+','+a.y+' Q'+mx+','+my+' '+b.x+','+b.y;
+  later(function(){arrow.setAttribute('d',d);arrow.style.color=color;arrow.style.stroke=color;arrow.setAttribute('marker-end','url(#ah)');
+    var L=arrow.getTotalLength();arrow.style.transition='none';arrow.style.strokeDasharray=L;arrow.style.strokeDashoffset=L;void arrow.getBoundingClientRect();
+    arrow.style.transition='';arrow.style.strokeDashoffset=0;},delay||0);
+  return {x:mx,y:Math.max(24,(my+Math.min(a.y,b.y))/2-26)};
+}
+function doStamp(txt,cls,pos,delay){later(function(){stamp.textContent=txt;stamp.className='stamp '+cls;stamp.style.left=pos.x+'px';stamp.style.top=pos.y+'px';void stamp.offsetWidth;stamp.className='stamp on '+cls;},delay||0);}
+
+/* escenas */
+var A12='1|2';
+var S=[
+ {k:'Punto de partida',h:'El presupuesto es una cuadrícula',lv:[4,5],t:'<p>Cada <b>fila</b> es <b>para qué</b> se gasta: el programa (policía, agua, fiestas…). Cada <b>columna</b> es <b>en qué</b> se gasta: la clasificación económica (sueldos, reparaciones, luz…).</p><p>Donde se cruzan hay una <b>aplicación presupuestaria</b> con su saldo disponible. Los <b>huecos punteados</b> son cruces que no tienen aplicación.</p>',v:['info','Cada casilla = una aplicación'],run:function(){drawFences(4,5,{locks:false,hide:true});paintCells();}},
+ {k:'Las vallas',h:'Las bases de ejecución dibujan vallas',lv:[4,5],t:'<p>Lo que queda dentro de una misma valla <b>comparte el saldo</b>. Esa valla es la <b>bolsa de vinculación</b>.</p><p>Si las bases miran el código <b>completo</b> (las 4 cifras del programa y las 5 de la económica), cada casilla queda sola en su valla. Es la opción más estricta.</p>',v:['info','4 + 5 cifras: cada aplicación va sola'],run:function(){drawFences(4,5,{});paintCells();}},
+ {k:'Las vallas',h:'Si se miran menos cifras, las vallas crecen',lv:[2,2],t:'<p>Ahora las bases miran solo <b>2 cifras del programa</b> (política de gasto) y <b>2 de la económica</b> (artículo). Fíjate en las cifras azules de las cabeceras.</p><p>Agua (<b>16</b>10) y Alumbrado (<b>16</b>50) empiezan igual, así que sus reparaciones (<b>21</b>…) quedan dentro de la misma valla.</p>',v:['info','2 + 2 cifras: política + artículo'],run:function(){drawFences(2,2,{pills:'multi'});paintCells();}},
+ {k:'Las vallas',h:'La valla más grande que permite la ley',lv:[1,1],t:'<p>El máximo es mirar <b>1 cifra del programa</b> (el área de gasto) y <b>1 de la económica</b> (el capítulo). <b>No se puede ir más allá</b> (art. 29 RD 500/1990).</p><p>Así, todo el capítulo 2 del área 1 (agua, alumbrado y policía) comparte <b>87 mil €</b>. Eso es el <b>nivel de vinculación</b>: <b>cuántas cifras del código se miran</b> para formar las vallas.</p>',v:['info','1 + 1 cifra: área + capítulo'],run:function(){var s={pills:'multi'};s[A12]='green';drawFences(1,1,s);paintCells();}},
+ {k:'Caso 1 · Hay saldo en la casilla',h:'La aplicación tiene saldo: se paga y listo',lv:[1,1],t:'<p>Factura de <b>5.000 €</b> de luz del pozo (1610.22100). Esa casilla tiene 12.000 €.</p><p>Se reserva el crédito (RC) y se paga. No hay que hacer nada más.</p>',v:['ok','✓ Sin modificación'],run:function(){var s={_fadeOthers:1};s[A12]='green';drawFences(1,1,s);paintCells({target:'1610.22100'});moveCoin('out','1610.22100','5k',300);later(function(){vals['1610.22100']-=5000;paintCells({target:'1610.22100'});drawFences(1,1,s);},1800);}},
+ {k:'Caso 2 · Casilla vacía, valla con saldo',h:'La casilla está a cero, pero su valla tiene dinero',lv:[1,1],t:'<p>Reparar la bomba del pozo (1610.21000) cuesta <b>4.000 €</b> y esa casilla tiene <b>0 €</b>.</p><p>No pasa nada: está dentro de una valla con 87 mil €. Se paga igual y la casilla se queda en <b>−4.000 €</b>, lo cual es correcto. <b>No hace falta transferencia</b>: dentro de una valla no se transfiere nunca.</p>',v:['ok','✓ Sin modificación: lo cubre la bolsa'],run:function(){var s={_fadeOthers:1};s[A12]='green';drawFences(1,1,s);paintCells({target:'1610.21000'});moveCoin('out','1610.21000','4k',300);later(function(){vals['1610.21000']-=4000;paintCells({target:'1610.21000'});drawFences(1,1,s);},1800);}},
+ {k:'Caso 3 · Hueco dentro de la valla',h:'La aplicación no existe, pero el hueco está dentro de la valla',lv:[1,1],t:'<p>La Policía necesita pagar <b>1.500 €</b> de luz en una caseta (1320.22100) y ese cruce no tiene aplicación.</p><p>Como el hueco está <b>dentro de una valla con saldo</b>, se puede <b>abrir la aplicación</b> sin modificar el presupuesto, con tres condiciones:</p><ul><li>que las bases lo permitan;</li><li>que el código exista en la estructura oficial;</li><li>que el gasto sea de la misma finalidad.</li></ul><p>Muchas bases piden anotar «primera operación imputada al concepto».</p>',v:['ok','✓ Sin modificación: se abre la aplicación'],run:function(){var s={_fadeOthers:1};s[A12]='green';drawFences(1,1,s);paintCells({target:'1320.22100'});moveCoin('out','1320.22100','1,5k',300);later(function(){vals['1320.22100']=-1500;paintCells({target:'1320.22100',born:['1320.22100']});drawFences(1,1,s);},1800);}},
+ {k:'Caso 4 · Valla vacía, otra área',h:'De una valla a otra: transferencia… y aquí, Pleno',lv:[1,1],t:'<p>Servicios sociales necesita <b>30.000 €</b> en ayudas (2310.48000). Su valla solo tiene 1.000 €.</p><p>En la valla de Fiestas sobran 60.000 €. Mover dinero <b>entre vallas distintas</b> es una <b>transferencia de crédito</b>. Como sale del <b>área 3</b> y entra en el <b>área 2</b>, la aprueba el <b>Pleno</b>, con exposición pública como el presupuesto (art. 179.2 y 179.4 TRLRHL).</p>',v:['mid','Transferencia · Pleno'],run:function(){var s={_fadeOthers:1};s['2|4']='red';s['3|2']='green';drawFences(1,1,s);paintCells({target:'2310.48000',origin:'3380.22609'});var m=drawArrow('3380.22609','2310.48000','var(--mid)',200);moveCoin('3380.22609','2310.48000','29k',700);doStamp('PLENO','pleno',m,1600);later(function(){vals['3380.22609']-=29000;vals['2310.48000']+=29000;paintCells({target:'2310.48000',origin:'3380.22609'});drawFences(1,1,s);},2100);}},
+ {k:'Caso 5 · Otra valla, misma área',h:'Transferencia dentro de la misma área: Alcaldía',lv:[1,1],t:'<p>Deportes necesita <b>80.000 €</b> para obras (3420.61900) y tiene 60.000 €. Toma 20.000 € de Fiestas (3380.22609).</p><p>Son vallas distintas (capítulo 6 y capítulo 2), así que hay <b>transferencia</b>. Pero las dos son del <b>área 3</b>: la aprueba el órgano que digan las bases, normalmente la <b>Alcaldía</b>.</p>',v:['mid','Transferencia · Alcaldía (según bases)'],run:function(){var s={_fadeOthers:1};s['3|6']='red';s['3|2']='green';drawFences(1,1,s);paintCells({target:'3420.61900',origin:'3380.22609'});var m=drawArrow('3380.22609','3420.61900','var(--mid)',200);moveCoin('3380.22609','3420.61900','20k',700);doStamp('ALCALDÍA','alc',m,1600);later(function(){vals['3380.22609']-=20000;vals['3420.61900']+=20000;paintCells({target:'3420.61900',origin:'3380.22609'});drawFences(1,1,s);},2100);}},
+ {k:'Caso 6 · Personal',h:'Personal: aunque cambie de área, no hace falta Pleno',lv:[1,1],t:'<p>La Policía necesita <b>50.000 €</b> de productividad (1320.15000) y su valla tiene 30.000 €. Toma 20.000 € de los sueldos de Administración (9200.12000).</p><p>Cambia de área (de la 9 a la 1), pero en los dos lados es <b>personal (capítulo 1)</b>, y la ley lo exceptúa: lo aprueba quien digan las bases (art. 179.2).</p>',v:['mid','Transferencia · Alcaldía (excepción de personal)'],run:function(){var s={_fadeOthers:1};s['1|1']='red';s['9|1']='green';drawFences(1,1,s);paintCells({target:'1320.15000',origin:'9200.12000'});var m=drawArrow('9200.12000','1320.15000','var(--mid)',200);moveCoin('9200.12000','1320.15000','20k',700);doStamp('ALCALDÍA','alc',m,1600);later(function(){vals['9200.12000']-=20000;vals['1320.15000']+=20000;paintCells({target:'1320.15000',origin:'9200.12000'});drawFences(1,1,s);},2100);}},
+ {k:'Caso 7 · Prohibido',h:'Lo que ya se movió no se devuelve',lv:[1,1],t:'<p>Alguien quiere sacar dinero de la luz del alumbrado (1650.22100) para Fiestas. <b>No se puede</b>: ese crédito <b>ya se subió con un suplemento</b> este año (marca ↑sup).</p><p>Las tres prohibiciones del art. 180:</p><ul><li>No se tocan los créditos <b>ampliables</b> ni los <b>extraordinarios</b> aprobados este año.</li><li>No se quita dinero a quien <b>ya lo recibió</b>, por suplemento, transferencia o remanente incorporado.</li><li>No se da dinero a quien <b>ya se le quitó</b> por otra transferencia.</li></ul><p>Las dos últimas no rigen para el <b>personal</b>, y ninguna para el <b>fondo de contingencia</b>.</p>',v:['bad','✗ Transferencia prohibida'],run:function(){var s={_fadeOthers:1};drawFences(1,1,s);paintCells({target:'3380.22609',origin:'1650.22100'});var m=drawArrow('1650.22100','3380.22609','var(--bad)',200);doStamp('PROHIBIDO','no',m,1400);}},
+ {k:'Caso 8 · Vallas propias',h:'Algunas casillas tienen valla propia',lv:[1,1],t:'<p>La <b>subvención nominativa</b> al club (3420.48000) y la obra aprobada este año con <b>crédito extraordinario</b> (1650.61900) llevan su propia valla, con candado, aunque estén dentro de una grande.</p><p><b>No comparten saldo</b> con sus vecinas, ni para dar ni para recibir. Lo mismo ocurre con los créditos <b>ampliables</b> y, según las bases, con los de <b>financiación afectada</b>.</p>',v:['info','🔒 Vinculación específica'],run:function(){drawFences(1,1,{_fadeOthers:1,lockPills:true});paintCells({focus:['3420.48000','1650.61900']});}},
+ {k:'Caso 9 · Nadie puede ceder',h:'La valla existe pero se queda corta: suplemento',lv:[1,1],t:'<p>Tras una tormenta hay que reparar calles por <b>150.000 €</b> con cargo al capítulo 2 del área 1, y la valla no llega. Además, ninguna otra valla puede ceder ese dinero.</p><p>Como la valla <b>existe pero es insuficiente</b>, toca un <b>suplemento de crédito</b>. Lo aprueba el <b>Pleno</b>, previo informe de Intervención y con exposición pública. Se paga con el remanente de tesorería, con ingresos nuevos o quitando crédito sin usar a otras aplicaciones.</p><p>Requisito: el gasto <b>no puede esperar</b> al año siguiente.</p>',v:['bad','Suplemento de crédito · Pleno'],run:function(){var s={_fadeOthers:1};s[A12]='red';var lb={};lb[A12]='Faltan '+eur(150000-groups(1,1)[A12].sum);s.label=lb;drawFences(1,1,s);paintCells({target:'1650.21000'});doStamp('PLENO','pleno',{x:X0+3.5*W,y:H0+0.5*H},900);}},
+ {k:'Caso 10 · No hay valla',h:'No hay crédito para esa finalidad: crédito extraordinario',lv:[1,1],t:'<p>Se quiere abrir una <b>oficina de turismo</b> (área 4) y en todo el presupuesto no hay nada del área 4: <b>no existe ninguna valla</b>.</p><p>Si no puede esperar al año siguiente, hace falta un <b>crédito extraordinario</b> aprobado por el <b>Pleno</b>, con la misma financiación que el suplemento. Si es por una calamidad pública, es ejecutivo desde la aprobación inicial (art. 177.6).</p>',v:['bad','Crédito extraordinario · Pleno'],run:function(){drawFences(1,1,{_fadeOthers:1});paintCells({target:'4320.22609',focus:[]});moveCoin('out','4320.22609','25k',400);later(function(){vals['4320.22609']=25000;paintCells({target:'4320.22609',born:['4320.22609'],focus:[]});doStamp('PLENO','pleno',{x:X0+5.5*W,y:H0+6.5*H},0);},1900);}},
+ {k:'Caso 11 · Dinero de fuera',h:'Si entra dinero nuevo, no hace falta quitárselo a nadie',lv:[1,1],t:'<p>La Junta concede <b>50.000 €</b> para ayudas sociales. Un <b>ingreso que no es un impuesto</b> (una subvención, una aportación, una venta de terrenos…) permite <b>generar crédito</b> (art. 181).</p><p>Hay dos vías parecidas:</p><ul><li><b>ampliar</b> un crédito declarado ampliable cuando sube el ingreso que lo financia (art. 178);</li><li><b>incorporar</b> lo que quedó sin gastar el año pasado, en los casos del art. 182.</li></ul>',v:['ok','Generación de crédito'],run:function(){var s={_fadeOthers:1};s['2|4']='green';drawFences(1,1,s);paintCells({target:'2310.48000'});moveCoin('out','2310.48000','50k',300);later(function(){vals['2310.48000']+=50000;paintCells({target:'2310.48000'});drawFences(1,1,s);},1900);}},
+ {k:'Resumen',h:'Una frase para recordarlo',lv:[1,1],t:'<p><b>Dentro de la valla, se paga. Entre vallas, se transfiere. Si nadie tiene, decide el Pleno.</b></p><p>Las bases deciden el tamaño de las vallas mirando más o menos cifras del código. Como mucho, área de gasto y capítulo. Debajo tienes la regla en cinco preguntas. Pulsa «Probar yo» para experimentar.</p>',v:['info','Fin de la historia'],run:function(){drawFences(1,1,{pills:'multi',lockPills:true});paintCells();}}
+];
+
+/* reproductor */
+var idx=0,playing=false,tick=null,DUR=9000,startT=0;
+var dots=document.getElementById('dots');
+S.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.textContent=i===0?'Inicio':(i===S.length-1?'Fin':i);b.setAttribute('aria-label','Escena '+(i+1)+': '+s.h);b.addEventListener('click',function(){go(i);});dots.appendChild(b);});
+function stateBefore(i){resetVals();}
+function go(i){
+  idx=Math.max(0,Math.min(S.length-1,i));clearFx();stateBefore(idx);
+  var s=S[idx];
+  document.getElementById('panelK').textContent='Escena '+(idx+1)+' de '+S.length+' · '+s.k;
+  document.getElementById('panelH').textContent=s.h;
+  document.getElementById('panelTxt').innerHTML=s.t;
+  document.getElementById('panelV').innerHTML='<span class="verdict v-'+s.v[0]+'">'+s.v[1]+'</span>';
+  Array.prototype.forEach.call(dots.children,function(b,j){if(j===idx)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+  document.getElementById('prev').disabled=idx===0;document.getElementById('next').disabled=idx===S.length-1;
+  s.run();startT=performance.now();
+}
+function loop(){
+  if(!playing)return;
+  var p=(performance.now()-startT)/DUR;document.getElementById('timerBar').style.width=Math.min(100,p*100)+'%';
+  if(p>=1){if(idx<S.length-1)go(idx+1);else{setPlay(false);return;}}
+  tick=requestAnimationFrame(loop);
+}
+function setPlay(v){playing=v;var b=document.getElementById('play');b.textContent=v?'⏸ Pausar':'▶ Reproducir';b.setAttribute('aria-pressed',v);if(v){if(idx===S.length-1)go(0);startT=performance.now();loop();}else{cancelAnimationFrame(tick);document.getElementById('timerBar').style.width='0';}}
+document.getElementById('play').addEventListener('click',function(){setPlay(!playing);});
+document.getElementById('next').addEventListener('click',function(){go(idx+1);if(playing)startT=performance.now();});
+document.getElementById('prev').addEventListener('click',function(){go(idx-1);if(playing)startT=performance.now();});
+document.getElementById('replay').addEventListener('click',function(){go(idx);});
+document.addEventListener('keydown',function(e){if(mode!=='story'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1);});
+
+/* modo libre */
+var mode='story';
+function setMode(m){
+  mode=m;document.getElementById('mStory').setAttribute('aria-pressed',m==='story');document.getElementById('mFree').setAttribute('aria-pressed',m==='free');
+  document.getElementById('storyUI').hidden=m!=='story';document.getElementById('freeUI').hidden=m!=='free';
+  Object.keys(cells).forEach(function(k){cells[k].el.tabIndex=m==='free'?0:-1;});
+  if(m==='free'){setPlay(false);clearFx();resetVals();freeDraw();document.getElementById('freeOut').innerHTML='';}else go(idx);
+}
+document.getElementById('mStory').addEventListener('click',function(){setMode('story');});
+document.getElementById('mFree').addEventListener('click',function(){setMode('free');});
+function lv(){return [+document.getElementById('fp').value,+document.getElementById('fe').value];}
+var sel=null;
+function freeDraw(){
+  var l=lv(),st={pills:'multi',lockPills:true};
+  if(sel){var key=keyOf(sel,l[0],l[1]);if(key.indexOf('L:')!==0){st._fadeOthers=1;st[key]='green';}}
+  drawFences(l[0],l[1],st);
+  var g=groups(l[0],l[1]),focus=null;
+  if(sel){var key2=keyOf(sel,l[0],l[1]);focus=g[key2]?g[key2].members.slice():[sel];}
+  paintCells({target:sel,focus:focus});
+}
+['fp','fe','fi'].forEach(function(id){document.getElementById(id).addEventListener('change',function(){freeDraw();if(sel)explain(sel);});});
+function vname(x){var a=x.split('|');return 'programa «'+a[0]+'…» · económica «'+a[1]+'…»';}
+function explain(k){
+  var l=lv(),imp=+document.getElementById('fi').value||0,g=groups(l[0],l[1]),key=keyOf(k,l[0],l[1]),G=g[key],has=k in vals;
+  var out='',cls='ok',head='';
+  var area=k.charAt(0);
+  if(LOCK[k]){
+    var s=vals[k];
+    if(s>=imp){cls='ok';head='✓ Se paga con su propio saldo';out='Tiene valla propia ('+LOCK[k]+'): solo cuenta su saldo, '+eur(s)+'.';}
+    else{cls='bad';head='✗ Hace falta modificación';out='Tiene valla propia ('+LOCK[k]+'): no puede usar el saldo de sus vecinas. Faltan '+eur(imp-s)+'. '+(LOCK[k]==='nominativa'?'Hay que modificar el presupuesto (el importe de la nominativa está fijado en él) y adaptar el convenio de la subvención.':'Un crédito extraordinario del año no puede recibir transferencias (art. 180.1.a): haría falta otro suplemento del Pleno.');}
+  } else if(!G){
+    cls='bad';head='✗ No hay valla: crédito extraordinario';out='No existe crédito en ese nivel de vinculación (área '+area+'). Si el gasto no puede esperar al año siguiente, hace falta un crédito extraordinario aprobado por el Pleno. Antes, comprueba si entra dinero nuevo (generación) o si las bases admiten una transferencia a una aplicación nueva.';
+  } else {
+    var own=has?vals[k]:0;
+    out='Valla: <b>'+(l[0]<4||l[1]<5?vname(key):'solo esta aplicación')+'</b>. Comparten saldo '+G.members.length+' aplicación(es): '+G.members.join(', ')+'. Saldo común: <b>'+eur(G.sum)+'</b>.<br>';
+    if(has&&own>=imp){cls='ok';head='✓ Se paga con el saldo de la casilla';out+='La aplicación tiene '+eur(own)+'.';}
+    else if(G.sum>=imp){cls='ok';head=has?'✓ Se paga con la valla (sin transferencia)':'✓ Se abre la aplicación dentro de la valla';out+=has?('La casilla tiene '+eur(own)+' y quedará en '+eur(own-imp)+', pero la valla cubre el gasto.'):'El hueco está dentro de una valla con saldo. Si las bases lo permiten y el código existe en la estructura oficial, se abre sin modificar el presupuesto.';}
+    else{
+      var falta=imp-Math.max(0,G.sum);cls='mid';head='Hace falta modificación (faltan '+eur(falta)+')';
+      var isPers=k.charAt(5)==='1';function pleno(x){return x.charAt(0)!==area&&!(isPers&&x.split('|')[1].charAt(0)==='1');}
+      var donors=Object.keys(g).filter(function(x){return x!==key&&g[x].sum>=falta&&!g[x].members.some(function(m){return SUP[m];});});
+      if(donors.length){
+        var d=donors.sort(function(a,b){return (pleno(a)?1:0)-(pleno(b)?1:0)||g[b].sum-g[a].sum;})[0];
+        var pers=k.charAt(5)==='1'&&d.split('|')[1].charAt(0)==='1';
+        var quien=d.charAt(0)!==area&&!pers?'el <b>Pleno</b> (cambia de área de gasto)':'quien digan las bases, normalmente la <b>Alcaldía</b>'+(d.charAt(0)!==area?' (cambia de área, pero es personal)':' (misma área)');
+        out+='Opción: <b>transferencia</b> desde la valla '+vname(d)+', que tiene '+eur(g[d].sum)+'. La aprueba '+quien+'.';
+      } else {cls='bad';out+='Ninguna otra valla puede ceder ese importe. Si no entra dinero nuevo, toca un <b>suplemento de crédito</b> aprobado por el Pleno, siempre que el gasto no pueda esperar.';}
+    }
+  }
+  document.getElementById('freeOut').innerHTML='<div class="panel" style="min-height:0;margin:0"><div class="k">Casilla '+k+' · gasto de '+eur(imp)+'</div><h3>'+head+'</h3><p>'+out+'</p></div>';
+}
+stage.addEventListener('click',function(e){if(mode!=='free')return;var c=e.target.closest('.cell');if(!c)return;sel=c.dataset.k;freeDraw();explain(sel);});
+stage.addEventListener('keydown',function(e){if(mode!=='free')return;var c=e.target.closest('.cell');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=c.dataset.k;freeDraw();explain(sel);}});
+
+resetVals();go(0);
+})();
+</script>
+</body>
+</html>

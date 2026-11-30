@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artículo 30 de la Ley 39/2015: cómo se cuentan los plazos</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#fff; --ink:#18213a; --soft:#5a6680; --line:#d8deea;
+  --habil:#1f8a5b; --habil-soft:#dcf3e7; --inh:#8a93a6; --inh-soft:#eceff5;
+  --fest:#d12c46; --fest-soft:#fde4e8; --notif:#2b59d9; --notif-soft:#e1e9ff;
+  --venc:#d99a00; --venc-soft:#fff1c9; --org:#8a3ffc; --org-soft:#efe6ff; --agos:#0e7490; --agos-soft:#d9f3f8;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#10141d; --card:#181f2c; --ink:#e7ecf5; --soft:#a2adc2; --line:#2b3445;
+  --habil:#53d39a; --habil-soft:#123224; --inh:#7f889c; --inh-soft:#222a38;
+  --fest:#ff7088; --fest-soft:#3b1820; --notif:#86a6ff; --notif-soft:#1b2747; --venc:#ffc443; --venc-soft:#3a2d0c;
+  --org:#c3a0ff; --org-soft:#2a1d45; --agos:#5cd0e6; --agos-soft:#0f3038;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans)}
+main{max-width:880px;margin:0 auto;padding:28px 16px 70px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,4.5vw,2.5rem);line-height:1.15;margin:0 0 10px}
+h2{font-family:var(--serif);font-weight:600;font-size:1.5rem;margin:42px 0 8px}
+h3{margin:0 0 4px;font-size:1.08rem}
+.lead{color:var(--soft);max-width:64ch;margin:0 0 18px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0}
+:focus-visible{outline:3px solid var(--notif);outline-offset:2px;border-radius:6px}
+button,select,input{font:inherit;color:var(--ink)}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:8px 14px}
+button.main{background:var(--notif);border-color:var(--notif);color:#fff;font-weight:700}
+button.sm{min-height:34px;padding:4px 10px;font-size:.85rem}
+.ref{font-size:.78rem;font-weight:700;color:var(--notif);background:var(--notif-soft);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.ex{font-size:.92rem;color:var(--soft)}
+/* casillas de día */
+.strip{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 4px;position:relative}
+.d{width:54px;height:60px;flex:none;border-radius:10px;border:1.5px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-size:.72rem;color:var(--soft);transition:background .3s,border-color .3s,transform .3s,opacity .3s}
+.d b{font-size:1.02rem;color:var(--ink)}
+.d.we{background:repeating-linear-gradient(-45deg,var(--inh-soft) 0 6px,transparent 6px 12px)}
+.d.fe{background:repeating-linear-gradient(-45deg,var(--fest-soft) 0 6px,transparent 6px 12px);border-color:var(--fest)} .d.fe b{color:var(--fest)}
+.d.fo{background:repeating-linear-gradient(-45deg,var(--org-soft) 0 6px,transparent 6px 12px);border-color:var(--org)} .d.fo b{color:var(--org)}
+.d.no{background:var(--notif-soft);border-color:var(--notif)}
+.d.ct{background:var(--habil-soft);border-color:var(--habil);transform:translateY(-3px)}
+.d.ve{background:var(--venc-soft);border-color:var(--venc);border-width:3px;transform:translateY(-3px)}
+.d.raw{border:3px dashed var(--fest);opacity:.8}
+.d.dim{opacity:.35}
+.d .n{position:absolute;top:-9px;right:-6px;background:var(--habil);color:#fff;font-weight:800;font-size:.72rem;border-radius:99px;padding:0 6px;min-width:20px;text-align:center}
+.d.ve .n{background:var(--venc)} .d.raw .n{background:var(--fest)}
+.d .x{position:absolute;bottom:-10px;font-size:.62rem;font-weight:800;color:var(--fest);background:var(--card);padding:0 4px;border-radius:6px;white-space:nowrap}
+.d .x.g{color:var(--habil)} .d .x.b{color:var(--notif)}
+.cap{min-height:3.2em;margin:14px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg);font-size:.95rem;font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--soft);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;border:1.5px solid var(--c);background:var(--b)}
+/* reglas */
+.rule{display:grid;grid-template-columns:54px 1fr;gap:14px;align-items:start}
+@media (max-width:560px){.rule{grid-template-columns:1fr}.ico{display:none!important}}
+.ico{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:1.7rem;background:var(--notif-soft)}
+.rule p{margin:4px 0}
+.rule>div{min-width:0}
+.anim{border:1.5px dashed var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;overflow-x:auto}
+.anim-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.8rem;color:var(--soft);font-weight:700}
+.rowlbl{font-size:.78rem;font-weight:700;color:var(--soft);margin-top:6px}
+/* meses (regla 3) */
+.jump{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.dc{min-width:92px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);text-align:center;font-weight:800;opacity:.25;transition:opacity .4s,border-color .4s,background .4s,transform .4s}
+.dc small{display:block;font-weight:600;color:var(--soft);font-size:.72rem}
+.dc.on{opacity:1}
+.dc.s{border-color:var(--notif);background:var(--notif-soft)}
+.dc.e{border-color:var(--venc);background:var(--venc-soft);transform:scale(1.06)}
+.dc.bad{border-color:var(--fest);background:var(--fest-soft);text-decoration:line-through}
+.arr{font-size:1.4rem;opacity:.2;transition:opacity .4s}
+.arr.on{opacity:1}
+/* bandera móvil (regla 4 y 8) */
+.flag{position:absolute;top:0;left:0;font-size:1.3rem;transition:transform .9s cubic-bezier(.45,0,.2,1),opacity .3s;opacity:0}
+/* horas */
+.hb{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 4px;min-width:420px}
+.hseg{height:44px;border-radius:8px;border:1.5px solid var(--line);position:relative;overflow:hidden;background:var(--card)}
+.hseg.off{background:repeating-linear-gradient(-45deg,var(--inh-soft) 0 6px,transparent 6px 12px)}
+.hseg i{position:absolute;top:0;bottom:0;background:var(--habil);opacity:.85;width:0;transition:width 1s linear}
+.hseg span{position:absolute;inset:0;display:grid;place-items:center;font-size:.78rem;font-weight:800;z-index:1}
+.hlab{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:.75rem;color:var(--soft);text-align:center;min-width:420px}
+.clock{font-family:var(--serif);font-size:1.3rem;font-weight:600}
+/* calendario oficial (regla 7) */
+.docs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.doc{flex:1 1 160px;border:2px solid var(--line);border-radius:12px;padding:10px;opacity:.2;transform:translateY(6px);transition:opacity .4s,transform .4s,border-color .4s}
+.doc.on{opacity:1;transform:none}
+.doc.hl{border-color:var(--venc)}
+/* calculadora */
+.calc .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.calc .row>div{flex:1 1 160px;min-width:0}
+.calc label{display:block;font-weight:700;font-size:.9rem;margin-bottom:4px}
+.calc input[type=date],.calc input[type=time],.calc input[type=number],.calc select{width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:6px 10px}
+.calc fieldset{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0 0}
+.calc legend{font-weight:800;font-size:.92rem;padding:0 6px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400!important;font-size:.95rem}
+.chk input{width:20px;height:20px;margin-top:4px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:.8rem;border-radius:99px;border:1.5px solid var(--fest);color:var(--fest);background:var(--fest-soft);padding:2px 4px 2px 10px;display:inline-flex;align-items:center;gap:4px}
+.chip.o{border-color:var(--org);color:var(--org);background:var(--org-soft)}
+.chip button{min-height:26px;padding:0 7px;border:0;background:transparent;color:inherit;font-weight:800}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px;margin-top:14px}
+.month{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px}
+.month h4{margin:0 0 6px;font-family:var(--serif);font-weight:600}
+.month h4::first-letter{text-transform:uppercase}
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.grid7 .h{font-size:.68rem;text-align:center;color:var(--soft);font-weight:700}
+.c{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:.85rem;position:relative;border:1.5px solid transparent;transition:background .25s,border-color .25s,transform .25s}
+.c.we{color:var(--inh);background:repeating-linear-gradient(-45deg,var(--inh-soft) 0 4px,transparent 4px 8px)}
+.c.fe{color:var(--fest);font-weight:800;background:repeating-linear-gradient(-45deg,var(--fest-soft) 0 4px,transparent 4px 8px)}
+.c.fo{color:var(--org);font-weight:800;background:repeating-linear-gradient(-45deg,var(--org-soft) 0 4px,transparent 4px 8px)}
+.c.ag{color:var(--agos);background:repeating-linear-gradient(-45deg,var(--agos-soft) 0 4px,transparent 4px 8px)}
+.c.no{border-color:var(--notif);background:var(--notif-soft);font-weight:800}
+.c.ct{background:var(--habil-soft);border-color:var(--habil);font-weight:700}
+.c.cur{transform:scale(1.18);z-index:2;box-shadow:0 0 0 3px var(--habil)}
+.c.raw{border:2.5px dashed var(--fest)}
+.c.ve{background:var(--venc-soft);border-color:var(--venc);border-width:3px;font-weight:900;transform:scale(1.12);z-index:2}
+.c.pr{box-shadow:0 0 0 3px var(--org);z-index:3}
+.c.sk{animation:shake .35s}
+.c .n{position:absolute;top:-6px;right:-4px;font-size:.6rem;font-weight:800;background:var(--habil);color:#fff;border-radius:99px;padding:0 4px;line-height:1.4}
+.c .t{position:absolute;bottom:-3px;left:1px;font-size:.55rem;font-weight:900}
+.c.ve .n{background:var(--venc)} .c.raw .n{background:var(--fest)}
+@keyframes shake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.narr{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--bg);font-weight:600;min-height:2.8em}
+.result{border-radius:14px;padding:14px 16px;margin-top:14px;border:2px solid var(--venc);background:var(--venc-soft)}
+.result.err{border-color:var(--fest);background:var(--fest-soft)}
+.result big{display:block;font-family:var(--serif);font-size:1.45rem;font-weight:600}
+.verdict{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700}
+.verdict.ok{background:var(--habil-soft);border:2px solid var(--habil)}
+.verdict.ko{background:var(--fest-soft);border:2px solid var(--fest)}
+.steps{margin:8px 0 0;padding-left:20px;font-size:.92rem}
+.hbar{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1.5px solid var(--line);margin-top:14px}
+.hbar i{display:block;height:100%;transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){.d,.c,.dc,.doc,.flag,.hseg i,.arr{transition:none!important}.c.sk{animation:none}}
+/* test */
+.q .opts{display:grid;gap:6px;margin-top:8px}
+.q .opts button{text-align:left}
+.q .opts button.ok{background:var(--habil-soft);border-color:var(--habil);font-weight:700}
+.q .opts button.ko{background:var(--fest-soft);border-color:var(--fest)}
+.fb{margin-top:8px;font-size:.93rem}
+.src{font-size:.88rem;color:var(--soft)} .src a{color:var(--notif)}
+.toolbar{background:var(--bg);padding:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style>
+<style id="hdr-art30">
+.vh{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 8px 20px -14px rgba(0,0,0,.35)}
+.vh-in{max-width:880px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.vh .mark{flex:none;display:grid;place-items:center;min-width:46px;height:40px;padding:0 8px;border-radius:10px;background:var(--notif);color:#fff;font:800 15px/1 var(--sans);text-decoration:none}
+.vh .mark:hover{filter:brightness(1.1)}
+.vh .tt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.vh .tt b{font:600 16px/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vh .tt small{color:var(--soft);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vh .ig{flex:none;color:var(--notif);font-size:13.5px;font-weight:650;text-decoration:none;white-space:nowrap}
+.vh .ig:hover{text-decoration:underline}
+@media (max-width:560px){.vh .ig .lg{display:none}.vh .tt b{font-size:15px}}
+@media print{.vh{display:none}}
+</style>
+</head>
+<body>
+<header class="vh" role="banner"><div class="vh-in">
+  <a class="mark" href="indice.html" title="Volver al índice general">T7+</a>
+  <span class="tt"><b>Tema 7 · Cómo se cuentan los plazos</b><small>Ley 39/2015, art. 30 · términos y plazos</small></span>
+  <a class="ig" href="indice.html" title="Volver al índice general">↩ <span class="lg">Índice general</span></a>
+</div></header>
+<main>
+<h1>Artículo 30 de la Ley 39/2015: cómo se cuentan los plazos</h1>
+<p class="lead">Cuando la Administración te da «10 días» o «un mes», el art. 30 dice qué días cuentan, cuándo se empieza y cuándo termina. Cada regla tiene su animación, y al final hay una calculadora que aplica todas a la vez.</p>
+
+<div class="legend card" style="margin-top:0">
+  <span style="--c:var(--notif);--b:var(--notif-soft)">Notificación (no cuenta)</span>
+  <span style="--c:var(--habil);--b:var(--habil-soft)">Día que cuenta</span>
+  <span style="--c:var(--line);--b:var(--inh-soft)">Sábado o domingo</span>
+  <span style="--c:var(--fest);--b:var(--fest-soft)">Festivo (nacional, autonómico o de tu municipio)</span>
+  <span style="--c:var(--org);--b:var(--org-soft)">Festivo en la sede del órgano</span>
+  <span style="--c:var(--venc);--b:var(--venc-soft)">Último día del plazo</span>
+</div>
+
+<h2>Las reglas, una a una</h2>
+<div class="toolbar"><button type="button" id="pauseAll" aria-pressed="false">⏸ Pausar todas las animaciones</button><span class="ex">Cada animación se repite sola. Con «↻» vuelve a empezar.</span></div>
+
+<!-- Regla 1 -->
+<div class="card rule"><div class="ico" aria-hidden="true">📅</div><div>
+  <h3>1. «Días» quiere decir días hábiles <span class="ref">art. 30.2</span></h3>
+  <p>No cuentan los <strong>sábados</strong>, los <strong>domingos</strong> ni los <strong>festivos</strong>. Solo se cuentan días naturales, que son todos, cuando una ley o el Derecho de la UE lo diga expresamente, y en ese caso la notificación tiene que avisarlo.</p>
+  <p class="ex">Agosto es hábil en la vía administrativa, al contrario que en los juzgados, salvo que una norma o resolución lo declare inhábil para un procedimiento concreto.</p>
+  <div class="anim" data-anim="r1" aria-label="Animación: un plazo de 5 días contado en días hábiles y en días naturales"></div>
+</div></div>
+
+<!-- Regla 2 -->
+<div class="card rule"><div class="ico" aria-hidden="true">➡️</div><div>
+  <h3>2. Se empieza a contar al día siguiente <span class="ref">art. 30.3</span></h3>
+  <p>El día en que te notifican o publican <strong>no cuenta</strong>. El día 1 es el siguiente, y si es inhábil, el primer hábil posterior. Si el plazo arranca por silencio administrativo, se cuenta desde el día siguiente a aquel en que se produce el silencio.</p>
+  <div class="anim" data-anim="r2" aria-label="Animación: notificación en viernes; el día 1 es el lunes"></div>
+</div></div>
+
+<!-- Regla 3 -->
+<div class="card rule"><div class="ico" aria-hidden="true">🔁</div><div>
+  <h3>3. Meses y años: de fecha a fecha <span class="ref">art. 30.4</span></h3>
+  <p>Se cuentan desde el día siguiente y terminan <strong>el mismo número de día</strong> en el mes o año de vencimiento. Aquí <strong>no se saltan</strong> los sábados ni los festivos de en medio: solo importa el último día. Si ese día no existe en el mes final, vence el <strong>último día del mes</strong>.</p>
+  <div class="anim" data-anim="r3" aria-label="Animación: del 15 de septiembre al 15 de octubre; del 31 de enero al 28 de febrero"></div>
+</div></div>
+
+<!-- Regla 4 -->
+<div class="card rule"><div class="ico" aria-hidden="true">⏭️</div><div>
+  <h3>4. Si el último día es inhábil, pasa al siguiente hábil <span class="ref">art. 30.5</span></h3>
+  <p>Vale para cualquier plazo: días naturales, meses o años. En los días hábiles nunca pasa, porque ya se cuentan solo hábiles.</p>
+  <div class="anim" data-anim="r4" aria-label="Animación: el plazo cae en sábado y se traslada al lunes"></div>
+</div></div>
+
+<!-- Regla 5 -->
+<div class="card rule"><div class="ico" aria-hidden="true">⏱️</div><div>
+  <h3>5. Plazos en horas <span class="ref">art. 30.1</span></h3>
+  <p>Son hábiles las <strong>24 horas de cada día hábil</strong>. Se cuenta de hora en hora y de minuto en minuto desde el momento de la notificación. Un plazo en horas <strong>no puede pasar de 24</strong>: si fuera mayor, hay que fijarlo en días.</p>
+  <div class="anim" data-anim="r5" aria-label="Animación: plazo de 24 horas notificado el viernes a las 10:30; termina el lunes a las 10:30"></div>
+</div></div>
+
+<!-- Regla 6 -->
+<div class="card rule"><div class="ico" aria-hidden="true">📍</div><div>
+  <h3>6. ¿Festivo aquí y hábil allí? Es inhábil <span class="ref">art. 30.6</span></h3>
+  <p>Si un día es festivo en el municipio o la comunidad donde vives y laborable donde está el órgano, o al revés, <strong>es inhábil para todos</strong>.</p>
+  <div class="anim" data-anim="r6" aria-label="Animación: festivo local en Granada el martes y en Sevilla el jueves; ambos días son inhábiles para el plazo"></div>
+</div></div>
+
+<!-- Regla 7 -->
+<div class="card rule"><div class="ico" aria-hidden="true">🗓️</div><div>
+  <h3>7. Quién fija el calendario, y qué no cambia <span class="ref">art. 30.7 y 30.8</span></h3>
+  <p>El Estado y cada comunidad autónoma aprueban, <strong>antes de que empiece el año</strong>, el calendario de días inhábiles según el calendario laboral oficial. El de la comunidad incluye los festivos locales de sus municipios. Que un día sea hábil o inhábil para los plazos <strong>no decide</strong> si la oficina abre ni el horario del personal.</p>
+  <div class="anim" data-anim="r7" aria-label="Animación: el Estado y la comunidad publican su calendario de inhábiles antes del año"></div>
+</div></div>
+
+<!-- Regla 8 (art. 31) -->
+<div class="card rule" style="border-color:var(--notif)"><div class="ico" aria-hidden="true">📨</div><div>
+  <h3>Relacionada: presentar en un día inhábil por registro electrónico <span class="ref">art. 31.2</span></h3>
+  <p>El registro electrónico admite escritos todos los días a todas horas. Lo que presentas en un <strong>día inhábil</strong> se entiende presentado a <strong>primera hora del primer día hábil siguiente</strong>. Por eso, presentar el sábado cuando el plazo acababa el viernes es llegar tarde.</p>
+  <div class="anim" data-anim="r8" aria-label="Animación: escrito presentado el sábado a las 23:10; se entiende presentado el lunes a las 00:00"></div>
+</div></div>
+
+<h2>Calculadora: cuenta tu plazo con todos los casos</h2>
+<p class="lead">Pon la fecha, el plazo y los festivos. Verás la cuenta día a día, con cada regla que se aplica. Si añades la fecha en que presentaste o vas a presentar, te dice si estás en plazo.</p>
+<div class="card calc">
+  <div class="row">
+    <div><label for="fS">El plazo empieza por…</label>
+      <select id="fS"><option value="notificación">notificación</option><option value="publicación">publicación</option><option value="silencio">silencio administrativo</option></select></div>
+    <div><label for="fN" id="fNlbl">Fecha de la notificación</label><input type="date" id="fN" value="2026-10-08"></div>
+    <div id="hourBox" hidden><label for="fH">Hora</label><input type="time" id="fH" value="10:30"></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <div><label for="fQ">Plazo</label><input type="number" id="fQ" min="1" max="400" value="10"></div>
+    <div><label for="fU">Unidad</label>
+      <select id="fU">
+        <option value="dh">días hábiles (lo normal)</option>
+        <option value="dn">días naturales (solo si una ley lo dice)</option>
+        <option value="m">meses</option>
+        <option value="a">años</option>
+        <option value="h">horas (máximo 24)</option>
+      </select></div>
+  </div>
+
+  <fieldset>
+    <legend>Festivos (art. 30.6)</legend>
+    <p class="ex" style="margin:0 0 6px">Ya están cargados los festivos nacionales comunes de 2026 y 2027. Añade los autonómicos, los locales y los traslados de fiesta.</p>
+    <div class="row">
+      <div><label for="fFI">Festivo donde vives (o autonómico)</label><input type="date" id="fFI"></div>
+      <div style="flex:0 0 auto"><button type="button" id="addI">+ Añadir</button></div>
+      <div><label for="fFO">Festivo en la sede del órgano</label><input type="date" id="fFO"></div>
+      <div style="flex:0 0 auto"><button type="button" id="addO">+ Añadir</button></div>
+    </div>
+    <div class="chips" id="chips" aria-live="polite"></div>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="fAg"><span>Una resolución ha declarado <strong>agosto inhábil</strong> para este procedimiento (por ejemplo, en algunos procesos selectivos)</span></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>¿Estás en plazo? (opcional, art. 31)</legend>
+    <div class="row">
+      <div><label for="fP">Fecha de presentación</label><input type="date" id="fP"></div>
+      <div><label for="fPH">Hora</label><input type="time" id="fPH" value="12:00"></div>
+      <div><label for="fC">Cómo se presenta</label><select id="fC"><option value="e">registro electrónico</option><option value="p">registro presencial</option></select></div>
+    </div>
+  </fieldset>
+
+  <p style="margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="main" id="go">▶ Contar el plazo</button><button type="button" id="skip">Ver el resultado sin animación</button></p>
+  <p class="ex" style="margin:8px 0 0">Ejemplos rápidos:
+    <button type="button" class="sm" data-ex="1">10 días con fiesta</button>
+    <button type="button" class="sm" data-ex="2">1 mes desde el 31 de enero</button>
+    <button type="button" class="sm" data-ex="3">24 horas en viernes</button>
+    <button type="button" class="sm" data-ex="4">Festivo de la sede del órgano</button>
+    <button type="button" class="sm" data-ex="5">30 días naturales</button>
+    <button type="button" class="sm" data-ex="6">Presentado el sábado (tarde)</button>
+  </p>
+  <div class="narr" id="narr" aria-live="polite">Pulsa «Contar el plazo».</div>
+  <div class="months" id="months"></div>
+  <div id="hbar"></div>
+  <div id="out" aria-live="polite"></div>
+</div>
+
+<h2>Pon a prueba lo aprendido</h2>
+<div id="quiz"></div>
+<p class="ex" id="score" aria-live="polite"></p>
+
+<p class="src" style="margin-top:30px">Fuente: <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565" target="_blank" rel="noopener">Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común (BOE-A-2015-10565)</a>, arts. 30 y 31, en su redacción vigente, sin modificaciones en el art. 30 desde 2015. El calendario de días inhábiles de cada año lo publican el BOE, para la Administración del Estado, y el boletín de cada comunidad autónoma. Es un resumen didáctico: para un caso real, comprueba siempre el calendario oficial.</p>
+</main>
+
+<script>
+(function(){
+"use strict";
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var paused=false;
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+
+/* =========== Motor de mini-animaciones =========== */
+var players=[];
+function Player(el,html,frames,opt){
+  opt=opt||{};var self=this;
+  el.innerHTML='<div class="anim-top"><span>'+(opt.title||'Animación')+'</span><button type="button" class="sm" aria-label="Repetir animación">↻</button></div><div class="stage">'+html+'</div><div class="cap" aria-live="off"></div>';
+  var stage=el.querySelector('.stage'),cap=el.querySelector('.cap'),init=html,k=0,hold=0;
+  function api(){return {el:stage,$:function(s){return stage.querySelector(s);},$$:function(s){return $$(s,stage);},cap:function(t){cap.innerHTML=t;},
+    d:function(i){return stage.querySelectorAll('.d')[i];},
+    mark:function(i,cls,n,x,xc){var d=stage.querySelectorAll('.d')[i];if(!d)return;cls.split(' ').forEach(function(c){if(c)d.classList.add(c);});
+      if(n!=null){var o=d.querySelector('.n');if(o)o.remove();d.insertAdjacentHTML('beforeend','<span class="n">'+n+'</span>');}
+      if(x!=null){var p=d.querySelector('.x');if(p)p.remove();d.insertAdjacentHTML('beforeend','<span class="x '+(xc||'')+'">'+x+'</span>');}},
+    unmark:function(i,cls){var d=stage.querySelectorAll('.d')[i];if(d)cls.split(' ').forEach(function(c){d.classList.remove(c);});}};}
+  this.reset=function(){stage.innerHTML=init;cap.innerHTML='';k=0;hold=0;};
+  this.tick=function(){
+    if(k<frames.length){frames[k](api());k++;}
+    else if(hold<(opt.hold||3))hold++;
+    else{self.reset();}
+  };
+  this.finish=function(){self.reset();frames.forEach(function(f){f(api());});k=frames.length;};
+  el.querySelector('button').addEventListener('click',function(){self.reset();if(reduce)self.finish();else self.tick();});
+  players.push(this);
+}
+function strip(cells){return '<div class="strip">'+cells.map(function(c){return '<div class="d '+(c[2]||'')+'"><b>'+c[0]+'</b>'+c[1]+'</div>';}).join('')+'</div>';}
+
+/* Regla 1: hábiles frente a naturales */
+var r1cells=[['Jue','8'],['Vie','9'],['Sáb','10'],['Dom','11'],['Lun','12'],['Mar','13'],['Mié','14'],['Jue','15'],['Vie','16']];
+var r1html='<div class="rowlbl">Plazo de 5 días hábiles</div>'+strip(r1cells)+'<div class="rowlbl" style="margin-top:14px">El mismo plazo si una ley dijera «5 días naturales»</div>'+strip(r1cells);
+function r1(a,row,i,cls,n,x,xc){a.mark(row*9+i,cls,n,x,xc);}
+new Player($('[data-anim="r1"]'),r1html,[
+ function(a){r1(a,0,0,'no',null,'notifican','b');r1(a,1,0,'no',null,'notifican','b');a.cap('Te notifican el jueves 8. Ese día no cuenta.');},
+ function(a){r1(a,0,1,'ct','1');a.cap('Día hábil 1: viernes 9.');},
+ function(a){r1(a,0,2,'we',null,'no cuenta');a.cap('El sábado no cuenta…');},
+ function(a){r1(a,0,3,'we',null,'no cuenta');a.cap('…ni el domingo…');},
+ function(a){r1(a,0,4,'fe',null,'festivo');a.cap('…ni el lunes 12, que es festivo.');},
+ function(a){r1(a,0,5,'ct','2');a.cap('Día hábil 2: martes 13.');},
+ function(a){r1(a,0,6,'ct','3');},
+ function(a){r1(a,0,7,'ct','4');},
+ function(a){r1(a,0,8,'ve','5','último','g');a.cap('<span style="color:var(--venc)">■</span> En días hábiles, el plazo acaba el <b>viernes 16</b>.');},
+ function(a){for(var i=1;i<=4;i++)r1(a,1,i,'ct',String(i));a.cap('En días naturales cuentan todos: viernes, sábado, domingo y el festivo…');},
+ function(a){r1(a,1,5,'ve','5','último','g');for(var i=6;i<9;i++)a.d(9+i).classList.add('dim');a.cap('…y el plazo acaba el <b>martes 13</b>: tres días antes. Por eso la notificación debe avisar si los días son naturales.');}
+],{title:'Hábiles frente a naturales',hold:4});
+
+/* Regla 2: día siguiente */
+new Player($('[data-anim="r2"]'),strip([['Vie','notifican'],['Sáb',''],['Dom',''],['Lun',''],['Mar',''],['Mié','']]),[
+ function(a){a.mark(0,'no',null,'14:00','b');a.cap('Te notifican el viernes a las 14:00.');},
+ function(a){a.mark(0,'dim');a.cap('El día de la notificación <b>no cuenta</b>, aunque queden horas.');},
+ function(a){a.mark(1,'we',null,'inhábil');a.cap('El día siguiente es sábado: inhábil, así que no puede ser el día 1…');},
+ function(a){a.mark(2,'we',null,'inhábil');a.cap('…el domingo tampoco.');},
+ function(a){a.mark(3,'ct','1','día 1','g');a.cap('El <b>día 1</b> es el lunes: el primer día hábil después de la notificación.');},
+ function(a){a.mark(4,'ct','2');a.mark(5,'ct','3');a.cap('Y a partir de ahí: 2, 3…');}
+],{title:'¿Cuál es el día 1?'});
+
+/* Regla 3: meses */
+var r3html='<div class="rowlbl">Ejemplo 1 · recurso de alzada (1 mes)</div><div class="jump"><div class="dc" id="a1"><small>notificación</small>15 SEP</div><div class="arr" id="a2">→</div><div class="dc" id="a3"><small>mismo número</small>15 OCT</div></div>'+
+ '<div class="rowlbl">Ejemplo 2 · el día no existe</div><div class="jump"><div class="dc" id="b1"><small>notificación</small>31 ENE</div><div class="arr" id="b2">→</div><div class="dc" id="b3"><small>no existe</small>31 FEB</div><div class="arr" id="b4">→</div><div class="dc" id="b5"><small>último del mes</small>28 FEB</div></div>';
+new Player($('[data-anim="r3"]'),r3html,[
+ function(a){a.$('#a1').classList.add('on','s');a.cap('Notificación el 15 de septiembre. Plazo: 1 mes.');},
+ function(a){a.$('#a2').classList.add('on');a.cap('Se salta al mismo número de día del mes siguiente, sin contar días sueltos.');},
+ function(a){a.$('#a3').classList.add('on','e');a.cap('Vence el <b>15 de octubre</b>. Los sábados y festivos de en medio dan igual.');},
+ function(a){a.$('#b1').classList.add('on','s');a.cap('Ahora, notificación el 31 de enero, con 1 mes.');},
+ function(a){a.$('#b2').classList.add('on');a.$('#b3').classList.add('on','bad');a.cap('El 31 de febrero <b>no existe</b>…');},
+ function(a){a.$('#b4').classList.add('on');a.$('#b5').classList.add('on','e');a.cap('…así que vence el <b>último día de febrero</b>. En 2026 es sábado: la regla 4 lo pasará al lunes 2 de marzo.');}
+],{title:'De fecha a fecha'});
+
+/* Regla 4: traslado */
+var r4html='<div style="position:relative;padding-top:30px"><span class="flag" id="flag">🚩</span>'+strip([['Jue',''],['Vie',''],['Sáb',''],['Dom',''],['Lun','']])+'</div>';
+new Player($('[data-anim="r4"]'),r4html,[
+ function(a){var f=a.$('#flag');f.style.transform='translateX('+(2*59+14)+'px)';f.style.opacity='1';a.mark(2,'raw',null,'vencía');a.cap('El plazo (de meses, años o días naturales) cae en <b>sábado</b>.');},
+ function(a){a.mark(2,'we');a.cap('El sábado es inhábil: no puede ser el último día.');},
+ function(a){a.$('#flag').style.transform='translateX('+(3*59+14)+'px)';a.mark(3,'we',null,'inhábil');a.cap('Pasa al día siguiente… el domingo tampoco vale.');},
+ function(a){a.$('#flag').style.transform='translateX('+(4*59+14)+'px)';a.mark(4,'ve','✓','último','g');a.cap('Se queda en el <b>lunes</b>, el primer día hábil siguiente.');}
+],{title:'El plazo no muere en inhábil'});
+
+/* Regla 5: horas */
+var r5html='<div class="clock" id="clk">Vie 10:30 · 0 h</div><div class="hb"><div class="hseg" id="h0"><i style="left:43.75%"></i><span>Vie</span></div><div class="hseg off" id="h1"><span>Sáb</span></div><div class="hseg off" id="h2"><span>Dom</span></div><div class="hseg" id="h3"><i style="left:0"></i><span>Lun</span></div></div><div class="hlab"><span>00 ··· 10:30 ··· 24</span><span>no cuenta</span><span>no cuenta</span><span>00 ··· 10:30</span></div>';
+new Player($('[data-anim="r5"]'),r5html,[
+ function(a){a.cap('Notificación el viernes a las 10:30. Plazo: <b>24 horas</b>.');},
+ function(a){a.$('#h0 i').style.width='56.25%';a.$('#clk').textContent='Vie 24:00 · 13,5 h';a.cap('El viernes cuenta desde las 10:30 hasta medianoche: <b>13,5 horas</b>.');},
+ function(a){a.$('#h1').style.borderColor='var(--fest)';a.$('#clk').textContent='Sáb · sigue en 13,5 h';a.cap('Las horas del sábado <b>no cuentan</b>: no es día hábil.');},
+ function(a){a.$('#h2').style.borderColor='var(--fest)';a.$('#clk').textContent='Dom · sigue en 13,5 h';a.cap('Las del domingo tampoco.');},
+ function(a){a.$('#h3 i').style.width='43.75%';a.$('#clk').textContent='Lun 10:30 · 24 h ✓';a.cap('El lunes se completan las 10,5 horas que faltan: el plazo acaba el <b>lunes a las 10:30</b>.');},
+ function(a){a.cap('Y si el plazo fuera de 48 horas, no podría expresarse en horas: se fija en días (máximo 24 horas).');}
+],{title:'Reloj de horas hábiles'});
+
+/* Regla 6: dos lugares */
+var r6c=[['Lun','5'],['Mar','6'],['Mié','7'],['Jue','8'],['Vie','9']];
+var r6html='<div class="rowlbl">Tu municipio (Granada)</div>'+strip(r6c)+'<div class="rowlbl">Sede del órgano (Sevilla)</div>'+strip(r6c)+'<div class="rowlbl">Para contar el plazo</div>'+strip(r6c);
+new Player($('[data-anim="r6"]'),r6html,[
+ function(a){a.mark(1,'fe',null,'fiesta local');a.cap('El martes es fiesta local donde vives, pero no en Sevilla.');},
+ function(a){a.mark(5+3,'fo',null,'fiesta local');a.cap('El jueves es fiesta local en la sede del órgano, pero no en Granada.');},
+ function(a){a.mark(10+1,'fe',null,'inhábil');a.mark(10+3,'fo',null,'inhábil');a.cap('Para el plazo, <b>los dos días son inhábiles</b>: siempre gana el inhábil.');},
+ function(a){a.mark(10,'ct','1');a.mark(12,'ct','2');a.mark(14,'ve','3','','g');a.cap('Cuentan solo lunes, miércoles y viernes: 3 días hábiles esa semana.');}
+],{title:'Dos calendarios, gana el inhábil'});
+
+/* Regla 7: calendario oficial */
+var r7html='<div class="docs"><div class="doc" id="d1"><b>📰 BOE</b><br><span class="ex">El Estado fija su calendario de inhábiles.</span></div><div class="doc" id="d2"><b>📰 Boletín autonómico</b><br><span class="ex">La comunidad fija el suyo, con los festivos locales de cada municipio.</span></div><div class="doc" id="d3"><b>📅 Antes del 1 de enero</b><br><span class="ex">Se publican antes de que empiece el año.</span></div><div class="doc" id="d4"><b>🏢 ¿Y la oficina?</b><br><span class="ex">Que un día sea inhábil no obliga a cerrar ni cambia el horario. Y abrir un día inhábil no lo convierte en hábil.</span></div></div>';
+new Player($('[data-anim="r7"]'),r7html,[
+ function(a){a.$('#d1').classList.add('on');a.cap('La Administración General del Estado publica sus días inhábiles en el BOE (art. 30.7).');},
+ function(a){a.$('#d2').classList.add('on');a.cap('Cada comunidad autónoma publica el suyo, que incluye las fiestas locales de sus municipios.');},
+ function(a){a.$('#d3').classList.add('on','hl');a.cap('Los dos se publican antes de que empiece el año, para que todos sepamos con qué calendario contamos.');},
+ function(a){a.$('#d4').classList.add('on');a.cap('El calendario de plazos y el horario de las oficinas son cosas distintas (art. 30.8).');}
+],{title:'El calendario oficial'});
+
+/* Regla 8: registro electrónico */
+var r8html='<div style="position:relative;padding-top:30px"><span class="flag" id="env">📨</span>'+strip([['Vie','fin plazo'],['Sáb','23:10'],['Dom',''],['Lun','00:00']])+'</div>';
+new Player($('[data-anim="r8"]'),r8html,[
+ function(a){a.mark(0,'ve',null,'último día','g');a.cap('El plazo acababa el viernes.');},
+ function(a){var f=a.$('#env');f.style.transform='translateX('+(1*59+14)+'px)';f.style.opacity='1';a.mark(1,'we',null,'presentas');a.cap('Presentas por registro electrónico el sábado a las 23:10.');},
+ function(a){a.$('#env').style.transform='translateX('+(2*59+14)+'px)';a.mark(2,'we');a.cap('El sábado es inhábil: el escrito «salta»…');},
+ function(a){a.$('#env').style.transform='translateX('+(3*59+14)+'px)';a.mark(3,'raw',null,'se entiende aquí');a.cap('…y se entiende presentado el <b>lunes a las 00:00</b>: <span style="color:var(--fest)">fuera de plazo</span>.');},
+ function(a){a.cap('Si el plazo acabara el lunes, presentar el domingo sí llegaría a tiempo: contaría como presentado el lunes.');}
+],{title:'Presentar en día inhábil'});
+
+/* bucle global */
+if(reduce){players.forEach(function(p){p.finish();});$('#pauseAll').hidden=true;}
+else{setInterval(function(){if(!paused&&!document.hidden)players.forEach(function(p){p.tick();});},1300);}
+$('#pauseAll').addEventListener('click',function(){paused=!paused;this.setAttribute('aria-pressed',paused);this.textContent=paused?'▶ Reanudar las animaciones':'⏸ Pausar todas las animaciones';});
+
+/* =========== Calculadora =========== */
+function D(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function add(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;}
+var long=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+var shortF=new Intl.DateTimeFormat('es-ES',{weekday:'short',day:'numeric',month:'short'});
+var FN={'2026-01-01':'Año Nuevo','2026-01-06':'Reyes','2026-04-03':'Viernes Santo','2026-05-01':'Fiesta del Trabajo','2026-10-12':'Fiesta Nacional','2026-12-08':'Inmaculada','2026-12-25':'Navidad',
+        '2027-01-01':'Año Nuevo','2027-01-06':'Reyes','2027-03-26':'Viernes Santo','2027-10-12':'Fiesta Nacional','2027-11-01':'Todos los Santos','2027-12-06':'Constitución','2027-12-08':'Inmaculada'};
+var FI={},FO={};
+function why(d){
+  var k=iso(d),w=d.getDay();
+  if(w===6)return {c:'we',t:'S',l:'sábado'};
+  if(w===0)return {c:'we',t:'D',l:'domingo'};
+  if(FN[k])return {c:'fe',t:'F',l:'festivo nacional ('+FN[k]+')'};
+  if(FI[k])return {c:'fe',t:'I',l:'festivo donde vive el interesado'};
+  if(FO[k])return {c:'fo',t:'Ó',l:'festivo en la sede del órgano'};
+  if($('#fAg').checked&&d.getMonth()===7)return {c:'ag',t:'A',l:'agosto declarado inhábil'};
+  return null;
+}
+function habil(d){return !why(d);}
+function nextHabil(d){var x=new Date(d);while(!habil(x))x=add(x,1);return x;}
+
+function renderChips(){
+  $('#chips').innerHTML=Object.keys(FI).sort().map(function(k){return '<span class="chip">Interesado: '+shortF.format(D(k))+'<button type="button" data-k="'+k+'" data-w="I" aria-label="Quitar festivo '+k+'">×</button></span>';}).join('')+
+    Object.keys(FO).sort().map(function(k){return '<span class="chip o">Órgano: '+shortF.format(D(k))+'<button type="button" data-k="'+k+'" data-w="O" aria-label="Quitar festivo '+k+'">×</button></span>';}).join('');
+}
+$('#addI').addEventListener('click',function(){var v=$('#fFI').value;if(v){FI[v]=1;renderChips();}});
+$('#addO').addEventListener('click',function(){var v=$('#fFO').value;if(v){FO[v]=1;renderChips();}});
+$('#chips').addEventListener('click',function(e){var b=e.target.closest('button[data-k]');if(!b)return;delete (b.dataset.w==='I'?FI:FO)[b.dataset.k];renderChips();});
+$('#fU').addEventListener('change',function(){$('#hourBox').hidden=this.value!=='h';});
+$('#fS').addEventListener('change',function(){$('#fNlbl').textContent=this.value==='silencio'?'Día en que se produce el silencio':'Fecha de la '+this.value;});
+
+function calc(){
+  var nv=$('#fN').value,q=parseInt($('#fQ').value,10),u=$('#fU').value,src=$('#fS').value;
+  if(!nv||!(q>0))return {err:'Indica una fecha y un plazo mayor que cero.'};
+  var n=D(nv),r={n:n,u:u,q:q,acts:[],steps:[]};
+  var origen=src==='silencio'?'el día en que se produce el silencio':'el día de la '+src;
+  var origenAl=src==='silencio'?'al día en que se produce el silencio':'al de la '+src;
+  r.acts.push({narr:'Punto de partida: '+origen+', '+long.format(n)+'. Ese día no cuenta.',d:n,add:'no'});
+  if(u==='dh'){
+    if(q>250)return {err:'Para más de 250 días hábiles, mejor usa meses.'};
+    r.steps.push('El plazo empieza el día siguiente '+origenAl+' (art. 30.3).');
+    var d=add(n,1),c=0,skipped={};
+    if(!habil(d))r.steps.push('El día siguiente ('+long.format(d)+') es inhábil, así que el día 1 es el primer hábil posterior.');
+    while(c<q){var w=why(d);
+      if(!w){c++;r.acts.push({d:d,add:c===q?'ct':'ct',n:c,cur:true,narr:'Día hábil '+c+' de '+q+': '+long.format(d)+'.'});}
+      else{skipped[w.l.split(' (')[0]]=(skipped[w.l.split(' (')[0]]||0)+1;r.acts.push({d:d,sk:true,narr:'Se salta '+long.format(d)+': '+w.l+'.'});}
+      d=add(d,1);}
+    r.end=add(d,-1);
+    var PL={'sábado':'sábados','domingo':'domingos','festivo nacional':'festivos nacionales','festivo donde vive el interesado':'festivos donde vive el interesado','festivo en la sede del órgano':'festivos en la sede del órgano','agosto declarado inhábil':'días de agosto declarado inhábil'};
+    r.steps.push('Se cuentan '+q+' días hábiles (art. 30.2). Se saltan: '+(Object.keys(skipped).map(function(k){return skipped[k]+' '+(skipped[k]>1?(PL[k]||k):(k==='agosto declarado inhábil'?'día de agosto declarado inhábil':k));}).join(', ')||'ninguno')+'.');
+    if(skipped['festivo en la sede del órgano']||skipped['festivo donde vive el interesado'])r.steps.push('Los festivos del lugar del interesado y de la sede del órgano se saltan los dos (art. 30.6).');
+  } else if(u==='dn'){
+    if(q>400)return {err:'Plazo demasiado largo para dibujarlo.'};
+    r.steps.push('Días naturales: cuentan todos los días, porque una ley lo dice expresamente y debe constar en la notificación (art. 30.2).');
+    for(var i=1;i<=q;i++){var x=add(n,i);r.acts.push({d:x,add:'ct',n:i,cur:true,narr:'Día natural '+i+' de '+q+': '+long.format(x)+(why(x)?' (también cuenta, aunque sea '+why(x).l+').':'.')});}
+    r.raw=add(n,q);
+  } else if(u==='m'||u==='a'){
+    if(q>(u==='m'?60:10))return {err:'Plazo demasiado largo para esta demostración.'};
+    var months=u==='m'?q:q*12,day=n.getDate(),y=n.getFullYear(),m=n.getMonth()+months,last=new Date(y,m+1,0).getDate();
+    r.raw=new Date(y,m,Math.min(day,last));
+    r.steps.push('De fecha a fecha: termina el día '+day+' del mes de vencimiento (art. 30.4). No se descuentan los inhábiles de en medio.');
+    r.acts.push({narr:'Se salta '+(u==='m'?q+(q>1?' meses':' mes'):q+(q>1?' años':' año'))+' de golpe, de fecha a fecha…'});
+    if(day>last){r.steps.push('Ese mes no tiene día '+day+': vence el último día del mes, el '+last+' (art. 30.4).');r.acts.push({narr:'El día '+day+' no existe en ese mes: se toma el último, el '+last+'.'});}
+  } else if(u==='h'){
+    if(q>24)return {err:'Un plazo en horas no puede pasar de 24. Si es más largo, se expresa en días (art. 30.1).'};
+    var hv=$('#fH').value||'00:00',hp=hv.split(':');
+    var cur=new Date(n.getFullYear(),n.getMonth(),n.getDate(),+hp[0],+hp[1]),left=q*60,segs=[],g=0;
+    while(left>0&&g++<400){var dd=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()),nm=add(dd,1),av=(nm-cur)/60000;
+      if(habil(dd)){var tk=Math.min(av,left);segs.push({d:dd,min:tk,h:true});left-=tk;cur=new Date(cur.getTime()+tk*60000);}
+      else{segs.push({d:dd,min:av,h:false,w:why(dd)});cur=nm;}}
+    r.hours=segs;r.endT=cur;r.end=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate());
+    if(cur.getHours()===0&&cur.getMinutes()===0){r.endT=new Date(cur.getTime()-60000);r.end=new Date(r.endT.getFullYear(),r.endT.getMonth(),r.endT.getDate());}
+    r.steps.push('Se cuenta de minuto en minuto desde las '+hv+' (art. 30.1). Solo cuentan las horas de días hábiles.');
+    segs.forEach(function(s,i){r.acts.push({d:s.d,add:s.h?'ct':'',sk:!s.h,hs:i,narr:s.h?('Cuentan '+fmtH(s.min)+' del '+long.format(s.d)+'.'):('No cuentan las horas del '+long.format(s.d)+': '+s.w.l+'.')});});
+  }
+  if(r.raw){
+    var e=nextHabil(r.raw);r.end=e;
+    r.acts.push({d:r.raw,add:'raw',narr:'El plazo caería el '+long.format(r.raw)+'.'});
+    if(+e!==+r.raw){
+      var dd2=r.raw;while(+dd2<+e){r.acts.push({d:dd2,sk:true,narr:long.format(dd2)+' es inhábil ('+why(dd2).l+'): pasa al día siguiente…'});dd2=add(dd2,1);}
+      r.steps.push('El '+long.format(r.raw)+' es inhábil, así que el plazo pasa al primer día hábil siguiente (art. 30.5).');
+    }
+  }
+  r.acts.push({d:r.end,add:'ve',narr:'Último día del plazo: '+(u==='h'?long.format(r.endT)+' a las '+hm(r.endT):long.format(r.end))+'.',final:true});
+  // presentación
+  var pv=$('#fP').value;
+  if(pv){
+    var pd=D(pv),ph=($('#fPH').value||'12:00').split(':'),pt=new Date(pd.getFullYear(),pd.getMonth(),pd.getDate(),+ph[0],+ph[1]),canal=$('#fC').value,eff=pt,txt='';
+    if(!habil(pd)){
+      if(canal==='e'){var nh=nextHabil(pd);eff=new Date(nh.getFullYear(),nh.getMonth(),nh.getDate(),0,0);txt='Presentas en día inhábil ('+why(pd).l+') por registro electrónico: se entiende presentado a primera hora del '+long.format(nh)+' (art. 31.2.b).';}
+      else txt='Ese día es inhábil ('+why(pd).l+'): lo normal es que el registro presencial esté cerrado. Si se admitiera, cuenta la fecha de presentación.';
+    }
+    var limit=u==='h'?r.endT:new Date(r.end.getFullYear(),r.end.getMonth(),r.end.getDate(),23,59,59);
+    var early=+eff<=+n&&u!=='h';
+    r.pres={pd:pd,eff:eff,ok:+eff<=+limit,txt:txt,canal:canal};
+    r.acts.push({d:pd,pr:true,narr:'Presentación: '+long.format(pd)+' a las '+hm(pt)+'.'});
+    if(+eff!==+pt&&canal==='e'){var ed=new Date(eff.getFullYear(),eff.getMonth(),eff.getDate());r.acts.push({d:ed,pr:true,narr:'Se entiende presentado el '+long.format(ed)+' a las 00:00 (art. 31).'});}
+  }
+  return r;
+}
+function fmtH(min){var h=Math.floor(min/60),m=Math.round(min%60);return h+' h'+(m?' '+m+' min':'');}
+function hm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+var fmtM=new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric'});
+function drawMonths(r){
+  var lastD=r.end;if(r.pres&&+r.pres.eff>+lastD)lastD=r.pres.eff;
+  var first=new Date(r.n.getFullYear(),r.n.getMonth(),1),endM=new Date(lastD.getFullYear(),lastD.getMonth(),1);
+  var span=(endM.getFullYear()-first.getFullYear())*12+endM.getMonth()-first.getMonth(),list=[];
+  if(span<=3){for(var i=0;i<=span;i++)list.push(new Date(first.getFullYear(),first.getMonth()+i,1));}else{list=[first,endM];}
+  var html='';
+  list.forEach(function(m,idx){
+    if(idx===1&&span>3)html+='<div class="month" style="display:grid;place-items:center;color:var(--soft);text-align:center">⋯<br>'+(span-1)+' meses intermedios<br>(no se dibujan)</div>';
+    html+='<div class="month"><h4>'+fmtM.format(m)+'</h4><div class="grid7">'+['L','M','X','J','V','S','D'].map(function(h){return '<div class="h">'+h+'</div>';}).join('');
+    for(var i=0;i<(m.getDay()+6)%7;i++)html+='<div></div>';
+    var dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+    for(var d=1;d<=dim;d++){var x=new Date(m.getFullYear(),m.getMonth(),d),w=why(x);
+      html+='<div class="c '+(w?w.c:'')+'" data-d="'+iso(x)+'" title="'+(w?w.l:'hábil')+'">'+d+(w&&w.t!=='S'&&w.t!=='D'?'<span class="t">'+w.t+'</span>':'')+'</div>';}
+    html+='</div></div>';
+  });
+  $('#months').innerHTML=html;
+}
+var timers=[];
+function run(animate){
+  timers.forEach(clearTimeout);timers=[];
+  var r=calc(),out=$('#out');
+  if(r.err){out.innerHTML='<div class="result err"><big>Revisa los datos</big>'+r.err+'</div>';$('#months').innerHTML='';$('#hbar').innerHTML='';$('#narr').textContent='';return;}
+  drawMonths(r);out.innerHTML='';
+  var cells={};$$('#months .c[data-d]').forEach(function(c){cells[c.dataset.d]=c;});
+  // barra de horas
+  if(r.hours){var tot=r.hours.reduce(function(s,x){return s+x.min;},0);
+    $('#hbar').innerHTML='<div class="hbar" role="img" aria-label="Horas: en verde las que cuentan, en gris las de días inhábiles">'+r.hours.map(function(s,i){return '<i data-h="'+i+'" title="'+long.format(s.d)+'" style="width:'+(s.min/tot*100)+'%;opacity:'+(animate&&!reduce?'.12':'1')+';background:'+(s.h?'var(--habil)':'repeating-linear-gradient(-45deg,var(--inh-soft) 0 5px,var(--line) 5px 10px)')+'"></i>';}).join('')+'</div><div class="legend"><span style="--c:var(--habil);--b:var(--habil)">Horas que cuentan</span><span style="--c:var(--line);--b:var(--inh-soft)">Horas de días inhábiles</span></div>';}
+  else $('#hbar').innerHTML='';
+  var prev=null;
+  function apply(a){
+    if(a.narr)$('#narr').textContent=a.narr;
+    if(prev){prev.classList.remove('cur');prev=null;}
+    if(a.hs!=null){var hs=$('#hbar [data-h="'+a.hs+'"]');if(hs)hs.style.opacity='1';}
+    if(!a.d)return;var c=cells[iso(a.d)];if(!c)return;
+    if(a.add)a.add.split(' ').forEach(function(k){if(k)c.classList.add(k);});
+    if(a.add==='ve'){c.classList.remove('ct','raw');}
+    if(a.n!=null){c.insertAdjacentHTML('beforeend','<span class="n">'+a.n+'</span>');}
+    if(a.sk){c.classList.remove('sk');void c.offsetWidth;c.classList.add('sk');}
+    if(a.pr){c.classList.add('pr');if(!c.querySelector('.p'))c.insertAdjacentHTML('beforeend','<span class="n p" style="background:var(--org)">✉</span>');}
+    if(a.cur){c.classList.add('cur');prev=c;}
+  }
+  function finish(){
+    if(prev)prev.classList.remove('cur');
+    var endTxt=r.u==='h'?long.format(r.endT)+' a las '+hm(r.endT):long.format(r.end);
+    var html='<div class="result"><span style="font-size:.85rem;font-weight:700">El plazo termina el</span><big>'+endTxt+'</big><ul class="steps">'+r.steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ul>'+(r.u!=='h'?'<p style="margin:6px 0 0;font-size:.88rem">En el registro electrónico puedes presentar hasta las 23:59 de ese día (art. 31). En el presencial, dentro de su horario.</p>':'')+'</div>';
+    if(r.pres){html+='<div class="verdict '+(r.pres.ok?'ok':'ko')+'">'+(r.pres.ok?'✅ En plazo.':'❌ Fuera de plazo.')+' '+(r.pres.txt||'Cuenta la fecha de presentación: '+long.format(r.pres.pd)+'.')+'</div>';}
+    out.innerHTML=html;
+  }
+  var acts=r.acts;
+  if(animate&&!reduce){
+    var step=Math.max(90,Math.min(650,7000/acts.length));
+    acts.forEach(function(a,i){timers.push(setTimeout(function(){apply(a);},i*step));});
+    timers.push(setTimeout(finish,acts.length*step+200));
+  } else {acts.forEach(apply);if(prev)prev.classList.remove('cur');finish();}
+}
+$('#go').addEventListener('click',function(){run(true);});
+$('#skip').addEventListener('click',function(){run(false);});
+var EX={
+ 1:{fS:'notificación',fN:'2026-10-08',fQ:10,fU:'dh',FI:{},FO:{},ag:false,fP:''},
+ 2:{fS:'notificación',fN:'2026-01-31',fQ:1,fU:'m',FI:{},FO:{},ag:false,fP:''},
+ 3:{fS:'notificación',fN:'2026-07-10',fQ:24,fU:'h',fH:'10:30',FI:{},FO:{},ag:false,fP:''},
+ 4:{fS:'publicación',fN:'2026-06-01',fQ:10,fU:'dh',FI:{'2026-06-04':1},FO:{'2026-06-09':1},ag:false,fP:''},
+ 5:{fS:'notificación',fN:'2026-07-16',fQ:30,fU:'dn',FI:{},FO:{},ag:false,fP:''},
+ 6:{fS:'notificación',fN:'2026-10-08',fQ:10,fU:'dh',FI:{},FO:{},ag:false,fP:'2026-10-24',fPH:'23:10',fC:'e'}
+};
+$$('[data-ex]').forEach(function(b){b.addEventListener('click',function(){
+  var e=EX[b.dataset.ex];$('#fS').value=e.fS;$('#fS').dispatchEvent(new Event('change'));$('#fN').value=e.fN;$('#fQ').value=e.fQ;$('#fU').value=e.fU;$('#fU').dispatchEvent(new Event('change'));
+  if(e.fH)$('#fH').value=e.fH;FI=JSON.parse(JSON.stringify(e.FI));FO=JSON.parse(JSON.stringify(e.FO));renderChips();$('#fAg').checked=e.ag;
+  $('#fP').value=e.fP;if(e.fPH)$('#fPH').value=e.fPH;if(e.fC)$('#fC').value=e.fC;run(true);});});
+
+/* =========== Test =========== */
+var Q=[
+ {s:'Te notifican el jueves 8 de octubre de 2026 y tienes 10 días. ¿Cuándo acaba el plazo? (El 12 de octubre es fiesta nacional.)',o:['El domingo 18 de octubre','El viernes 23 de octubre','El jueves 22 de octubre'],a:1,f:'Son días hábiles: se empieza el viernes 9 y se saltan los fines de semana y el lunes 12. El día 10 cae en el viernes 23.'},
+ {s:'¿El día en que te notifican cuenta como día 1?',o:['Sí, siempre','No, se empieza el día siguiente','Solo si es hábil'],a:1,f:'Art. 30.3: el plazo se cuenta desde el día siguiente a la notificación o publicación.'},
+ {s:'Te notifican el 15 de septiembre y tienes un mes para el recurso de alzada. ¿Último día?',o:['15 de octubre','16 de octubre','14 de octubre'],a:0,f:'Art. 30.4: de fecha a fecha. Termina el mismo día del mes siguiente, el 15 de octubre, salvo que sea inhábil.'},
+ {s:'Un plazo de un mes empieza tras una notificación del 31 de enero de 2026. ¿Cuándo vence?',o:['El 3 de marzo','El lunes 2 de marzo, porque el 28 de febrero es sábado','El 31 de febrero'],a:1,f:'Sin día equivalente, vence el último del mes, el 28 de febrero (art. 30.4). Como es sábado, pasa al primer hábil siguiente (art. 30.5).'},
+ {s:'El plazo vence en un día que es fiesta local en tu municipio, pero no donde está el órgano. ¿Qué pasa?',o:['Vence ese día igualmente','Se considera inhábil y pasa al siguiente hábil','Depende de dónde lo presentes'],a:1,f:'Art. 30.6: si es inhábil en el municipio del interesado o en la sede del órgano, es inhábil en todo caso.'},
+ {s:'¿Puede la Administración fijar un plazo de 48 horas?',o:['Sí','No: por encima de 24 horas debe fijarse en días','Solo en procedimientos de urgencia'],a:1,f:'Art. 30.1: los plazos en horas no pueden durar más de 24. Si son mayores, se expresan en días.'},
+ {s:'Tu plazo acaba el viernes. Presentas por registro electrónico el sábado a las 23:10. ¿Estás en plazo?',o:['Sí, el registro electrónico está abierto','No: se entiende presentado el lunes, que ya está fuera de plazo','Sí, porque el sábado no cuenta'],a:1,f:'Art. 31.2.b: lo presentado en día inhábil se entiende hecho a primera hora del primer día hábil siguiente.'},
+ {s:'¿El mes de agosto es inhábil en los procedimientos administrativos?',o:['Sí, como en los juzgados','No, es hábil salvo que una norma o resolución diga lo contrario','Solo la segunda quincena'],a:1,f:'La Ley 39/2015 no declara inhábil agosto. A veces una resolución lo declara inhábil para procedimientos concretos, como algunos procesos selectivos.'}
+];
+var done={};
+$('#quiz').innerHTML=Q.map(function(q,i){return '<div class="card q" id="q'+i+'"><strong>'+(i+1)+'. '+q.s+'</strong><div class="opts">'+q.o.map(function(o,j){return '<button type="button" data-q="'+i+'" data-o="'+j+'">'+o+'</button>';}).join('')+'</div><div class="fb" aria-live="polite"></div></div>';}).join('');
+$('#quiz').addEventListener('click',function(e){var b=e.target.closest('button[data-q]');if(!b)return;var i=+b.dataset.q,j=+b.dataset.o;if(i in done)return;done[i]=j===Q[i].a;
+  var card=$('#q'+i);$$('button',card).forEach(function(x){x.disabled=true;if(+x.dataset.o===Q[i].a)x.classList.add('ok');});if(!done[i])b.classList.add('ko');
+  card.querySelector('.fb').innerHTML=(done[i]?'✅ <strong>Correcto.</strong> ':'❌ <strong>No.</strong> ')+Q[i].f;
+  var n=Object.keys(done).length,ok=Object.keys(done).filter(function(k){return done[k];}).length;$('#score').textContent=ok+' aciertos de '+n+' respondidas ('+Q.length+' preguntas).';});
+
+run(false);
+})();
+</script>
+</body>
+</html>

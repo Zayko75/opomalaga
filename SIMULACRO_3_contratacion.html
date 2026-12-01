@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulacro 3 de contratación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#E6E9EE; --paper:#FFFFFF; --ink:#262A31; --ink2:#5B626D; --rule:#D5D9E0;
+  --drop:#E58F73; --drop-soft:#FBEAE3; --pen:#1F3FA6; --pen-soft:#E7ECFA;
+  --ok:#17734A; --ok-soft:#E3F2EA; --ko:#B3261E; --ko-soft:#F9E5E3;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --cond:"IBM Plex Sans Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif;
+  --fs:17px;
+}
+:root[data-theme="dark"]{
+  --desk:#14171C; --paper:#1D2128; --ink:#E4E7EC; --ink2:#A2A9B4; --rule:#343A44;
+  --drop:#D98468; --drop-soft:#3A2620; --pen:#8EA6F2; --pen-soft:#24304F;
+  --ok:#5CC28F; --ok-soft:#173226; --ko:#F08A82; --ko-soft:#3A1E1C;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --desk:#14171C; --paper:#1D2128; --ink:#E4E7EC; --ink2:#A2A9B4; --rule:#343A44;
+    --drop:#D98468; --drop-soft:#3A2620; --pen:#8EA6F2; --pen-soft:#24304F;
+    --ok:#5CC28F; --ok-soft:#173226; --ko:#F08A82; --ko-soft:#3A1E1C;
+  }
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--serif);line-height:1.55;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* barra superior */
+.bar{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar-in{max-width:1180px;margin:0 auto;padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.bar h1{font-family:var(--cond);font-weight:600;font-size:1.02rem;margin:0;flex:1 1 auto;letter-spacing:.01em}
+.bar h1 span{font-weight:400;color:var(--ink2)}
+.ctl{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-family:var(--cond);font-size:.9rem}
+.btn{font-family:var(--cond);font-size:.92rem;font-weight:500;border:1px solid var(--rule);background:var(--paper);border-radius:6px;padding:.38rem .75rem;cursor:pointer}
+.btn:hover{border-color:var(--ink2)}
+.btn.primary{background:var(--pen);border-color:var(--pen);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0E1424}
+.btn.primary:hover{filter:brightness(1.08)}
+.switch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.switch button{border:0;background:transparent;padding:.36rem .65rem;cursor:pointer;font-family:var(--cond);font-size:.88rem}
+.switch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+#clock{font-family:var(--cond);font-variant-numeric:tabular-nums;font-weight:600;min-width:5.2rem}
+#clock.out{color:var(--ko);border-color:var(--ko)}
+
+/* portada */
+.cover{max-width:1180px;margin:0 auto;padding:2.2rem 1rem 3rem}
+.cover-head{max-width:64ch}
+.cover h2{font-size:2.1rem;line-height:1.15;margin:0 0 .6rem;font-weight:700}
+.cover p{margin:.4rem 0}
+.bases{font-size:.93rem;color:var(--ink2);border-left:3px solid var(--drop);padding:.2rem 0 .2rem .9rem;margin:1rem 0 1.6rem}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+.booklet-cover{background:var(--paper);border:1px solid var(--rule);border-top:10px solid var(--drop);padding:1.4rem 1.5rem 1.5rem;display:flex;flex-direction:column;gap:.7rem;border-radius:2px}
+.booklet-cover .letter{font-family:var(--cond);font-weight:700;font-size:3.4rem;line-height:1;color:var(--drop)}
+.booklet-cover h3{margin:0;font-size:1.35rem;line-height:1.25}
+.booklet-cover ul{margin:0;padding-left:1.1rem;font-size:.95rem;color:var(--ink2)}
+.booklet-cover .btn{align-self:flex-start;margin-top:auto}
+.settings{margin-top:1.6rem;font-family:var(--cond);color:var(--ink2);display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+
+/* examen */
+.exam{max-width:1180px;margin:0 auto;padding:1.4rem 1rem 4rem;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1.6rem;align-items:start}
+.booklet{background:var(--paper);border:1px solid var(--rule);padding:2rem 2.4rem 2.4rem;border-radius:2px}
+.booklet h2{margin:0 0 .2rem;font-size:1.6rem;line-height:1.2}
+.booklet .sub{font-family:var(--cond);color:var(--ink2);margin:0 0 1.2rem}
+.enun{max-width:68ch}
+.enun p,.enun li{margin:.45rem 0}
+.enun ol.exps>li{margin:.6rem 0}
+table.datos{border-collapse:collapse;margin:.8rem 0;font-size:.95rem;width:100%;max-width:62ch}
+table.datos th,table.datos td{border-bottom:1px solid var(--rule);padding:.4rem .5rem;text-align:left;vertical-align:top}
+table.datos th{font-family:var(--cond);font-weight:600;color:var(--ink2)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cals{display:flex;gap:1.2rem;flex-wrap:wrap;margin:.8rem 0 .2rem}
+table.cal{border-collapse:collapse;font-family:var(--cond);font-size:.86rem}
+table.cal caption{font-weight:600;text-align:left;padding-bottom:.2rem}
+table.cal th{font-weight:500;color:var(--ink2);width:2rem;padding:.1rem}
+table.cal td{text-align:center;padding:.18rem 0;font-variant-numeric:tabular-nums}
+table.cal td.we{color:var(--ink2);background:var(--desk)}
+table.cal td.fe{color:var(--ko);background:var(--ko-soft)}
+.nota{font-family:var(--cond);font-size:.85rem;color:var(--ink2)}
+.qs{list-style:none;margin:2rem 0 0;padding:0;counter-reset:q}
+.q{border-top:1px solid var(--rule);padding:1.2rem 0 1rem;max-width:68ch;scroll-margin-top:5rem}
+.q-head{display:flex;gap:.8rem;align-items:baseline}
+.q-num{font-family:var(--cond);font-weight:700;font-size:1.05rem;color:var(--drop);min-width:1.6rem}
+.q-text{margin:0;font-weight:600}
+.opts{margin:.6rem 0 0 2.4rem;display:flex;flex-direction:column;gap:.25rem}
+.opt{display:flex;gap:.65rem;align-items:flex-start;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;padding:.35rem .5rem;cursor:pointer;font-family:var(--serif);font-size:1rem;line-height:1.45}
+.opt:hover{background:var(--desk)}
+.opt .l{font-family:var(--cond);font-weight:600;color:var(--ink2);min-width:1.1rem}
+.opt[aria-pressed="true"]{background:var(--pen-soft);border-color:var(--pen)}
+.opt[aria-pressed="true"] .l{color:var(--pen)}
+.done .opt{cursor:default}
+.done .opt:hover{background:transparent}
+.opt.is-ok{background:var(--ok-soft);border-color:var(--ok)}
+.opt.is-ko{background:var(--ko-soft);border-color:var(--ko)}
+.fb{margin:.7rem 0 0 2.4rem;font-size:.93rem;display:none}
+.done .fb{display:block}
+.fb p{margin:.3rem 0;padding-left:.7rem;border-left:3px solid var(--rule)}
+.fb p.okf{border-color:var(--ok)}
+.fb .ref{font-family:var(--cond);color:var(--ink2);font-size:.85rem;border:0;padding:0}
+.fb .blank{font-family:var(--cond);color:var(--ink2)}
+.q.hidden{display:none}
+
+/* hoja de respuestas */
+.sheet{position:sticky;top:4.2rem;background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:1rem 1rem 1.1rem;font-family:var(--cond)}
+.sheet h2{font-size:1rem;margin:0;font-weight:600}
+.sheet .who{color:var(--ink2);font-size:.88rem;margin:.1rem 0 .7rem}
+.grid{display:grid;grid-template-columns:repeat(2,max-content);justify-content:space-between;column-gap:.4rem;border-top:2px solid var(--drop);padding-top:.5rem}
+.row{display:flex;align-items:center;gap:.2rem;padding:.13rem 0}
+.row .n{width:1.25rem;text-align:right;font-size:.82rem;color:var(--drop);font-weight:600;font-variant-numeric:tabular-nums;margin-right:.15rem;cursor:pointer;background:none;border:0;padding:0}
+.bub{position:relative;width:1.3rem;height:.95rem;border:1.5px solid var(--drop);border-radius:50%;background:transparent;color:var(--drop);font-size:.66rem;font-weight:600;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.bub::after{content:"";position:absolute;inset:1.5px;border-radius:50%;background:var(--pen);transform:scale(0);transition:transform .16s ease-out}
+.bub[aria-pressed="true"]{border-color:var(--pen);color:transparent}
+.bub[aria-pressed="true"]::after{transform:scale(1)}
+.done .bub{cursor:default}
+.bub.ring{box-shadow:0 0 0 1.5px var(--paper),0 0 0 3.5px var(--ok)}
+.bub.cross::before{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:2px;background:var(--ko);transform:rotate(-28deg);z-index:2}
+.progress{display:flex;justify-content:space-between;color:var(--ink2);font-size:.86rem;margin:.75rem 0 .6rem}
+.score{border-top:1px solid var(--rule);margin-top:.7rem;padding-top:.7rem;display:none}
+.done .score{display:block}
+.score dl{display:grid;grid-template-columns:1fr auto;gap:.15rem .6rem;margin:0;font-size:.92rem}
+.score dt{color:var(--ink2)}
+.score dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.grade{margin:.7rem 0 .3rem;display:flex;align-items:baseline;gap:.5rem}
+.grade b{font-size:2.1rem;line-height:1;font-variant-numeric:tabular-nums}
+.grade.pass b{color:var(--ok)} .grade.fail b{color:var(--ko)}
+.grade span{color:var(--ink2);font-size:.88rem}
+.other{font-size:.85rem;color:var(--ink2);margin:0}
+.actions{display:flex;flex-direction:column;gap:.45rem;margin-top:.8rem}
+.actions .btn{width:100%}
+.confirm{display:none;font-size:.88rem;color:var(--ink2);margin:.2rem 0}
+.confirm.on{display:block}
+
+.after{max-width:1180px;margin:0 auto;padding:0 1rem 4rem}
+.after-in{background:var(--paper);border:1px solid var(--rule);padding:1.6rem 2.4rem;max-width:calc(100% - 300px - 1.6rem);border-radius:2px}
+.after h2{margin:0 0 .4rem;font-size:1.3rem}
+.lit{border-top:1px solid var(--rule);padding:.55rem 0}
+.lit summary{cursor:pointer;font-family:var(--cond);font-weight:600}
+.lit p{max-width:70ch;font-size:.94rem;margin:.45rem 0;padding-left:.8rem;border-left:3px solid var(--pen)}
+.disclaim{font-size:.86rem;color:var(--ink2)}
+
+/* móvil: la hoja pasa a un cajón inferior */
+.sheet-toggle{display:none}
+@media (max-width:900px){
+  .exam{grid-template-columns:1fr;padding-bottom:6rem}
+  .booklet{padding:1.4rem 1.1rem 1.8rem}
+  .opts,.fb{margin-left:0}
+  .choices{grid-template-columns:1fr}
+  .cover h2{font-size:1.65rem}
+  .after-in{max-width:none;padding:1.2rem 1.1rem}
+  .sheet{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:78vh;overflow:auto;border-radius:12px 12px 0 0;transform:translateY(calc(100% - 3.4rem));transition:transform .2s ease-out;z-index:40;box-shadow:0 -6px 24px rgba(20,30,50,.18)}
+  .sheet.open{transform:none}
+  .sheet-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;padding:.2rem 0 .7rem;cursor:pointer;font-family:var(--cond);font-weight:600;font-size:1rem}
+  .sheet h2{display:none}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+@media print{
+  .bar,.cover,.actions,.sheet-toggle,.ctl{display:none!important}
+  body{background:#fff}
+  .exam{display:block}
+  .sheet{position:static;transform:none;box-shadow:none;margin-top:1rem;break-inside:avoid}
+  .booklet,.sheet,.after-in{border:0}
+  .after-in{max-width:none}
+  details.lit{display:block} details.lit>*{display:block}
+}
+[hidden]{display:none!important}
+</style>
+<style id="hdr-sim3">
+.bar .back{flex:none;font:600 .85rem/1 var(--cond);color:var(--pen);text-decoration:none;white-space:nowrap;padding:.45rem .6rem;border:1px solid var(--rule);border-radius:8px;background:var(--paper)}
+.bar .back:hover{border-color:var(--pen);background:var(--pen-soft)}
+.bar .back:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+@media (max-width:560px){.bar .back .lg{display:none}}
+@media print{.bar .back{display:none}}
+</style>
+<style id="fix-movil">
+/* En el móvil la página solo se desplaza en vertical: las tablas anchas se desplazan dentro de su recuadro */
+html,body{overflow-x:clip}
+@supports not (overflow-x:clip){body{overflow-x:hidden}}
+@media (max-width:760px){
+  main table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  main pre{max-width:100%;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="back" href="indice.html" aria-label="Volver al índice general">↩<span class="lg"> Índice general</span></a>
+    <h1>Simulacro 3 de contratación <span>tercer ejercicio, 5 de diciembre</span></h1>
+    <div class="ctl" aria-label="Controles del examen">
+      <span class="switch" role="group" aria-label="Regla de corrección">
+        <button type="button" data-pen="1" aria-pressed="true">Con penalización</button>
+        <button type="button" data-pen="0" aria-pressed="false">Sin penalización</button>
+      </span>
+      <button type="button" class="btn" id="clock" aria-label="Pausar o reanudar el tiempo" hidden>60:00</button>
+      <button type="button" class="btn" id="theme" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
+      <button type="button" class="btn" id="fsm" aria-label="Reducir el tamaño del texto">A−</button>
+      <button type="button" class="btn" id="fsp" aria-label="Aumentar el tamaño del texto">A+</button>
+    </div>
+  </div>
+</header>
+
+<section class="cover" id="cover" aria-labelledby="cover-title">
+  <div class="cover-head">
+    <h2 id="cover-title">Elige uno de los dos supuestos</h2>
+    <p>Como el día del examen: lee las dos portadas, decide en un par de minutos y resuelve solo uno. Tienes papel y calculadora, nada más.</p>
+    <p class="bases">Bases de la convocatoria, subgrupos C1 y C2: «esta prueba consistirá en la resolución de un supuesto práctico de entre los dos propuestos por el tribunal». Máximo de 25,00 puntos y mínimo de 12,50 para superarla.</p>
+  </div>
+  <div class="choices">
+    <article class="booklet-cover">
+      <div class="letter" aria-hidden="true">A</div>
+      <h3>Una biblioteca equipada por lotes</h3>
+      <ul>
+        <li>Suministro dividido en cuatro lotes, uno reservado</li>
+        <li>Regulación armonizada de los lotes y su excepción del 20 %</li>
+        <li>Garantías provisional, definitiva y complementaria; su devolución</li>
+        <li>Tramitación urgente y expediente</li>
+      </ul>
+      <button type="button" class="btn primary" data-start="A">Resolver el supuesto A</button>
+    </article>
+    <article class="booklet-cover">
+      <div class="letter" aria-hidden="true">B</div>
+      <h3>Después del temporal, en un municipio pequeño</h3>
+      <ul>
+        <li>Tramitación de emergencia frente a urgente</li>
+        <li>Contrato menor de obras</li>
+        <li>Pleno, supervisión del proyecto y tramitación anticipada</li>
+        <li>Reglas de los municipios de menos de 5.000 habitantes</li>
+      </ul>
+      <button type="button" class="btn primary" data-start="B">Resolver el supuesto B</button>
+    </article>
+  </div>
+  <div class="settings">
+    <label for="mins">Tiempo disponible</label>
+    <select id="mins" class="btn"><option value="45">45 minutos</option><option value="60" selected>60 minutos</option><option value="90">90 minutos</option></select>
+    <span>El reloj empieza al abrir el supuesto. Con penalización, cada fallo resta medio acierto: deja en blanco lo que no sepas.</span>
+  </div>
+</section>
+
+<div class="exam" id="exam" hidden>
+  <article class="booklet" id="booklet" aria-labelledby="bk-title">
+    <h2 id="bk-title"></h2>
+    <p class="sub" id="bk-sub"></p>
+    <div class="enun" id="enun"></div>
+    <ol class="qs" id="qs"></ol>
+  </article>
+  <aside class="sheet" id="sheet" aria-label="Hoja de respuestas">
+    <button type="button" class="sheet-toggle" id="sheetToggle" aria-expanded="false"><span>Hoja de respuestas</span><span id="miniProg"></span></button>
+    <h2>Hoja de respuestas</h2>
+    <p class="who" id="who"></p>
+    <div class="grid" id="grid" role="group" aria-label="Respuestas marcadas"></div>
+    <div class="progress"><span id="prog">0 marcadas</span><span id="blank">25 en blanco</span></div>
+    <div class="score" id="score" aria-live="polite"></div>
+    <div class="actions">
+      <p class="confirm" id="confirm">Vas a entregar con <b id="cfBlank"></b> preguntas en blanco. Ya no podrás cambiar respuestas.</p>
+      <button type="button" class="btn primary" id="deliver">Entregar y corregir</button>
+      <button type="button" class="btn" id="onlyKo" hidden>Ver solo los fallos</button>
+      <button type="button" class="btn" id="again" hidden>Repetir este supuesto</button>
+      <button type="button" class="btn" id="switchSup">Volver a las portadas</button>
+    </div>
+  </aside>
+</div>
+
+<section class="after" id="after" hidden>
+  <div class="after-in">
+    <h2>Los preceptos que se aplican</h2>
+    <p class="disclaim">Fragmentos literales de la Ley 9/2017 tal como figuran en el texto consolidado de tu carpeta (última modificación: 26 de diciembre de 2025). Verifica la vigencia en el BOE. Los municipios y las empresas son ficticios.</p>
+    <details class="lit"><summary>Art. 21 LCSP · suministros armonizados y lotes</summary><p>«b) 216.000 euros, cuando se trate de contratos de suministro distintos, por razón del sujeto contratante o por razón de su objeto, de los contemplados en la letra anterior.»</p><p>«cuando el valor acumulado de los lotes en que se divida el suministro iguale o supere las cantidades indicadas en el apartado anterior, se aplicarán las normas de la regulación armonizada a la adjudicación de cada lote.»</p><p>«No obstante, los órganos de contratación podrán exceptuar de estas normas a los lotes cuyo valor estimado sea inferior a 80.000 euros, siempre que el importe acumulado de los lotes exceptuados no sobrepase el 20 por 100 del valor acumulado de la totalidad de los mismos.»</p></details><details class="lit"><summary>Art. 29.2 LCSP · prórroga</summary><p>«La prórroga se acordará por el órgano de contratación y será obligatoria para el empresario, siempre que su preaviso se produzca al menos con dos meses de antelación a la finalización del plazo de duración del contrato, salvo que en el pliego que rija el contrato se establezca uno mayor.»</p></details><details class="lit"><summary>Art. 99 LCSP · lotes</summary><p>«Cuando el órgano de contratación considere oportuno introducir alguna de las dos limitaciones a que se refieren las letras a) y b) anteriores, así deberá indicarlo expresamente en el anuncio de licitación y en el pliego de cláusulas administrativas particulares.»</p><p>«En los contratos adjudicados por lotes, y salvo que se establezca otra previsión en el pliego que rija el contrato, cada lote constituirá un contrato, salvo en casos en que se presenten ofertas integradoras, en los que todas las ofertas constituirán un contrato.»</p></details><details class="lit"><summary>Art. 101.12 LCSP · valor de los lotes</summary><p>«se deberá tener en cuenta el valor global estimado de la totalidad de dichos lotes.»</p></details><details class="lit"><summary>Art. 106 LCSP · garantía provisional</summary><p>«que no podrá ser superior a un 3 por 100 del presupuesto base de licitación del contrato, excluido el Impuesto sobre el Valor Añadido»</p><p>«En el caso de división en lotes, la garantía provisional se fijará atendiendo exclusivamente al importe de los lotes para los que el licitador vaya a presentar oferta y no en función del importe del presupuesto total del contrato.»</p><p>«La garantía provisional se extinguirá automáticamente y será devuelta a los licitadores inmediatamente después de la perfección del contrato.»</p></details><details class="lit"><summary>Art. 107 LCSP · garantía definitiva y complementaria</summary><p>«Esta exención no será posible en el caso de contratos de obras, ni de concesión de obras.»</p><p>«se preste una complementaria de hasta un 5 por 100 del precio final ofertado por el licitador que presentó la mejor oferta de conformidad con lo dispuesto en el artículo 145, excluido el Impuesto sobre el Valor Añadido, pudiendo alcanzar la garantía total un 10 por 100 del citado precio.»</p><p>«En particular, se podrá prever la presentación de esta garantía complementaria para los casos en que la oferta del adjudicatario resultara inicialmente incursa en presunción de anormalidad.»</p></details><details class="lit"><summary>Art. 108 LCSP · formas de la garantía</summary><p>«a) En efectivo o en valores, que en todo caso serán de Deuda Pública»</p><p>«b) Mediante aval»</p><p>«c) Mediante contrato de seguro de caución»</p><p>«Cuando así se prevea en los pliegos de cláusulas administrativas particulares, la garantía definitiva en los contratos de obras, suministros y servicios, así como en los de concesión de servicios cuando las tarifas las abone la administración contratante, podrá constituirse mediante retención en el precio.»</p></details><details class="lit"><summary>Art. 111 LCSP · devolución de la garantía definitiva</summary><p>«El acuerdo de devolución deberá adoptarse y notificarse al interesado en el plazo de dos meses desde la finalización del plazo de garantía.»</p><p>«Transcurrido un año desde la fecha de terminación del contrato, y vencido el plazo de garantía, sin que la recepción formal y la liquidación hubiesen tenido lugar por causas no imputables al contratista, se procederá, sin más demora, a la devolución o cancelación de las garantías»</p><p>«Cuando el valor estimado del contrato sea inferior a 1.000.000 de euros, si se trata de contratos de obras, o a 100.000 euros, en el caso de otros contratos, o cuando las empresas licitadoras reúnan los requisitos de pequeña o mediana empresa»</p></details><details class="lit"><summary>Arts. 116 y 117 LCSP · expediente</summary><p>«Asimismo, deberá incorporarse el certificado de existencia de crédito»</p><p>«g) La decisión de no dividir en lotes el objeto del contrato, en su caso.»</p><p>«Dicha resolución implicará también la aprobación del gasto»</p><p>«Los expedientes de contratación podrán ultimarse incluso con la adjudicación y formalización del correspondiente contrato, aun cuando su ejecución, ya se realice en una o en varias anualidades, deba iniciarse en el ejercicio siguiente.»</p></details><details class="lit"><summary>Art. 118.4 LCSP · contrato menor de obras</summary><p>«En el contrato menor de obras, deberá añadirse, además, el presupuesto de las obras, sin perjuicio de que deba existir el correspondiente proyecto cuando sea requerido por las disposiciones vigentes. Deberá igualmente solicitarse el informe de las oficinas o unidades de supervisión a que se refiere el artículo 235 cuando el trabajo afecte a la estabilidad, seguridad o estanqueidad de la obra.»</p></details><details class="lit"><summary>Art. 119 LCSP · tramitación urgente</summary><p>«que dispondrán de un plazo de cinco días para emitir los respectivos informes o cumplimentar los trámites correspondientes.»</p><p>«En tal caso el plazo quedará prorrogado hasta diez días.»</p><p>«los plazos establecidos en esta Ley para la licitación, adjudicación y formalización del contrato se reducirán a la mitad, salvo los siguientes:»</p><p>«El plazo de quince días hábiles establecido en el apartado 3 del artículo 153, como período de espera antes de la formalización del contrato.»</p><p>«El plazo de inicio de la ejecución del contrato no podrá exceder de un mes, contado desde la formalización.»</p></details><details class="lit"><summary>Art. 120 LCSP · tramitación de emergencia</summary><p>«sin obligación de tramitar expediente de contratación, podrá ordenar la ejecución de lo necesario para remediar el acontecimiento producido o satisfacer la necesidad sobrevenida, o contratar libremente su objeto, en todo o en parte, sin sujetarse a los requisitos formales establecidos en la presente Ley, incluso el de la existencia de crédito suficiente.»</p><p>«El plazo de inicio de la ejecución de las prestaciones no podrá ser superior a un mes, contado desde la adopción del acuerdo previsto en la letra a). Si se excediese este plazo, la contratación de dichas prestaciones requerirá la tramitación de un procedimiento ordinario.»</p><p>«Las restantes prestaciones que sean necesarias para completar la actuación acometida por la Administración y que no tengan carácter de emergencia se contratarán con arreglo a la tramitación ordinaria regulada en esta Ley.»</p></details><details class="lit"><summary>Art. 156 LCSP · plazos del abierto</summary><p>«el órgano de contratación podrá fijar otro plazo que no será inferior a quince días contados desde la fecha del envío del anuncio de licitación.»</p><p>«En los contratos de obras y de concesión de obras y concesión de servicios, el plazo será, como mínimo, de veintiséis días.»</p></details><details class="lit"><summary>Art. 235 LCSP · supervisión de proyectos</summary><p>«cuando el presupuesto base de licitación del contrato de obras sea igual o superior a 500.000 euros, IVA excluido, los órganos de contratación deberán solicitar un informe de las correspondientes oficinas o unidades de supervisión»</p></details>
+  </div>
+</section>
+
+<script>
+const DATA={"A": {"titulo": "Una biblioteca equipada por lotes", "enun": "<p>El <b>Ayuntamiento de Almedina del Río<\/b> (Málaga) es un municipio de régimen común con <b>28.000 habitantes<\/b>. Sus recursos ordinarios en el presupuesto de 2027 son de <b>30.000.000 €<\/b>.<\/p>\n<p>Quiere equipar la nueva biblioteca municipal mediante un único <b>contrato de suministro dividido en cuatro lotes<\/b>. Se adjudicará por <b>procedimiento abierto<\/b> con varios criterios de adjudicación. Los importes son sin IVA, al 21 %. No hay prórrogas ni modificaciones previstas.<\/p>\n<table class=\"datos\"><thead><tr><th scope=\"col\">Lote<\/th><th scope=\"col\">Objeto<\/th><th scope=\"col\">Valor estimado<\/th><\/tr><\/thead><tbody>\n<tr><td>1<\/td><td>Mobiliario de salas y estanterías<\/td><td class=\"n\">120.000 €<\/td><\/tr>\n<tr><td>2<\/td><td>Equipos informáticos y de autopréstamo<\/td><td class=\"n\">70.000 €<\/td><\/tr>\n<tr><td>3<\/td><td>Fondos bibliográficos<\/td><td class=\"n\">25.000 €<\/td><\/tr>\n<tr><td>4<\/td><td>Material de limpieza y consumibles para un año, <b>reservado<\/b> conforme a la disposición adicional 4.ª<\/td><td class=\"n\">30.000 €<\/td><\/tr>\n<\/tbody><\/table>\n<p>Otras circunstancias:<\/p>\n<ul>\n<li>El pliego establece que <b>ningún licitador podrá resultar adjudicatario de más de dos lotes<\/b>.<\/li>\n<li>Por motivos de interés público, el órgano de contratación exige <b>excepcionalmente garantía provisional<\/b>, en el porcentaje máximo legal.<\/li>\n<li>El pliego prevé una <b>garantía complementaria del 5 %<\/b> si la oferta del adjudicatario hubiera estado inicialmente incursa en presunción de anormalidad.<\/li>\n<li>La apertura de la biblioteca se adelanta y el Alcalde <b>declara urgente<\/b> la tramitación del expediente.<\/li>\n<li>Ofertas de los adjudicatarios propuestos: lote 1, Mobiliaria Sur, S.L., <b>108.000 €<\/b>, cuya oferta estuvo incursa en presunción de anormalidad y se justificó; lote 2, Datacom Andalucía, S.A., <b>63.000 €<\/b>, sociedad que es una pequeña empresa y no está controlada por otra.<\/li>\n<li>El requerimiento de documentación del lote 1 se recibe el <b>martes 11 de mayo de 2027<\/b>.<\/li>\n<\/ul>\n<div class=\"cals\"><table class=\"cal\" aria-label=\"mayo de 2027\"><caption>mayo 2027<\/caption><thead><tr><th scope=\"col\">L<\/th><th scope=\"col\">M<\/th><th scope=\"col\">X<\/th><th scope=\"col\">J<\/th><th scope=\"col\">V<\/th><th scope=\"col\">S<\/th><th scope=\"col\">D<\/th><\/tr><\/thead><tbody><tr><td><\/td><td><\/td><td><\/td><td><\/td><td><\/td><td class=\"we\">1<\/td><td class=\"we\">2<\/td><\/tr><tr><td>3<\/td><td>4<\/td><td>5<\/td><td>6<\/td><td>7<\/td><td class=\"we\">8<\/td><td class=\"we\">9<\/td><\/tr><tr><td>10<\/td><td>11<\/td><td>12<\/td><td>13<\/td><td>14<\/td><td class=\"we\">15<\/td><td class=\"we\">16<\/td><\/tr><tr><td>17<\/td><td>18<\/td><td>19<\/td><td>20<\/td><td>21<\/td><td class=\"we\">22<\/td><td class=\"we\">23<\/td><\/tr><tr><td>24<\/td><td>25<\/td><td>26<\/td><td>27<\/td><td>28<\/td><td class=\"we\">29<\/td><td class=\"we\">30<\/td><\/tr><tr><td>31<\/td><td><\/td><td><\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr><\/tbody><\/table><\/div>\n<p class=\"nota\">Inhábiles: sábados, domingos y festivos. En mayo de 2027 no hay festivos a efectos del supuesto.<\/p>", "preg": [{"id": "A01", "q": "¿Cuál es el valor estimado que determina las normas de procedimiento y publicidad aplicables a los lotes?", "o": ["120.000 €, el del lote mayor", "296.450 €, con IVA", "245.000 €, la suma de los cuatro lotes", "215.000 €, porque el lote reservado no se computa"], "ok": 2, "fb": ["La Ley no toma el lote mayor: suma todos (art. 101.12).", "El valor estimado nunca lleva IVA (art. 101.1.a).", "Correcta. Art. 101.12: en lotes separados se tiene en cuenta «el valor global estimado de la totalidad de dichos lotes». Art. 99.6: las normas procedimentales y de publicidad de cada lote se determinan por ese valor acumulado.", "El lote reservado forma parte del mismo contrato y se suma como los demás."], "ref": "arts. 99.6 y 101.12"}, {"id": "A02", "q": "¿Está el contrato sujeto a regulación armonizada?", "o": ["No: ningún lote alcanza por sí solo los 216.000 €", "Sí, porque supera 140.000 €", "Solo el lote 1, por ser el único que supera 100.000 €", "Sí: el valor acumulado (245.000 €) iguala o supera el umbral de 216.000 €, y se aplica a cada lote"], "ok": 3, "fb": ["Se mira el valor acumulado de todos los lotes, no cada uno por separado (art. 21.2).", "140.000 € es el umbral de la Administración General del Estado (art. 21.1.a). Para un ayuntamiento es 216.000 €.", "100.000 € no es un umbral de regulación armonizada de suministros.", "Correcta. Art. 21.1.b) (216.000 € para entidades locales) y art. 21.2: si el valor acumulado de los lotes «iguale o supere» el umbral, la regulación armonizada se aplica a la adjudicación de cada lote."], "ref": "art. 21"}, {"id": "A03", "q": "El órgano quiere exceptuar de la regulación armonizada los lotes de menos de 80.000 €. ¿Cuáles puede exceptuar?", "o": ["Solo uno de los dos: el lote 3 o el lote 4, pero no ambos", "Los lotes 2, 3 y 4, porque todos son inferiores a 80.000 €", "Los lotes 3 y 4", "Ninguno: la excepción solo existe para obras"], "ok": 0, "fb": ["Correcta. Art. 21.2: se exceptúan lotes de menos de 80.000 € siempre que lo exceptuado no pase del 20 % del valor acumulado (20 % de 245.000 € = 49.000 €). El 3 (25.000 €) o el 4 (30.000 €) caben solos. Juntos suman 55.000 € y se pasan.", "Suman 125.000 €, muy por encima del 20 % del valor acumulado (49.000 €).", "Juntos suman 55.000 €, más que los 49.000 € del 20 %.", "El art. 21.2 la prevé expresamente para los suministros."], "ref": "art. 21.2"}, {"id": "A04", "q": "¿Quién es el órgano de contratación?", "o": ["El Pleno, porque el contrato está sujeto a regulación armonizada", "La Junta de Gobierno Local", "El Alcalde", "Un órgano distinto para cada lote, según su importe"], "ok": 2, "fb": ["La regulación armonizada no altera el reparto de competencias de la DA 2.ª.", "Solo en los municipios de gran población (DA 2.ª.4).", "Correcta. DA 2.ª.1: el valor estimado (245.000 €) no supera el 10 % de los recursos ordinarios (3.000.000 €) ni 6.000.000 €, y no hay plurianualidad que pase de 4 años.", "El órgano se determina por el contrato en su conjunto, que es el que se licita."], "ref": "DA 2.ª.1"}, {"id": "A05", "q": "¿Qué debe justificarse en el expediente en relación con los lotes?", "o": ["Nada especial por dividir en lotes; lo que habría que justificar es la decisión de <b>no<\/b> dividir", "La decisión de dividir en lotes, con informe de la autoridad de la competencia", "Que cada lote tiene su propio crédito y su propio expediente", "Que ningún lote supera el umbral del contrato menor"], "ok": 0, "fb": ["Correcta. Art. 116.4.g): se justifica «la decisión de no dividir en lotes». Dividir es la regla del art. 99.3.", "Ese informe se pide cuando se quiere justificar no dividir por riesgo para la competencia (art. 99.3.a).", "El expediente se refiere a la totalidad del objeto (art. 116.2).", "No es un requisito: los lotes no se fraccionan para ser menores (art. 99.2)."], "ref": "arts. 99.3 y 116.4.g"}, {"id": "A06", "q": "Sobre la limitación a dos lotes por licitador, ¿qué exige la Ley?", "o": ["Solo indicarla en el pliego de prescripciones técnicas", "Nada: es una facultad libre del órgano", "Autorización del Pleno", "Indicarla en el anuncio y en el pliego, y fijar en el pliego criterios objetivos para cuando alguien gane más de dos"], "ok": 3, "fb": ["Debe constar en el anuncio y en el pliego de cláusulas administrativas particulares.", "Hay que justificarla en el expediente y publicarla (art. 99.4).", "La Ley no la exige.", "Correcta. Art. 99.4: la limitación se indica expresamente en el anuncio y en el pliego, y si limita lotes adjudicables hay que incluir criterios objetivos y no discriminatorios para resolver el exceso."], "ref": "art. 99.4"}, {"id": "A07", "q": "Salvo previsión distinta del pliego, ¿cuántos contratos resultan de esta licitación?", "o": ["Uno solo, porque hay un único expediente", "Uno por cada lote adjudicado", "Uno por adjudicatario, sea cual sea el número de lotes", "Uno solo, porque el contrato es armonizado"], "ok": 1, "fb": ["El expediente es único, pero cada lote es un contrato distinto.", "Correcta. Art. 99.7: «cada lote constituirá un contrato», salvo ofertas integradoras.", "La regla se refiere a lotes, no a empresas.", "La regulación armonizada no cambia la regla del art. 99.7."], "ref": "art. 99.7"}, {"id": "A08", "q": "Una empresa licita a los lotes 1 y 2. ¿Cuál es la garantía provisional máxima que puede exigírsele?", "o": ["7.350 €", "5.700 €", "9.500 €", "6.897 €"], "ok": 1, "fb": ["Es el 3 % del total (245.000 €). En lotes se toma solo el importe de los lotes a los que se presenta.", "Correcta. Art. 106.2: no puede superar el 3 % del presupuesto base de licitación sin IVA y, en lotes, se calcula solo sobre los lotes a los que se licita: 3 % × 190.000 € = 5.700 €.", "Es el 5 %, el porcentaje de la garantía definitiva.", "Aplica el 3 % sobre el importe con IVA. La Ley dice «excluido el IVA»."], "ref": "art. 106.2"}, {"id": "A09", "q": "¿Cuándo se devuelve la garantía provisional a quien no resulta adjudicatario?", "o": ["Inmediatamente después de la perfección del contrato", "Al vencer el plazo de garantía del contrato", "En el plazo de dos meses desde la adjudicación", "Nunca: se pierde a favor de la Administración"], "ok": 0, "fb": ["Correcta. Art. 106.4: se extingue automáticamente y se devuelve «inmediatamente después de la perfección del contrato».", "Eso es de la garantía definitiva (art. 111).", "Los dos meses son del acuerdo de devolución de la definitiva (art. 111.2).", "Solo responde del mantenimiento de la oferta. Si no hay incumplimiento, se devuelve."], "ref": "art. 106.4"}, {"id": "A10", "q": "¿Qué garantía definitiva total debe constituir Mobiliaria Sur por el lote 1?", "o": ["5.400 €", "10.800 €: el 5 % ordinario más el 5 % complementario", "12.000 €", "13.068 €"], "ok": 1, "fb": ["Es solo la garantía ordinaria. El pliego activa la complementaria en este caso.", "Correcta. Art. 107.1: 5 % de 108.000 € = 5.400 €. Art. 107.2: el pliego puede prever otro 5 % si la oferta estuvo incursa en presunción de anormalidad. Total, 10 % = 10.800 €.", "Calcula el 10 % sobre el valor estimado del lote (120.000 €). La base es el precio ofertado.", "Calcula sobre el precio con IVA (130.680 €)."], "ref": "art. 107.1 y 2"}, {"id": "A11", "q": "El adjudicatario del lote 4, reservado, no ha constituido garantía definitiva. ¿Es correcto?", "o": ["Sí: en los contratos reservados no procede, salvo motivos excepcionales justificados", "No: la garantía definitiva del 5 % es siempre obligatoria", "Sí, porque el lote no llega a 80.000 €", "No, porque el contrato es armonizado"], "ok": 0, "fb": ["Correcta. DA 4.ª.3.", "En los contratos reservados la regla es la contraria (DA 4.ª.3).", "La cuantía no tiene que ver: la razón es la reserva.", "La regulación armonizada no altera la DA 4.ª.3."], "ref": "DA 4.ª.3"}, {"id": "A12", "q": "¿Quién puede presentar oferta al lote 4?", "o": ["Cualquier empresa que se comprometa a contratar a personas con discapacidad", "Solo empresas del término municipal", "Centros especiales de empleo de iniciativa social y empresas de inserción con al menos un 30 % de trabajadores con discapacidad o en exclusión", "Cualquier centro especial de empleo, sea de iniciativa social o empresarial"], "ok": 2, "fb": ["Eso sería una condición especial de ejecución (art. 202), no una reserva.", "La reserva no es territorial.", "Correcta. DA 4.ª.1 y art. 99.4.", "La DA 4.ª exige que sean de iniciativa social."], "ref": "DA 4.ª.1"}, {"id": "A13", "q": "¿Cuál de estas no es una forma admisible de constituir la garantía definitiva?", "o": ["Un pagaré firmado por el administrador de la empresa", "Un aval bancario", "Un seguro de caución", "La retención en el precio, si el pliego lo prevé"], "ok": 0, "fb": ["Correcta: no lo es. Art. 108.1: efectivo o valores de Deuda Pública, aval o seguro de caución. Art. 108.2: retención en el precio si el pliego lo prevé.", "Es la forma de la letra b) del art. 108.1.", "Es la forma de la letra c) del art. 108.1.", "Admitida en obras, suministros y servicios (art. 108.2)."], "ref": "art. 108"}, {"id": "A14", "q": "Con la tramitación urgente, ¿cuál es el plazo mínimo de presentación de ofertas de este abierto armonizado?", "o": ["17 días y medio: la mitad de 35", "15 días desde la fecha del envío del anuncio", "35 días desde el envío", "7 días y medio: la mitad de 15"], "ok": 1, "fb": ["En el abierto armonizado no se aplica la mitad: rige su propia reducción a 15 días (art. 119.2.b.2.º).", "Correcta. El art. 119.2.b).2.º excluye este plazo de la reducción a la mitad y remite a la reducción propia del art. 156.3.b): «no inferior a quince días contados desde la fecha del envío del anuncio».", "Es el plazo general sin urgencia (art. 156.2).", "15 días es el plazo del abierto no armonizado. Además, este contrato es armonizado."], "ref": "arts. 119.2.b y 156.3"}, {"id": "A15", "q": "Con la urgencia, ¿cuánto tienen los órganos que deben emitir informes en el expediente?", "o": ["10 días hábiles", "5 días, prorrogables hasta 10 si la complejidad lo justifica", "La mitad del plazo ordinario de cada informe", "3 días improrrogables"], "ok": 1, "fb": ["Es la prórroga máxima, no el plazo inicial.", "Correcta. Art. 119.2.a).", "Para los informes la Ley fija un plazo propio de 5 días.", "No es el plazo del art. 119.2.a)."], "ref": "art. 119.2.a"}, {"id": "A16", "q": "Mobiliaria Sur recibe el requerimiento de documentación el martes 11 de mayo. Con la urgencia, ¿cuál es el último día?", "o": ["Martes 25 de mayo", "Lunes 17 de mayo", "Viernes 14 de mayo", "Martes 18 de mayo"], "ok": 3, "fb": ["Son los 10 días hábiles sin reducir.", "Cuenta 5 días naturales (el 16 es domingo y pasa al 17). El plazo de origen es en días hábiles.", "Se queda en 3 días hábiles.", "Correcta. Los 10 días hábiles del art. 150.2 se reducen a la mitad (art. 119.2.b): 5 días hábiles, del 12 al 18 de mayo (12, 13, 14, 17 y 18). Que el requerimiento sea un plazo «de adjudicación» reducible es el criterio común en la práctica: la Ley no lo nombra expresamente."], "ref": "arts. 119.2.b y 150.2"}, {"id": "A17", "q": "Con la urgencia, ¿en qué plazo máximo debe empezar la ejecución?", "o": ["En un mes desde el acuerdo de urgencia", "En quince días desde la adjudicación", "En un mes desde la formalización", "Inmediatamente, sin esperar a la formalización"], "ok": 2, "fb": ["Un mes desde el acuerdo es la regla de la emergencia (art. 120.1.c).", "No es el plazo del art. 119.2.c).", "Correcta. Art. 119.2.c).", "Eso solo es posible en la emergencia (art. 153.6)."], "ref": "art. 119.2.c"}, {"id": "A18", "q": "¿Qué documentos de contenido económico deben incorporarse al expediente?", "o": ["Solo la factura proforma de cada lote", "El certificado de existencia de crédito y la fiscalización previa de la Intervención", "El presupuesto de las obras", "Ninguno: el gasto se aprueba después de adjudicar"], "ok": 1, "fb": ["Eso no lo exige el art. 116. La factura es propia del contrato menor (art. 118.3).", "Correcta. Art. 116.3, segundo párrafo.", "Es un documento del contrato menor de obras (art. 118.4).", "La aprobación del expediente implica la aprobación del gasto (art. 117.1)."], "ref": "art. 116.3"}, {"id": "A19", "q": "¿Quién emite el informe jurídico preceptivo para aprobar el expediente?", "o": ["El Interventor", "El titular de la asesoría jurídica", "La mesa de contratación", "El Secretario del Ayuntamiento"], "ok": 3, "fb": ["El Interventor fiscaliza (DA 3.ª.3), no emite el informe jurídico.", "Solo en los municipios de gran población.", "La mesa asiste en la adjudicación. No informa el expediente.", "Correcta. DA 3.ª.8: informe preceptivo del Secretario en la aprobación de expedientes de contratación."], "ref": "DA 3.ª.8"}, {"id": "A20", "q": "La resolución que aprueba el expediente:", "o": ["Implica también la aprobación del gasto y se publica en el perfil", "Requiere una aprobación del gasto posterior, siempre por el Pleno", "No se publica hasta la adjudicación", "La dicta la mesa de contratación"], "ok": 0, "fb": ["Correcta. Art. 117.1.", "La aprobación del expediente ya implica la del gasto, salvo excepciones.", "Debe publicarse en el perfil (art. 117.1).", "La dicta el órgano de contratación."], "ref": "art. 117.1"}, {"id": "A21", "q": "La biblioteca abrirá en enero de 2028. ¿Puede adjudicarse y formalizarse el contrato en 2027?", "o": ["No: hay que esperar a que esté aprobado el presupuesto de 2028", "Solo hasta la aprobación del expediente; la adjudicación, en 2028", "Sí: el expediente puede ultimarse incluso con la adjudicación y la formalización aunque la ejecución empiece el ejercicio siguiente", "Solo si se declara la emergencia"], "ok": 2, "fb": ["El art. 117.2 lo permite precisamente para no tener que esperar.", "La Ley permite llegar hasta la formalización.", "Correcta. Art. 117.2 (tramitación anticipada).", "No hace falta: basta la tramitación anticipada."], "ref": "art. 117.2"}, {"id": "A22", "q": "Recepcionado el lote 2, ¿en qué plazo debe adoptarse y notificarse el acuerdo de devolución de la garantía definitiva, una vez vencido el plazo de garantía?", "o": ["Dos meses desde que termina el plazo de garantía", "Un mes desde la recepción", "Inmediatamente después de la perfección", "Seis meses desde la liquidación"], "ok": 0, "fb": ["Correcta. Art. 111.2. Si se retrasa por causa de la Administración, debe pagar el interés legal del dinero.", "No es el plazo del art. 111.2.", "Es la regla de la garantía provisional (art. 106.4).", "Seis meses es el plazo reducido del art. 111.5, para otro supuesto."], "ref": "art. 111.2"}, {"id": "A23", "q": "Termina el contrato del lote 2 y vence su plazo de garantía, pero la recepción y la liquidación no se hacen por causas ajenas al contratista. ¿Cuándo debe devolverse la garantía?", "o": ["Al año desde la terminación", "Nunca, mientras no haya recepción formal", "A los dos meses desde la terminación", "A los seis meses desde la terminación, porque el valor estimado del lote es inferior a 100.000 € y la empresa es pequeña"], "ok": 3, "fb": ["Es la regla general, pero aquí se reduce a seis meses.", "El art. 111.5 obliga a devolverla aunque falte la recepción, si no es por culpa del contratista.", "No es el plazo del art. 111.5.", "Correcta. Art. 111.5: la regla general es un año, que se reduce a seis meses si el valor estimado es inferior a 100.000 € en contratos distintos de obras o si la licitadora es PYME. Aquí se dan las dos circunstancias."], "ref": "art. 111.5"}, {"id": "A24", "q": "Si el pliego no hubiera previsto la garantía complementaria, ¿podría exigirla el órgano al adjudicatario del lote 1?", "o": ["Sí, siempre que la oferta estuviera incursa en anormalidad", "Sí, con informe del Interventor", "Sí, hasta un 10 % adicional", "No: la garantía complementaria tiene que estar establecida en el pliego"], "ok": 3, "fb": ["La anormalidad es un caso típico, pero la garantía tiene que estar prevista en el pliego.", "No basta: tiene que estar en el pliego.", "El máximo complementario es un 5 %, para un total del 10 %.", "Correcta. Art. 107.2: el órgano «podrá establecer en el pliego de cláusulas administrativas particulares» la garantía complementaria, mediante resolución motivada."], "ref": "art. 107.2"}, {"id": "A25", "q": "Si nadie hubiera presentado oferta al lote 3, ¿quién sería ahora competente para un nuevo contrato solo de ese lote?", "o": ["El Pleno, porque el contrato original estaba sujeto a regulación armonizada", "Nadie: queda desierto para siempre", "El Alcalde, por su importe", "La Junta de Gobierno Local"], "ok": 2, "fb": ["El nuevo contrato se valora por sí mismo.", "La Ley permite volver a licitar, o el negociado sin publicidad del art. 168.a).1.º.", "Correcta. 25.000 € está muy por debajo de los límites del Alcalde (DA 2.ª.1).", "Solo en municipios de gran población."], "ref": "DA 2.ª.1"}]}, "B": {"titulo": "Después del temporal, en un municipio pequeño", "enun": "<p>El <b>Ayuntamiento de Riofrío del Monte<\/b> (Málaga) es un municipio de régimen común con <b>3.800 habitantes<\/b>. Sus recursos ordinarios en el presupuesto de 2027 son de <b>4.200.000 €<\/b>. Tras el temporal de lluvias de febrero de 2027 tramita cuatro expedientes. Importes sin IVA, al 21 %.<\/p>\n<ol class=\"exps\">\n<li><b>Muro de contención.<\/b> El martes 2 de marzo de 2027 se derrumba parte del muro que sostiene la calle Alta, y tres viviendas quedan en peligro. Ese mismo día el Alcalde encarga los trabajos a Construcciones Sierra Norte, S.L. No hay crédito en el presupuesto para pagarlos.<\/li>\n<li><b>Caminos rurales.<\/b> Reparación del firme de dos caminos por <b>36.000 €<\/b>. La obra no afecta a la estabilidad, seguridad ni estanqueidad de ninguna construcción.<\/li>\n<li><b>Puente sobre el arroyo.<\/b> Reconstrucción del puente por un presupuesto base de licitación de <b>600.000 €<\/b> sin IVA. Plazo de ejecución: 8 meses. Se financia con una subvención solicitada a la Diputación que aún no se ha resuelto. El municipio no tiene oficina de supervisión de proyectos. Se declara la <b>tramitación urgente<\/b>. El procedimiento es abierto y el anuncio se publica en el perfil el <b>jueves 15 de abril de 2027<\/b>. La mejor oferta es de Puentes del Genal, S.A., por <b>540.000 €<\/b>.<\/li>\n<li><b>Limpieza de edificios.<\/b> El contrato vigente vence en junio y el Ayuntamiento quiere acordar la prórroga prevista en el pliego.<\/li>\n<\/ol>\n<div class=\"cals\"><table class=\"cal\" aria-label=\"abril de 2027\"><caption>abril 2027<\/caption><thead><tr><th scope=\"col\">L<\/th><th scope=\"col\">M<\/th><th scope=\"col\">X<\/th><th scope=\"col\">J<\/th><th scope=\"col\">V<\/th><th scope=\"col\">S<\/th><th scope=\"col\">D<\/th><\/tr><\/thead><tbody><tr><td><\/td><td><\/td><td><\/td><td>1<\/td><td>2<\/td><td class=\"we\">3<\/td><td class=\"we\">4<\/td><\/tr><tr><td>5<\/td><td>6<\/td><td>7<\/td><td>8<\/td><td>9<\/td><td class=\"we\">10<\/td><td class=\"we\">11<\/td><\/tr><tr><td>12<\/td><td>13<\/td><td>14<\/td><td>15<\/td><td>16<\/td><td class=\"we\">17<\/td><td class=\"we\">18<\/td><\/tr><tr><td>19<\/td><td>20<\/td><td>21<\/td><td>22<\/td><td>23<\/td><td class=\"we\">24<\/td><td class=\"we\">25<\/td><\/tr><tr><td>26<\/td><td>27<\/td><td>28<\/td><td>29<\/td><td>30<\/td><td><\/td><td><\/td><\/tr><\/tbody><\/table><table class=\"cal\" aria-label=\"mayo de 2027\"><caption>mayo 2027<\/caption><thead><tr><th scope=\"col\">L<\/th><th scope=\"col\">M<\/th><th scope=\"col\">X<\/th><th scope=\"col\">J<\/th><th scope=\"col\">V<\/th><th scope=\"col\">S<\/th><th scope=\"col\">D<\/th><\/tr><\/thead><tbody><tr><td><\/td><td><\/td><td><\/td><td><\/td><td><\/td><td class=\"we\">1<\/td><td class=\"we\">2<\/td><\/tr><tr><td>3<\/td><td>4<\/td><td>5<\/td><td>6<\/td><td>7<\/td><td class=\"we\">8<\/td><td class=\"we\">9<\/td><\/tr><tr><td>10<\/td><td>11<\/td><td>12<\/td><td>13<\/td><td>14<\/td><td class=\"we\">15<\/td><td class=\"we\">16<\/td><\/tr><tr><td>17<\/td><td>18<\/td><td>19<\/td><td>20<\/td><td>21<\/td><td class=\"we\">22<\/td><td class=\"we\">23<\/td><\/tr><tr><td>24<\/td><td>25<\/td><td>26<\/td><td>27<\/td><td>28<\/td><td class=\"we\">29<\/td><td class=\"we\">30<\/td><\/tr><tr><td>31<\/td><td><\/td><td><\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr><\/tbody><\/table><\/div>\n<p class=\"nota\">Inhábiles: sábados, domingos y festivos. En abril y mayo de 2027 no hay festivos a efectos del supuesto.<\/p>", "preg": [{"id": "B01", "q": "Expediente 1. ¿Puede el Alcalde encargar el muro a Construcciones Sierra Norte sin expediente de contratación?", "o": ["No: debe tramitar un procedimiento urgente", "Sí: ante un grave peligro puede ordenar la ejecución de lo necesario sin tramitar expediente", "Solo si el importe no supera 40.000 €, como contrato menor", "Solo con acuerdo previo del Pleno"], "ok": 1, "fb": ["La urgencia (art. 119) sigue el procedimiento ordinario. Ante un grave peligro inmediato cabe la emergencia.", "Correcta. Art. 120.1.a), tramitación de emergencia.", "La emergencia no depende del importe.", "La Ley atribuye la orden al órgano de contratación, sin exigir el Pleno."], "ref": "art. 120.1.a"}, {"id": "B02", "q": "Expediente 1. No hay crédito para pagar el muro. ¿Qué dice la Ley?", "o": ["Puede contratarse igualmente, incluso sin crédito suficiente, y se dota después", "Debe esperar a una modificación de crédito", "Solo puede contratarse hasta el crédito disponible", "Debe pagarlo la empresa y reclamarlo después"], "ok": 0, "fb": ["Correcta. Art. 120.1.a): incluso sin «la existencia de crédito suficiente»; adoptado el acuerdo, se procede a su dotación.", "En la emergencia no hay que esperar: se dota después.", "La Ley permite contratar sin crédito suficiente.", "No es lo que prevé el art. 120."], "ref": "art. 120.1.a"}, {"id": "B03", "q": "Expediente 1. Por falta de material, la empresa no podrá empezar hasta el 20 de abril. ¿Qué ocurre?", "o": ["Al pasar más de un mes desde el acuerdo, habrá que tramitar un procedimiento ordinario", "Se prorroga automáticamente otro mes", "Nada: el plazo de un mes se cuenta desde la formalización", "Se tramita como contrato menor"], "ok": 0, "fb": ["Correcta. Art. 120.1.c): si se excede el mes desde el acuerdo, «la contratación de dichas prestaciones requerirá la tramitación de un procedimiento ordinario».", "La Ley no prevé esa prórroga.", "Esa es la regla de la urgencia. En la emergencia se cuenta desde el acuerdo.", "No es la consecuencia que prevé la Ley."], "ref": "art. 120.1.c"}, {"id": "B04", "q": "Expediente 1. Una vez asegurado el muro, el Ayuntamiento quiere renovar también la barandilla y las aceras de la calle. ¿Cómo debe contratarlo?", "o": ["Como ampliación de la emergencia", "Con el mismo encargo, si lo hace la misma empresa", "Por tramitación urgente obligatoriamente", "Por tramitación ordinaria, porque esas prestaciones no tienen carácter de emergencia"], "ok": 3, "fb": ["La emergencia cubre lo necesario para remediar el acontecimiento, no lo demás.", "La identidad de la empresa no cambia la regla.", "La Ley dice «tramitación ordinaria». La urgencia es posible, pero no obligatoria.", "Correcta. Art. 120.2."], "ref": "art. 120.2"}, {"id": "B05", "q": "Expediente 1. Ejecutados los trabajos, ¿qué régimen se aplica?", "o": ["Ninguno: la emergencia termina con la orden", "Hay que formalizar ahora el contrato con un procedimiento abierto", "El de la LCSP sobre cumplimiento de los contratos, recepción y liquidación", "Se da cuenta al Consejo de Ministros en 30 días"], "ok": 2, "fb": ["La Ley exige recepción y liquidación.", "No: se aplican las reglas de cumplimiento, recepción y liquidación.", "Correcta. Art. 120.1.d).", "Esa obligación es solo para la Administración General del Estado y sus entes (art. 120.1.b)."], "ref": "art. 120.1.d"}, {"id": "B06", "q": "Expediente 2. ¿Puede adjudicarse la reparación de los caminos como contrato menor?", "o": ["Sí: es una obra de valor estimado inferior a 40.000 €", "No: con IVA (43.560 €) supera 40.000 €", "No: las obras menores tienen un límite de 15.000 €", "Solo con autorización del Pleno"], "ok": 0, "fb": ["Correcta. Art. 118.1.", "El umbral se mide sin IVA.", "15.000 € es el límite de suministros y servicios.", "No lo exige la Ley."], "ref": "art. 118.1"}, {"id": "B07", "q": "Expediente 2. Además del informe de necesidad, la aprobación del gasto y la factura, ¿qué exige la Ley?", "o": ["El informe de supervisión del proyecto, siempre", "La garantía definitiva del 5 %", "El presupuesto de las obras, y el proyecto si lo exigen las disposiciones vigentes", "Pliegos y anuncio en el perfil"], "ok": 2, "fb": ["Solo cuando el trabajo afecte a la estabilidad, seguridad o estanqueidad (art. 118.4).", "No es un requisito del expediente del contrato menor.", "Correcta. Art. 118.4. El informe de supervisión no hace falta, porque la obra no afecta a estabilidad, seguridad ni estanqueidad.", "Propios de los procedimientos con licitación."], "ref": "art. 118.4"}, {"id": "B08", "q": "Expediente 2. ¿Qué puede sustituir a la aprobación del gasto en Riofrío del Monte?", "o": ["Un decreto del Alcalde sin más", "Una certificación de existencia de crédito del Secretario-Interventor o del Interventor", "El acta de la mesa de contratación", "Nada: la aprobación del gasto es insustituible"], "ok": 1, "fb": ["La DA 3.ª.4 prevé una certificación de existencia de crédito.", "Correcta. DA 3.ª.4: municipios de menos de 5.000 habitantes.", "No es lo que dice la DA 3.ª.4.", "En municipios de menos de 5.000 habitantes sí puede sustituirse."], "ref": "DA 3.ª.4"}, {"id": "B09", "q": "Expediente 3. ¿Quién es el órgano de contratación del puente?", "o": ["El Pleno, porque 600.000 € supera el 10 % de los recursos ordinarios (420.000 €)", "El Alcalde, porque no llega a 6.000.000 €", "El Alcalde, porque la ejecución dura menos de un año", "La Diputación, que lo financia"], "ok": 0, "fb": ["Correcta. DA 2.ª.1 y 2.", "Los límites son acumulativos: además del tope de 6 millones, no puede superar el 10 %.", "La duración es un límite más, pero aquí falla el del importe.", "Financiar no da la competencia de contratar."], "ref": "DA 2.ª"}, {"id": "B10", "q": "Expediente 3. La subvención aún no está resuelta. ¿Puede licitarse ya?", "o": ["No, hasta que se conceda la subvención", "Sí, y el contrato produce efectos aunque la subvención se deniegue", "Solo hasta la aprobación de los pliegos", "Sí, por tramitación anticipada, adjudicando bajo la condición suspensiva de que se consoliden los recursos"], "ok": 3, "fb": ["La DA 3.ª.2 permite adelantarse.", "La adjudicación queda sometida a condición suspensiva: sin subvención no hay efectos.", "La Ley permite llegar a la adjudicación.", "Correcta. DA 3.ª.2."], "ref": "DA 3.ª.2"}, {"id": "B11", "q": "Expediente 3. ¿Es obligatorio el informe de supervisión del proyecto?", "o": ["No: el informe es facultativo en los municipios pequeños", "Sí: el presupuesto base de licitación sin IVA es igual o superior a 500.000 €", "Solo si la obra afecta a la estabilidad del puente", "No: el contrato es urgente"], "ok": 1, "fb": ["Nada en la Ley lo exceptúa por población.", "Correcta. Art. 235.", "Esa es la regla para presupuestos inferiores a 500.000 €.", "La urgencia no suprime el informe."], "ref": "art. 235"}, {"id": "B12", "q": "Expediente 3. El municipio no tiene oficina de supervisión. ¿Quién supervisa el proyecto?", "o": ["La Junta de Andalucía, en todo caso", "El propio redactor del proyecto", "Las oficinas de la Diputación provincial", "Nadie: se dispensa el informe"], "ok": 2, "fb": ["La DA 3.ª.6 menciona a la Diputación o, en las comunidades uniprovinciales, a la CA.", "No puede supervisarse a sí mismo.", "Correcta. DA 3.ª.6. El acuerdo de aprobación del proyecto debe mencionar la supervisión favorable.", "No se dispensa."], "ref": "DA 3.ª.6"}, {"id": "B13", "q": "Expediente 3. Con la urgencia, ¿cuál es el plazo mínimo de presentación de ofertas?", "o": ["26 días", "13 días", "15 días", "7 días y medio"], "ok": 1, "fb": ["Es el plazo sin reducir.", "Correcta. El plazo del abierto no armonizado de obras es de 26 días (art. 156.6) y la urgencia lo reduce a la mitad (art. 119.2.b): 13.", "Es el plazo de suministros y servicios no armonizados, que además se reduciría.", "Parte de 15 días, que no es el plazo de las obras."], "ref": "arts. 119.2.b y 156.6"}, {"id": "B14", "q": "Expediente 3. Publicado el anuncio el jueves 15 de abril, ¿cuál es el primer día en que puede terminar el plazo de ofertas?", "o": ["Martes 11 de mayo", "Miércoles 28 de abril", "Martes 4 de mayo", "Viernes 30 de abril"], "ok": 1, "fb": ["Son los 26 días sin reducir.", "Correcta. 13 días naturales (DA 12.ª) desde el siguiente a la publicación: del 16 al 28 de abril. El 28 es hábil.", "Cuenta 13 días hábiles. Son naturales.", "Cuenta 15 días."], "ref": "DA 12.ª"}, {"id": "B15", "q": "Expediente 3. ¿Qué garantía definitiva debe constituir Puentes del Genal?", "o": ["30.000 €", "32.670 €", "Ninguna, si el pliego lo justifica", "27.000 €"], "ok": 3, "fb": ["Calcula sobre el presupuesto base de licitación. La base es el precio ofertado.", "Calcula sobre el precio con IVA.", "En las obras la exención no es posible (art. 107.1).", "Correcta. 5 % de 540.000 € (art. 107.1)."], "ref": "art. 107.1"}, {"id": "B16", "q": "Expediente 3. Con la urgencia, ¿en qué plazo debe empezar la ejecución?", "o": ["En un mes desde la declaración de urgencia", "En ocho meses, el plazo de ejecución", "Antes de formalizar", "En un mes como máximo desde la formalización"], "ok": 3, "fb": ["Desde la formalización.", "Ese es el plazo para terminar la obra, no para empezarla.", "Solo en la emergencia se ejecuta antes de formalizar.", "Correcta. Art. 119.2.c)."], "ref": "art. 119.2.c"}, {"id": "B17", "q": "Expediente 3. La urgencia, ¿reduce la espera de 15 días hábiles antes de formalizar cuando el contrato es susceptible de recurso especial?", "o": ["Sí, a 7 días hábiles y medio", "Sí, a la mitad redondeando hacia arriba", "No: es uno de los plazos que la urgencia nunca reduce", "Depende de lo que diga el pliego"], "ok": 2, "fb": ["La Ley la excluye expresamente de la reducción.", "No se reduce en absoluto.", "Correcta. Art. 119.2.b).1.º.", "Lo dice la Ley, no el pliego."], "ref": "art. 119.2.b.1.º"}, {"id": "B18", "q": "Expediente 3. La Alcaldía propone una mesa de seis miembros con dos concejales y un técnico de la Diputación. ¿Es posible?", "o": ["No: los técnicos de la Diputación no pueden integrarse en mesas municipales", "No: dos concejales superan el tercio", "No: la mesa debe ser solo de funcionarios del Ayuntamiento", "Sí: el personal de la Diputación puede formar parte de mesas municipales y dos electos de seis no pasan del tercio"], "ok": 3, "fb": ["La DA 2.ª.7 lo admite expresamente.", "Dos de seis es exactamente un tercio, permitido.", "La Ley admite electos, laborales y personal de la Diputación.", "Correcta. DA 2.ª.7."], "ref": "DA 2.ª.7"}, {"id": "B19", "q": "Expediente 3. Si la obra no cupiera en un solo presupuesto anual, ¿qué permite la Ley a Riofrío del Monte?", "o": ["Fraccionar el contrato en menores de 40.000 €", "Pagar en cuatro años, como en la compra de inmuebles", "Redactar y licitar proyectos independientes de cada parte, con autorización del Pleno, si son partes separables", "Nada: debe esperar a tener todo el crédito"], "ok": 2, "fb": ["El fraccionamiento para eludir requisitos está prohibido (art. 99.2).", "El aplazamiento de la DA 3.ª.9 es para inmuebles.", "Correcta. DA 2.ª.3 y DA 3.ª.7: municipios de menos de 5.000 habitantes, sin perjuicio de los arts. 99 y 101.", "La Ley le da la vía de los proyectos independientes."], "ref": "DA 2.ª.3 y DA 3.ª.7"}, {"id": "B20", "q": "Expediente 3. Vencido el plazo de garantía, la recepción y la liquidación se retrasan por causas ajenas al contratista. ¿Cuándo debe devolverse la garantía?", "o": ["Al año desde la terminación", "A los seis meses desde la terminación, porque es una obra de valor estimado inferior a 1.000.000 €", "A los dos meses", "Nunca sin recepción formal"], "ok": 1, "fb": ["Es la regla general, que aquí se reduce.", "Correcta. Art. 111.5: un año como regla general, seis meses en obras de menos de 1.000.000 €.", "Dos meses es el plazo del acuerdo de devolución del art. 111.2.", "El art. 111.5 obliga a devolverla."], "ref": "art. 111.5"}, {"id": "B21", "q": "Expediente 3. ¿Quién fiscaliza el gasto y quién hace la comprobación material de la inversión en la recepción?", "o": ["El Secretario fiscaliza y el Interventor comprueba", "El director de obra, en los dos casos", "El Interventor, en los dos casos", "La Diputación, que financia"], "ok": 2, "fb": ["El Secretario informa jurídicamente; no fiscaliza.", "El director de obra no puede ser ni siquiera el técnico que asiste al Interventor.", "Correcta. DA 3.ª.3.", "La fiscalización es interna del Ayuntamiento."], "ref": "DA 3.ª.3"}, {"id": "B22", "q": "Expediente 4. ¿Hace falta informe jurídico para acordar la prórroga del contrato de limpieza?", "o": ["No: la prórroga está prevista en el pliego", "Solo informe del Interventor", "Solo si la prórroga supera un año", "Sí: informe preceptivo del Secretario"], "ok": 3, "fb": ["Aunque esté prevista, el informe es preceptivo.", "El Interventor fiscaliza el gasto. El informe jurídico es del Secretario.", "La DA 3.ª.8 no distingue.", "Correcta. DA 3.ª.8: prórrogas."], "ref": "DA 3.ª.8"}, {"id": "B23", "q": "Expediente 4. ¿Con qué preaviso mínimo debe acordarse la prórroga para que sea obligatoria para la empresa?", "o": ["Un mes", "Dos meses antes del fin del contrato, salvo que el pliego fije uno mayor", "No hace falta preaviso si el pliego la prevé", "Basta con que la empresa siga prestando el servicio"], "ok": 1, "fb": ["No es el plazo del art. 29.2.", "Correcta. Art. 29.2.", "El preaviso es necesario para que sea obligatoria.", "La prórroga tácita está prohibida (art. 29.2)."], "ref": "art. 29.2"}, {"id": "B24", "q": "¿Cuál de estas afirmaciones sobre la emergencia y la urgencia es correcta?", "o": ["En la emergencia el mes de inicio cuenta desde el acuerdo; en la urgencia, desde la formalización", "Las dos se rigen por el mismo procedimiento que los expedientes ordinarios", "Las dos permiten contratar sin crédito", "En las dos los plazos se reducen a la mitad"], "ok": 0, "fb": ["Correcta. Arts. 120.1.c) y 119.2.c).", "Solo la urgente (art. 119.2). La emergencia prescinde del expediente.", "Solo la emergencia (art. 120.1.a).", "La reducción a la mitad es propia de la urgente."], "ref": "arts. 119 y 120"}, {"id": "B25", "q": "Si el municipio tuviera 5.000 habitantes exactos, ¿podría sustituir la aprobación del gasto por la certificación de crédito?", "o": ["No: la DA 3.ª.4 exige población inferior a 5.000 habitantes", "Sí: el umbral incluye los 5.000", "Sí, si lo autoriza el Pleno", "Solo para contratos menores"], "ok": 0, "fb": ["Correcta. «Menos de 5.000» no incluye 5.000.", "La Ley dice «menos de 5.000».", "No hay esa habilitación.", "La DA 3.ª.4 no distingue, pero en todo caso exige menos de 5.000 habitantes."], "ref": "DA 3.ª.4"}]}};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let sup=null, resp=[], done=false, pen=1, koOnly=false, left=3600, tick=null;
+
+/* tema y tamaño */
+$('#theme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';};
+let fs=17;$('#fsp').onclick=()=>{fs=Math.min(22,fs+1);document.documentElement.style.setProperty('--fs',fs+'px');};
+$('#fsm').onclick=()=>{fs=Math.max(14,fs-1);document.documentElement.style.setProperty('--fs',fs+'px');};
+
+/* regla de corrección */
+$$('[data-pen]').forEach(b=>b.onclick=()=>{pen=+b.dataset.pen;$$('[data-pen]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(done)drawScore();});
+
+/* reloj */
+function fmt(t){const m=Math.floor(Math.abs(t)/60),s=Math.abs(t)%60;return(t<0?'−':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function paintClock(){const c=$('#clock');c.textContent=left>0?fmt(left):'Tiempo agotado';c.classList.toggle('out',left<=0);}
+function stopClock(){if(tick){clearInterval(tick);tick=null;}}
+function startClock(){stopClock();tick=setInterval(()=>{left--;paintClock();if(left<=0)stopClock();},1000);}
+$('#clock').onclick=()=>{if(done||left<=0)return;tick?stopClock():startClock();$('#clock').setAttribute('aria-pressed',tick?'false':'true');};
+
+/* abrir supuesto */
+function open(k){
+  sup=k;const d=DATA[k];resp=d.preg.map(()=>-1);done=false;koOnly=false;
+  $('#cover').hidden=true;$('#exam').hidden=false;$('#after').hidden=true;$('#clock').hidden=false;
+  $('#bk-title').textContent='Supuesto '+k+'. '+d.titulo;
+  $('#bk-sub').textContent='25 preguntas con cuatro opciones y una sola correcta';
+  $('#who').textContent='Supuesto '+k;
+  $('#enun').innerHTML=d.enun;
+  $('#qs').innerHTML=d.preg.map((p,i)=>'<li class="q" id="q'+i+'"><div class="q-head"><span class="q-num">'+(i+1)+'</span><p class="q-text">'+p.q+'</p></div><div class="opts" role="group" aria-label="Opciones de la pregunta '+(i+1)+'">'
+    +p.o.map((o,j)=>'<button type="button" class="opt" data-i="'+i+'" data-j="'+j+'" aria-pressed="false"><span class="l">'+'abcd'[j]+')</span><span>'+o+'</span></button>').join('')
+    +'</div><div class="fb" id="fb'+i+'"></div></li>').join('');
+  $('#grid').innerHTML=d.preg.map((p,i)=>'<div class="row"><button type="button" class="n" data-go="'+i+'" aria-label="Ir a la pregunta '+(i+1)+'">'+(i+1)+'</button>'
+    +[0,1,2,3].map(j=>'<button type="button" class="bub" data-i="'+i+'" data-j="'+j+'" aria-pressed="false" aria-label="Pregunta '+(i+1)+', opción '+'abcd'[j]+'">'+'abcd'[j]+'</button>').join('')+'</div>').join('');
+  document.body.classList.remove('done');$('#exam').classList.remove('done');
+  $('#deliver').hidden=false;$('#onlyKo').hidden=true;$('#again').hidden=true;$('#confirm').classList.remove('on');$('#deliver').textContent='Entregar y corregir';
+  $('#score').innerHTML='';
+  left=+$('#mins').value*60;paintClock();startClock();
+  bind();sync();window.scrollTo({top:0});
+}
+function bind(){
+  $$('#qs .opt, #grid .bub').forEach(b=>b.onclick=()=>{if(done)return;const i=+b.dataset.i,j=+b.dataset.j;resp[i]=resp[i]===j?-1:j;sync();resetConfirm();});
+  $$('#grid .n').forEach(b=>b.onclick=()=>{const q=$('#q'+b.dataset.go);q.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});$('#sheet').classList.remove('open');$('#sheetToggle').setAttribute('aria-expanded','false');});
+}
+function sync(){
+  resp.forEach((r,i)=>{
+    $$('[data-i="'+i+'"]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.j===r));
+  });
+  const m=resp.filter(r=>r>=0).length;
+  $('#prog').textContent=m+(m===1?' marcada':' marcadas');$('#blank').textContent=(25-m)+' en blanco';
+  $('#miniProg').textContent=m+' de 25, '+(left>0?fmt(left):'sin tiempo');
+}
+setInterval(()=>{if(sup&&!done)$('#miniProg').textContent=resp.filter(r=>r>=0).length+' de 25, '+(left>0?fmt(left):'sin tiempo');},1000);
+
+/* entregar con confirmación en dos pasos */
+let armed=false;
+function resetConfirm(){armed=false;$('#confirm').classList.remove('on');$('#deliver').textContent='Entregar y corregir';}
+$('#deliver').onclick=()=>{
+  const b=resp.filter(r=>r<0).length;
+  if(!armed){armed=true;$('#cfBlank').textContent=b;$('#confirm').classList.add('on');$('#deliver').textContent='Sí, entregar';return;}
+  correct();
+};
+function correct(){
+  done=true;armed=false;stopClock();$('#confirm').classList.remove('on');
+  $('#exam').classList.add('done');
+  const d=DATA[sup];
+  d.preg.forEach((p,i)=>{
+    $$('#q'+i+' .opt').forEach(b=>{const j=+b.dataset.j;b.classList.toggle('is-ok',j===p.ok);b.classList.toggle('is-ko',j===resp[i]&&j!==p.ok);b.disabled=true;});
+    $$('#grid .bub[data-i="'+i+'"]').forEach(b=>{const j=+b.dataset.j;b.classList.toggle('ring',j===p.ok);b.classList.toggle('cross',j===resp[i]&&j!==p.ok);b.disabled=true;});
+    $('#fb'+i).innerHTML=(resp[i]<0?'<p class="blank">La dejaste en blanco: ni suma ni resta.</p>':'')
+      +p.fb.map((f,j)=>'<p class="'+(j===p.ok?'okf':'')+'"><b>'+'abcd'[j]+')</b> '+f+'</p>').join('')
+      +'<p class="ref">Base legal: '+p.ref+'</p>';
+  });
+  $('#deliver').hidden=true;$('#onlyKo').hidden=false;$('#again').hidden=false;$('#after').hidden=false;
+  drawScore();
+  $('#sheet').classList.add('open');$('#sheetToggle').setAttribute('aria-expanded','true');
+}
+function drawScore(){
+  const p=DATA[sup].preg;let a=0,f=0,b=0;
+  p.forEach((x,i)=>{if(resp[i]<0)b++;else if(resp[i]===x.ok)a++;else f++;});
+  const con=Math.max(0,(a-f/2)*25/25), sin=a*25/25, nota=pen?con:sin, otra=pen?sin:con;
+  const n=x=>x.toFixed(2).replace('.',',');
+  $('#score').innerHTML='<dl><dt>Aciertos</dt><dd>'+a+'</dd><dt>Fallos</dt><dd>'+f+'</dd><dt>En blanco</dt><dd>'+b+'</dd></dl>'
+    +'<div class="grade '+(nota>=12.5?'pass':'fail')+'"><b>'+n(nota)+'</b><span>de 25 '+(pen?'con':'sin')+' penalización, '+(nota>=12.5?'superado':'no superado')+'</span></div>'
+    +'<p class="other">'+(pen?'Sin':'Con')+' penalización habrías sacado '+n(otra)+'.</p>';
+}
+$('#onlyKo').onclick=()=>{koOnly=!koOnly;const p=DATA[sup].preg;p.forEach((x,i)=>$('#q'+i).classList.toggle('hidden',koOnly&&resp[i]===x.ok));$('#onlyKo').textContent=koOnly?'Ver todas las preguntas':'Ver solo los fallos';};
+$('#again').onclick=()=>open(sup);
+$('#switchSup').onclick=()=>{stopClock();sup=null;$('#exam').hidden=true;$('#after').hidden=true;$('#cover').hidden=false;$('#clock').hidden=true;window.scrollTo({top:0});};
+$$('[data-start]').forEach(b=>b.onclick=()=>open(b.dataset.start));
+$('#sheetToggle').onclick=()=>{const s=$('#sheet');s.classList.toggle('open');$('#sheetToggle').setAttribute('aria-expanded',s.classList.contains('open'));};
+</script>
+</body>
+</html>

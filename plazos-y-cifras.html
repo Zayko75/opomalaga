@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plazos y cifras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: tinta marina + papel frío; un color por tipo de dato (plazo, mayoría, cifra, porcentaje).
+   Layout: barra lateral de temas + tablas compactas; modo test que oculta el dato. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --ink:#0d1a2d; --muted:#5b6b82; --line:#dce2ec; --soft:#eaeef5;
+  --accent:#1d4ed8; --accent-ink:#ffffff;
+  --p:#1f6feb; --p-bg:#e4eeff;
+  --m:#7c3aed; --m-bg:#efe6ff;
+  --c:#b45309; --c-bg:#fff0d6;
+  --x:#0f7b4f; --x-bg:#dcf5e8;
+  --shadow:0 1px 2px rgba(13,26,45,.06),0 6px 20px rgba(13,26,45,.05);
+  --display:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a1220; --surface:#111c2f; --ink:#e8eef8; --muted:#93a4bd; --line:#223250; --soft:#16253d;
+    --accent:#6c9bff; --accent-ink:#0a1220;
+    --p:#7db0ff; --p-bg:#14284d;
+    --m:#b99bff; --m-bg:#2a1f4d;
+    --c:#ffb454; --c-bg:#3a2a10;
+    --x:#5fdc9d; --x-bg:#10341f;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a1220; --surface:#111c2f; --ink:#e8eef8; --muted:#93a4bd; --line:#223250; --soft:#16253d;
+  --accent:#6c9bff; --accent-ink:#0a1220;
+  --p:#7db0ff; --p-bg:#14284d;
+  --m:#b99bff; --m-bg:#2a1f4d;
+  --c:#ffb454; --c-bg:#3a2a10;
+  --x:#5fdc9d; --x-bg:#10341f;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand h1{margin:0;font:800 22px/1 var(--display);letter-spacing:-.02em}
+.brand span{color:var(--muted);font-size:13px}
+.search{position:relative;flex:1 1 240px;max-width:360px}
+.search input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--line);background:var(--surface);border-radius:10px}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 12px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .15s,border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sw{width:30px;height:17px;border-radius:99px;background:var(--line);position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .2s}
+.btn[aria-pressed="true"] .sw{background:rgba(255,255,255,.35)}
+.btn[aria-pressed="true"] .sw::after{transform:translateX(13px)}
+
+.layout{max-width:1280px;margin:0 auto;padding:20px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+.side{position:sticky;top:78px;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 96px);overflow:auto;padding-right:4px}
+.side h2{margin:0 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tema-btn{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;text-align:left;padding:9px 10px;border-radius:12px;border:1px solid transparent;background:transparent;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.tema-btn:hover{background:var(--surface);transform:translateX(2px)}
+.tema-btn[aria-current="true"]{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow)}
+.num{width:34px;height:34px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font:700 14px var(--mono)}
+.tema-btn[aria-current="true"] .num{background:var(--accent);color:var(--accent-ink)}
+.tb-t{font-size:13px;font-weight:600;line-height:1.25}
+.tb-bar{height:4px;background:var(--soft);border-radius:9px;margin-top:6px;overflow:hidden}
+.tb-bar i{display:block;height:100%;width:0;background:var(--x);border-radius:9px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+.main{min-width:0}
+.head{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow);animation:rise .45s ease backwards}
+.head .kick{font:600 12px var(--mono);color:var(--accent);letter-spacing:.06em}
+.head h2{margin:4px 0 4px;font:800 clamp(22px,3.2vw,32px)/1.1 var(--display);letter-spacing:-.02em}
+.head .norma{color:var(--muted);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:6px 12px 6px 8px;border:1px solid transparent;cursor:pointer;font-size:13px;font-weight:500;background:var(--soft);transition:transform .15s,box-shadow .15s}
+.chip:hover{transform:translateY(-1px)}
+.chip b{font:600 12px var(--mono);min-width:22px;text-align:center;border-radius:99px;padding:2px 6px}
+.chip.t-p b{background:var(--p-bg);color:var(--p)} .chip.t-m b{background:var(--m-bg);color:var(--m)}
+.chip.t-c b{background:var(--c-bg);color:var(--c)} .chip.t-x b{background:var(--x-bg);color:var(--x)}
+.chip.t-all b{background:var(--ink);color:var(--bg)}
+.chip[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.prog{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:13px;color:var(--muted)}
+.prog .bar{flex:1;height:8px;border-radius:9px;background:var(--soft);overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--x));border-radius:9px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+.card{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.card h3{margin:0;padding:14px 18px;font:700 16px var(--display);letter-spacing:-.01em;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);background:linear-gradient(var(--surface),var(--soft))}
+.card h3 small{font:500 12px var(--mono);color:var(--muted)}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th{font:600 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 18px;border-bottom:1px solid var(--line)}
+td{padding:11px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr{animation:rowin .4s ease backwards;transition:background .15s}
+tbody tr:hover{background:var(--soft)}
+tbody tr.done td.concept{color:var(--muted)}
+tbody tr.done .dato{opacity:.7}
+td.concept{width:36%;font-weight:500}
+td.art{width:92px;font:500 12px var(--mono);color:var(--muted);white-space:nowrap}
+td.ok{width:60px;text-align:center}
+.tag{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.k-p .tag{background:var(--p)} .k-m .tag{background:var(--m)} .k-c .tag{background:var(--c)} .k-x .tag{background:var(--x)}
+.dato{display:inline-block;font:600 14px/1.4 var(--mono);padding:3px 10px;border-radius:8px;transition:filter .3s,transform .2s}
+.k-p .dato{background:var(--p-bg);color:var(--p)} .k-m .dato{background:var(--m-bg);color:var(--m)}
+.k-c .dato{background:var(--c-bg);color:var(--c)} .k-x .dato{background:var(--x-bg);color:var(--x)}
+.test .dato.hide{filter:blur(7px);cursor:pointer;user-select:none}
+.test .dato.hide:hover{transform:scale(1.02)}
+.chk{appearance:none;width:22px;height:22px;border:2px solid var(--line);border-radius:7px;cursor:pointer;display:inline-grid;place-items:center;background:var(--surface);transition:background .2s,border-color .2s,transform .2s}
+.chk:hover{border-color:var(--x)}
+.chk:checked{background:var(--x);border-color:var(--x);transform:scale(1.08)}
+.chk:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.res-t{margin:22px 0 -6px;font:700 13px var(--mono);color:var(--accent);letter-spacing:.04em}
+.foot{margin:26px 0 8px;color:var(--muted);font-size:12px;text-align:center}
+mark{background:var(--c-bg);color:inherit;border-radius:3px;padding:0 2px}
+
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rowin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  .side{position:static;flex-direction:row;overflow-x:auto;max-height:none;padding:0 0 6px;scroll-snap-type:x proximity}
+  .side h2{display:none}
+  .tema-btn{flex:0 0 auto;grid-template-columns:34px auto;scroll-snap-align:start;border-color:var(--line);background:var(--surface)}
+  .tb-t{display:none}.tb-bar{display:none}
+  .top-in{padding:10px 14px}
+  td,th{padding:10px 12px}
+  td.concept{width:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><h1>Plazos y cifras</h1><span>Auxiliar Administrativo EELL · Temas 2–12</span></div>
+  <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Buscar: alzada, 15 días, 5 %…" autocomplete="off" aria-label="Buscar en todos los temas"></label>
+  <div class="tools">
+    <a class="btn" id="volver-indice" href="indice.html" title="Volver al índice general" style="text-decoration:none;color:inherit">↩ Índice general</a>
+    <button class="btn" id="test" aria-pressed="false"><span class="sw"></span>Modo test</button>
+    <button class="btn" id="theme" aria-label="Cambiar tema claro u oscuro">Tema</button>
+    <button class="btn" id="reset">Borrar progreso</button>
+  </div>
+</div></header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Temas"><h2>Temas</h2></nav>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+/* tipos: p = plazo · m = mayoría · c = cifra · x = porcentaje */
+var T = [
+{n:2,t:"Acto administrativo, revisión y recursos",norma:"Ley 39/2015 (LPAC) · Títulos III y V",
+ tablas:[
+ {t:"Cómputo de plazos",r:[
+  ["Plazos señalados por días","Hábiles: sin sábados, domingos ni festivos","30.2","p"],
+  ["Inicio del cómputo (días, meses o años)","Día siguiente a la notificación, publicación o silencio","30.3-4","p"],
+  ["Plazo en meses o años","Vence el mismo día del mes o año de vencimiento (de fecha a fecha)","30.4","p"],
+  ["Mes sin día equivalente","Expira el último día del mes","30.4","p"],
+  ["Último día del plazo inhábil","Se prorroga al primer día hábil siguiente","30.5","p"],
+  ["Plazos señalados por horas","Hábiles; máximo 24 h (si más, se expresan en días)","30.1","p"],
+  ["Ampliación de plazos","Hasta la mitad del plazo inicial","32.1","x"]]},
+ {t:"Revisión de actos en vía administrativa",r:[
+  ["Revisión de oficio de actos nulos: dictamen","Previo y favorable del Consejo de Estado u órgano consultivo autonómico","106.1","c"],
+  ["Revisión de oficio: plazo para resolver","6 meses (de oficio: caducidad; a solicitud: silencio negativo)","106.5","p"],
+  ["Declaración de lesividad: límite","4 años desde que se dictó el acto","107.2","p"],
+  ["Declaración de lesividad: caducidad","6 meses desde la iniciación del procedimiento","107.3","p"],
+  ["Rectificación de errores materiales, de hecho o aritméticos","En cualquier momento","109.2","p"]]},
+ {t:"Recursos administrativos",r:[
+  ["Alzada: interposición (acto expreso)","1 mes","122.1","p"],
+  ["Alzada: acto presunto","En cualquier momento desde el día siguiente a producirse el silencio","122.1","p"],
+  ["Alzada: resolver y notificar","3 meses (después, desestimado)","122.2","p"],
+  ["Reposición: interposición (acto expreso)","1 mes","124.1","p"],
+  ["Reposición: acto presunto","En cualquier momento desde el día siguiente al acto presunto","124.1","p"],
+  ["Reposición: resolver y notificar","1 mes","124.2","p"],
+  ["Extraordinario de revisión: error de hecho (causa a)","4 años desde la notificación","125.2","p"],
+  ["Extraordinario de revisión: causas b), c) y d)","3 meses desde el conocimiento de los documentos o la firmeza de la sentencia","125.2","p"],
+  ["Extraordinario de revisión: silencio","3 meses desde la interposición, desestimado","126.3","p"],
+  ["Extraordinario de revisión: número de causas","4 (letras a–d)","125.1","c"],
+  ["Suspensión de la ejecución al recurrir","Se entiende suspendida si pasa 1 mes sin resolver la solicitud","117.3","p"]]}
+ ]},
+{n:3,t:"Las fases del procedimiento administrativo",norma:"Ley 39/2015 (LPAC) · Títulos IV y VI",
+ tablas:[
+ {t:"Plazo máximo, suspensión y silencio",r:[
+  ["Plazo máximo para resolver","El fijado por su norma; máximo 6 meses salvo ley o Derecho de la UE","21.2","p"],
+  ["Si la norma no fija plazo","3 meses","21.3","p"],
+  ["Inicio del plazo: procedimiento de oficio","Fecha del acuerdo de iniciación","21.3.a","p"],
+  ["Inicio del plazo: a solicitud","Entrada de la solicitud en el registro del órgano competente","21.3.b","p"],
+  ["Comunicar al interesado plazo y efectos del silencio","10 días desde la recepción de la solicitud","21.4","p"],
+  ["Suspensión por informe preceptivo","Máximo 3 meses","22.1.d","p"],
+  ["Certificado de silencio administrativo","De oficio, 15 días desde que expira el plazo","24.4","p"]]},
+ {t:"Iniciación e instrucción",r:[
+  ["Medidas provisionales previas a la iniciación","Confirmarse en el acuerdo de iniciación, dentro de 15 días","56.2","p"],
+  ["Subsanación de la solicitud","10 días","68.1","p"],
+  ["Ampliación del plazo de subsanación","Hasta 5 días (no en selectivos ni concurrencia competitiva)","68.2","p"],
+  ["Cumplimentar trámites","10 días desde el siguiente a la notificación","73.1","p"],
+  ["Período de prueba","Entre 10 y 30 días","77.2","p"],
+  ["Período extraordinario de prueba","Máximo 10 días","77.2","p"],
+  ["Emisión de informes","10 días (salvo norma distinta)","80.2","p"],
+  ["Trámite de audiencia","Mínimo 10 y máximo 15 días","82.2","p"],
+  ["Información pública","Mínimo 20 días","83.2","p"],
+  ["Actuaciones complementarias","Alegaciones: 7 días · Práctica: máximo 15 días","87","p"],
+  ["Cuestiones conexas no planteadas por los interesados","Máximo 15 días para alegar","88.1","p"]]},
+ {t:"Responsabilidad patrimonial",r:[
+  ["Prescripción del derecho a reclamar","1 año desde el hecho o desde que se manifiesta el efecto lesivo","67.1","p"],
+  ["Alegaciones tras iniciación de oficio","10 días","65.2","p"],
+  ["Informe del servicio causante","Máximo 10 días","81.1","p"],
+  ["Dictamen del Consejo de Estado: cuantía","Indemnización igual o superior a 50.000 €","81.2","c"],
+  ["Remitir propuesta para dictamen","10 días desde el fin de la audiencia","81.2","p"],
+  ["Plazo del dictamen","2 meses","81.2","p"],
+  ["Silencio","6 meses desde la iniciación: se entiende contrario a la indemnización","91.3","p"]]},
+ {t:"Finalización y tramitación simplificada",r:[
+  ["Sancionador: mayor gravedad que la propuesta","15 días para alegaciones","90.2","p"],
+  ["Desistimiento: los demás interesados instan continuar","10 días desde la notificación","94","p"],
+  ["Caducidad por paralización imputable al interesado","3 meses tras la advertencia","95.1","p"],
+  ["Tramitación simplificada: plazo para resolver","30 días","96.6","p"],
+  ["Simplificada: rechazo de la solicitud del interesado","5 días (después, desestimada)","96.3","p"],
+  ["Simplificada: alegaciones iniciales","5 días","96.6.c","p"],
+  ["Simplificada: dictamen si se solicita","15 días","96.6.g","p"]]}
+ ]},
+{n:4,t:"Sede electrónica, identificación y firma",norma:"Ley 39/2015 · Ley 40/2015 · RD 203/2021",
+ tablas:[
+ {t:"Poderes, sistemas de identificación y verificación",r:[
+  ["Registro electrónico de apoderamientos: validez del poder","Máximo 5 años desde la inscripción","LPAC 6.6","p"],
+  ["Prórroga del poder","Máximo 5 años por prórroga, desde su inscripción","LPAC 6.6","p"],
+  ["Nuevo sistema de clave concertada u otro: espera","2 meses desde la comunicación a la SGAD antes de su eficacia","LPAC 9 · 10","p"],
+  ["Informe vinculante de la Secretaría de Estado de Seguridad","10 días desde su solicitud","LPAC 9 · 10","p"],
+  ["Código seguro de verificación (CSV): disponibilidad","Al menos 5 años","RD 203/2021 art. 21","p"]]}
+ ]},
+{n:5,t:"Acceso electrónico y relación con la Administración",norma:"Ley 39/2015 art. 14 · RD 203/2021 · Ley 11/2007 (derogada)",
+ tablas:[
+ {t:"Marco vigente y obligación de relacionarse por medios electrónicos",r:[
+  ["Ley 11/2007 de acceso electrónico","Derogada por la Ley 39/2015 con efectos desde el 2 de octubre de 2016","DD única","c"],
+  ["Obligados a relacionarse electrónicamente","5 colectivos (letras a–e): personas jurídicas, entidades sin personalidad, colegiados, representantes y empleados públicos","LPAC 14.2","c"],
+  ["No usar el medio electrónico siendo obligatorio","Subsanar en 10 días; si no, desistido o decaído en el trámite","RD 14.1","p"],
+  ["Documento fuera de formato o estándar exigido","10 días para subsanar","RD 14.2","p"],
+  ["Otros defectos subsanables","10 días, ampliables hasta 5 más (no en selectivos ni concurrencia)","RD 14.3","p"]]}
+ ]},
+{n:6,t:"Registro, archivo, comunicaciones y notificaciones",norma:"Ley 39/2015 arts. 16-17, 31, 40-45 · RD 203/2021",
+ tablas:[
+ {t:"Registro y archivo electrónico",r:[
+  ["Funcionamiento del registro electrónico","Todos los días del año, 24 horas","31.2.a","p"],
+  ["Presentación en día inhábil","Se entiende hecha a la primera hora del primer día hábil siguiente","31.2.b","p"],
+  ["Lugares de presentación de documentos","5 (letras a–e del apartado 4)","16.4","c"],
+  ["Papel digitalizado no devuelto: conservación a disposición","6 meses","RD 53","p"]]},
+ {t:"Notificaciones",r:[
+  ["Cursar la notificación","10 días desde la fecha en que se dictó el acto","40.2","p"],
+  ["Papel: quién puede recibirla en el domicilio","Persona mayor de 14 años","42.2","c"],
+  ["Papel: segundo intento","1 sola vez, a distinta hora, dentro de los 3 días siguientes","42.2","p"],
+  ["Papel: margen entre intentos","Al menos 3 horas, uno antes y otro después de las 15 horas","42.2","p"],
+  ["Electrónica: se entiende practicada","Al acceder a su contenido","43.2","p"],
+  ["Electrónica obligatoria o elegida: rechazo","10 días naturales desde la puesta a disposición sin acceder","43.2","p"],
+  ["Notificación infructuosa","Anuncio en el BOE","44","c"],
+  ["Sucesión del interesado: comunicarla","15 días hábiles","RD 42","p"]]}
+ ]},
+{n:7,t:"Gestión electrónica del procedimiento y reducción de cargas",norma:"Ley 39/2015 arts. 27, 28, 96 · RD 203/2021",
+ tablas:[
+ {t:"Expediente, documento electrónico y simplificación",r:[
+  ["Copia auténtica de documento público administrativo","15 días desde la solicitud en el registro electrónico","27.4","p"],
+  ["Informe preceptivo ya elaborado por otro órgano","10 días desde su solicitud","28.2","p"],
+  ["Tramitación simplificada: plazo para resolver","30 días","96.6","p"],
+  ["CSV: disponibilidad para verificación","Al menos 5 años","RD 21","p"],
+  ["Defecto en el documento aportado","10 días para subsanar","RD 14.3","p"],
+  ["Papel digitalizado no devuelto","Conservado 6 meses a disposición del interesado","RD 53","p"]]}
+ ]},
+{n:8,t:"El presupuesto de las entidades locales",norma:"RDLeg 2/2004 (TRLHL) arts. 162-223 · RD 500/1990 · Orden EHA/3565/2008 · LBRL art. 47",
+ tablas:[
+ {t:"Elaboración y aprobación",r:[
+  ["Organismos autónomos remiten su presupuesto","Antes del 15 de septiembre","168.2","p"],
+  ["Sociedades mercantiles remiten sus previsiones","Antes del 15 de septiembre","168.3","p"],
+  ["Intervención: estudio e informe del presupuesto","Estudio no inferior a 10 días; informe antes del 10 de octubre","RD 500 · 18","p"],
+  ["Presidente remite el presupuesto al Pleno","Antes del 15 de octubre","168.4","p"],
+  ["Exposición pública","15 días (15 días hábiles según RD 500)","169.1 · RD 20","p"],
+  ["Reclamaciones: resolución por el Pleno","1 mes","169.1","p"],
+  ["Aprobación definitiva","Antes del 31 de diciembre del año anterior","169.2","p"],
+  ["Sin reclamaciones","Definitivamente aprobado","169.1","c"],
+  ["Si no hay presupuesto al iniciar el ejercicio","Se prorroga automáticamente el anterior","169.6","c"],
+  ["Acuerdo de aprobación","Único para todo el presupuesto general","168.5","c"]]},
+ {t:"Reclamaciones y recursos",r:[
+  ["Causas de reclamación contra el presupuesto","3","170.2","c"],
+  ["Tipos de legitimados para reclamar","3 (habitantes, afectados y entidades representativas)","170.1","c"],
+  ["Recurso contra la aprobación definitiva","Contencioso directo; no suspende la aplicación del presupuesto","171","c"]]},
+ {t:"Modificaciones de crédito",r:[
+  ["Gastos plurianuales: máximo de ejercicios","4","174.3","c"],
+  ["Plurianuales: límite 1.er ejercicio siguiente","70 % del crédito","174.3","x"],
+  ["Plurianuales: límite 2.º ejercicio","60 % del crédito","174.3","x"],
+  ["Plurianuales: límite 3.º y 4.º ejercicio","50 % del crédito","174.3","x"],
+  ["Créditos extraordinarios y suplementos","Mismos trámites que el presupuesto (informe de Intervención y Pleno)","177.2","c"],
+  ["Operación de crédito para gasto corriente urgente: importe","No supera el 5 % de los recursos por operaciones corrientes","177.5","x"],
+  ["Operación de crédito: carga financiera total","No supera el 25 % de esos recursos","177.5","x"],
+  ["Operación de crédito: cancelación","Antes de renovarse la Corporación","177.5","c"],
+  ["Calamidad pública: reclamaciones","Se sustancian en 8 días; si no se notifica, denegadas","177.6","p"],
+  ["Transferencias entre distintos grupos de función","Pleno (salvo bajas y altas de personal)","179.2","c"],
+  ["Incorporación de remanentes","Créditos concedidos en el último trimestre; se aplican solo en el ejercicio en que se incorporan","182","p"]]},
+ {t:"Ejecución, cierre y liquidación",r:[
+  ["Pagos a justificar: plazo para justificar","3 meses","190","p"],
+  ["Cierre del presupuesto","31 de diciembre","191.1","p"],
+  ["Confección de la liquidación","Antes del 1 de marzo del ejercicio siguiente","191.3","p"],
+  ["Aprobación de la liquidación","Presidente, previo informe de Intervención","191.3","c"],
+  ["Copia de la liquidación a Estado y CCAA","Antes de finalizar marzo","193.5","p"],
+  ["Remanente de tesorería negativo","El Pleno reduce gastos en su primera sesión por el déficit","193.1","c"],
+  ["Derechos de difícil recaudación: 2 ejercicios anteriores","Minorar como mínimo un 25 %","193 bis","x"],
+  ["Derechos de difícil recaudación: 3.er ejercicio anterior","Minorar como mínimo un 50 %","193 bis","x"],
+  ["Derechos de difícil recaudación: 4.º y 5.º ejercicio","Minorar como mínimo un 75 %","193 bis","x"],
+  ["Derechos de difícil recaudación: resto","Minorar un 100 %","193 bis","x"]]},
+ {t:"Cuenta general",r:[
+  ["Rendición de cuentas por el Presidente","Antes del 15 de mayo","212.1","p"],
+  ["Informe de la Comisión Especial de Cuentas","Antes del 1 de junio","212.2","p"],
+  ["Exposición pública de la cuenta general","15 días","212.3","p"],
+  ["Aprobación por el Pleno","Antes del 1 de octubre","212.4","p"]]},
+ {t:"Control y fiscalización",r:[
+  ["Gastos menores sin intervención previa (anticipos de caja fija)","Menores de 3.005,06 €","219.1","c"],
+  ["Reparo del interventor","Por escrito y antes de adoptar el acuerdo","215","c"],
+  ["Discrepancia con el reparo","Presidente (no delegable); Pleno si es por insuficiencia de crédito o gasto de su competencia","217","c"]]},
+ {t:"Mayorías del Pleno (LBRL art. 47)",r:[
+  ["Regla general","Mayoría simple de presentes (más votos afirmativos que negativos)","47.1","m"],
+  ["Reglamento orgánico: aprobación y modificación","Mayoría absoluta del número legal de miembros","47.2.f","m"],
+  ["Operaciones financieras o de crédito, quitas y esperas","Mayoría absoluta si superan el 10 % de los recursos ordinarios","47.2.l","x"],
+  ["Enajenación de bienes","Mayoría absoluta si supera el 20 % de los recursos ordinarios","47.2.m","x"],
+  ["Concesión de bienes o servicios","Mayoría absoluta si dura más de 5 años y supera el 20 % de los recursos ordinarios","47.2.j","x"],
+  ["Operaciones de crédito para gasto corriente urgente","Mayoría absoluta (el TRLHL remite al art. 47.3; hoy 47.2)","TRLHL 177.5","m"]]},
+ {t:"Estructura presupuestaria (Orden EHA/3565/2008)",r:[
+  ["Capítulos del estado de gastos","9: 1 Personal · 2 Bienes corrientes y servicios · 3 Financieros · 4 Transf. corrientes · 5 Fondo de contingencia · 6 Inversiones reales · 7 Transf. de capital · 8 Activos financieros · 9 Pasivos financieros","Orden","c"],
+  ["Capítulos del estado de ingresos","9: 1 Impuestos directos · 2 Impuestos indirectos · 3 Tasas y otros ingresos · 4 Transf. corrientes · 5 Patrimoniales · 6 Enajenación de inversiones · 7 Transf. de capital · 8 Activos financieros · 9 Pasivos financieros","Orden","c"]]}
+ ]},
+{n:9,t:"Ley de Contratos del Sector Público (I): disposiciones generales",norma:"Ley 9/2017 (LCSP) · Título Preliminar, arts. 1-27",
+ tablas:[
+ {t:"Fundaciones públicas (art. 3.1.e)",r:[
+  ["Patrimonio aportado por el sector público","Más del 50 % con carácter permanente","3.1.e","x"],
+  ["Patronato","Mayoría de derechos de voto de representantes del sector público","3.1.e","m"]]},
+ {t:"Contratos sujetos a regulación armonizada (umbrales)",r:[
+  ["Obras, concesión de obras y concesión de servicios","Valor estimado igual o superior a 5.404.000 €","20.1","c"],
+  ["Suministro: AGE, organismos autónomos y Seguridad Social","Igual o superior a 140.000 €","21.1.a","c"],
+  ["Suministro: resto del sector público","Igual o superior a 216.000 €","21.1.b","c"],
+  ["Servicios: AGE, organismos autónomos y Seguridad Social","Igual o superior a 140.000 €","22.1.a","c"],
+  ["Servicios: resto del sector público","Igual o superior a 216.000 €","22.1.b","c"],
+  ["Servicios sociales y otros específicos (anexo IV)","Igual o superior a 750.000 €","22.1.c","c"],
+  ["Contratos subvencionados: obras y concesiones","Igual o superior a 5.404.000 €","23","c"],
+  ["Contratos subvencionados: servicios","Igual o superior a 216.000 €","23","c"],
+  ["Lotes de obras exceptuables","Valor inferior a 1.000.000 €, sin pasar del 20 % del valor acumulado","20.2","x"],
+  ["Lotes de suministro o servicios exceptuables","Valor inferior a 80.000 €, sin pasar del 20 % del valor acumulado","21.2 · 22.2","x"],
+  ["Contrato mixto cuya parte principal es una obra","Más de 50.000 € obliga a elaborar proyecto","18","c"]]}
+ ]},
+{n:10,t:"Ley de Contratos del Sector Público (II): contratos del sector público",norma:"Ley 9/2017 (LCSP) · Libro I y datos clave de contratación del Libro II",
+ tablas:[
+ {t:"Duración de los contratos (art. 29)",r:[
+  ["Suministros y servicios de prestación sucesiva","Máximo 5 años, incluidas las prórrogas","29.4","p"],
+  ["Arrendamiento de bienes muebles","Máximo 5 años, incluidas prórrogas","29.5","p"],
+  ["Prórroga obligatoria para el empresario","Con preaviso de al menos 2 meses (no si dura menos de 2 meses)","29.2","p"],
+  ["Prórroga excepcional por incidencias en la nueva licitación","Hasta 9 meses; anuncio publicado al menos 3 meses antes del fin","29.4","p"],
+  ["Concesión de obras o de servicios con obras","Máximo 40 años","29.6.a","p"],
+  ["Concesión de servicios (no sanitarios)","Máximo 25 años","29.6.b","p"],
+  ["Concesión de servicios sanitarios","Máximo 10 años","29.6.c","p"],
+  ["Contrato menor","Máximo 1 año, sin prórroga","29.8","p"]]},
+ {t:"Contratos menores y procedimiento abierto simplificado",r:[
+  ["Contrato menor de obras","Valor estimado inferior a 40.000 €","118.1","c"],
+  ["Contrato menor de suministro o servicios","Valor estimado inferior a 15.000 €","118.1","c"],
+  ["Informe de necesidad del contrato menor","No se exige si se paga por anticipo de caja fija y no supera 5.000 €","118.5","c"],
+  ["Publicación de contratos menores","Al menos trimestral; exceptuados los inferiores a 5.000 € pagados por anticipo de caja fija","63.4","p"],
+  ["Abierto simplificado: obras","Valor estimado igual o inferior a 2.000.000 €","159.1.a","c"],
+  ["Abierto simplificado: suministros y servicios","Inferior a 140.000 €","159.1.a","c"],
+  ["Abierto simplificado: criterios de juicio de valor","No superan el 25 % de la ponderación total","159.1.b","x"],
+  ["Abierto simplificado: prestaciones intelectuales","Juicio de valor hasta el 45 %","159.1.b","x"],
+  ["Abierto simplificado: presentación de ofertas","Al menos 15 días; 20 días en obras","159.3","p"],
+  ["Abierto no armonizado: presentación de ofertas","Al menos 15 días desde la publicación en el perfil","156.6","p"],
+  ["Abierto armonizado: presentación de ofertas","Al menos 35 días (30 en concesiones); 15 con anuncio previo; 5 menos si es electrónica","156.2-3","p"]]},
+ {t:"Encargos a medios propios y perfil de contratante",r:[
+  ["Actividad del medio propio para quien lo controla","Más del 80 % de su actividad","32","x"],
+  ["Prestaciones parciales que el medio propio contrata con terceros","Hasta el 50 % de la cuantía del encargo","32","x"],
+  ["Encargo del sector público estatal: autorización del Consejo de Ministros","Importe igual o superior a 12 millones €","32","c"],
+  ["Publicación de la formalización de encargos","Superiores a 50.000 € (IVA excluido)","63.6","c"],
+  ["Información de encargos","Los superiores a 5.000 €, al menos trimestralmente","63.6","c"]]},
+ {t:"Capacidad, solvencia y clasificación",r:[
+  ["Prohibición de contratar: duración con sentencia penal sin plazo","Máximo 5 años desde la condena firme","72.6","p"],
+  ["Prohibición de contratar: resto de supuestos","Máximo 3 años","72.6","p"],
+  ["Empresas con 50 o más trabajadores","Al menos el 2 % con discapacidad","71.1.d","x"],
+  ["Clasificación de obras obligatoria","Valor estimado igual o superior a 500.000 €","77.1.a","c"],
+  ["Solvencia técnica en obras","Obras de los 5 últimos años (10 si procede)","88.1.a","p"],
+  ["Solvencia técnica en suministros y servicios","Trabajos de los 3 últimos años","89 · 90","p"],
+  ["Anualidad en la solvencia técnica","Importe anual acumulado igual o superior al 70 % de la anualidad media","88 · 90","x"]]},
+ {t:"Valor estimado, revisión de precios y garantías",r:[
+  ["Servicios sin precio total: duración superior a 48 meses o indefinida","Valor mensual multiplicado por 48","101","p"],
+  ["Revisión de precios: porcentaje ejecutado","Cuando se haya ejecutado al menos el 20 % y pasado 1 año desde la formalización","103.5","x"],
+  ["Revisión de precios: período de recuperación de la inversión","Igual o superior a 5 años","103","p"],
+  ["Revisión por materias primas","Más del 20 % del presupuesto base de licitación; el pliego detalla las que pesen más del 1 %","103","x"],
+  ["Garantía provisional (excepcional)","Máximo 3 % del presupuesto base de licitación","106.2","x"],
+  ["Garantía definitiva","5 % del precio final ofertado, IVA excluido","107.1","x"],
+  ["Devolución de la garantía","2 meses desde el fin del plazo de garantía","111.2","p"],
+  ["Devolución sin recepción ni liquidación por causa no imputable al contratista","1 año desde la terminación del contrato; 6 meses si es inferior a 1.000.000 € en obras, 100.000 € en otros contratos, o si son pymes","111.5","p"]]},
+ {t:"Formalización y modificaciones",r:[
+  ["Formalización con recurso especial","No antes de 15 días hábiles desde la notificación de la adjudicación","153.3","p"],
+  ["Requerimiento al adjudicatario para formalizar","Plazo no superior a 5 días","153.3","p"],
+  ["Penalidad si el adjudicatario no formaliza","3 % del presupuesto base de licitación, IVA excluido","153","x"],
+  ["Modificación prevista en el pliego","Hasta el 20 % del precio inicial","204.1","x"],
+  ["Modificación no prevista","Hasta el 50 % del precio inicial, IVA excluido","205.2","x"]]},
+ {t:"Recurso especial en materia de contratación",r:[
+  ["Obras y concesiones recurribles","Valor estimado superior a 3.000.000 €","44.1.a · c","c"],
+  ["Suministro y servicios recurribles","Valor estimado superior a 100.000 €","44.1.a","c"],
+  ["Interposición del recurso","15 días hábiles","50.1","p"],
+  ["Nulidad (letras c, d, e, f del art. 39.2)","30 días desde la publicación de la formalización, o antes de 6 meses desde la formalización","50.2","p"],
+  ["Medidas cautelares: decisión","5 días hábiles desde la solicitud","49.2","p"],
+  ["Alegaciones del órgano de contratación sobre las medidas","2 días hábiles","49.2","p"],
+  ["Resolución del recurso","5 días hábiles tras las alegaciones o la prueba","57.1","p"],
+  ["Silencio","2 meses desde el día siguiente a la interposición, desestimado","57.5","p"],
+  ["Multa por mala fe o temeridad","Entre 1.000 y 30.000 €","58","c"]]}
+ ]},
+{n:11,t:"Ley General de Subvenciones (I): ámbito y disposiciones comunes",norma:"Ley 38/2003 (LGS) · Título Preliminar, arts. 1-21",
+ tablas:[
+ {t:"Concesión, requisitos y obligaciones",r:[
+  ["Subvenciones de cuantía superior a 12 millones €","Autorización previa del Consejo de Ministros (AGE)","10.2","c"],
+  ["Subvención superior a 30.000 € a empresas con ánimo de lucro","Acreditar los plazos de pago de la Ley 3/2004","13.3 bis","c"],
+  ["Acreditación de plazos de pago","10 días hábiles desde la propuesta de resolución provisional (10 días sin audiencia)","13.3 bis","p"],
+  ["Prohibiciones a) y h) sin sentencia firme","Alcance máximo de 5 años","13.5","p"],
+  ["Convenio con entidad colaboradora: vigencia","Máximo 4 años","16.2","p"],
+  ["Prórrogas del convenio","No superan el período inicial; duración total máxima de 6 años","16.2","p"],
+  ["Permanencia en la BDNS de las personas con prohibición","10 años desde el fin del plazo de prohibición","20","p"],
+  ["Importe de la subvención","Nunca supera el coste de la actividad subvencionada (con otras ayudas)","19.3","x"]]}
+ ]},
+{n:12,t:"Ley General de Subvenciones (II): concesión y gestión",norma:"Ley 38/2003 (LGS) · Título I, arts. 22-35",
+ tablas:[
+ {t:"Procedimiento de concesión",r:[
+  ["Declaración responsable: acreditar documentación","Antes de la propuesta de resolución, plazo no superior a 15 días","23.4","p"],
+  ["Subsanación de la solicitud","10 días, máximo e improrrogable; si no, desistido","23.5","p"],
+  ["Informes en la instrucción","10 días (hasta 2 meses si lo fija el instructor)","24","p"],
+  ["Propuesta de resolución provisional: alegaciones","10 días","24","p"],
+  ["Plazo máximo para resolver y notificar","6 meses desde la publicación de la convocatoria (salvo ley o UE)","25.4","p"]]},
+ {t:"Subcontratación, justificación y gastos",r:[
+  ["Subcontratación: límite si las bases no fijan otro","Hasta el 50 % del importe de la actividad subvencionada","29.2","x"],
+  ["Subcontratación con requisitos reforzados","Más del 20 % del importe de la subvención y más de 60.000 €","29.3","x"],
+  ["Cuenta justificativa (si las bases no prevén otro plazo)","3 meses desde el fin de la actividad","30.2","p"],
+  ["Gasto que supera el contrato menor","Pedir al menos 3 ofertas (40.000 € en obras; 15.000 € en suministros y servicios)","31.3","c"],
+  ["Destino de bienes inventariables inscribibles","Mínimo 5 años","31.4.a","p"],
+  ["Destino del resto de bienes inventariables","Mínimo 2 años","31.4.a","p"],
+  ["Tasación pericial contradictoria","Prevalece la del beneficiario si la diferencia es inferior a 120.000 € y al 10 % del valor comprobado","33.4","x"]]}
+ ]}
+];
+
+var TYPES=[["p","Plazos"],["m","Mayorías"],["c","Cifras"],["x","Porcentajes"]];
+var KEY="plazos-cifras-v1";
+var st={tema:2,filter:"all",test:false,done:{},open:{},q:""};
+try{var s=JSON.parse(localStorage.getItem(KEY)||"{}");if(s.done)st.done=s.done;if(s.tema)st.tema=s.tema;if(s.test)st.test=s.test;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({done:st.done,tema:st.tema,test:st.test}));}catch(e){}}
+function $(s,e){return(e||document).querySelector(s)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function rid(tn,ti,ri){return tn+"-"+ti+"-"+ri}
+function temaRows(t){var a=[];t.tablas.forEach(function(tb,ti){tb.r.forEach(function(r,ri){a.push({id:rid(t.n,ti,ri),r:r})})});return a}
+function prog(t){var rows=temaRows(t);var d=rows.filter(function(x){return st.done[x.id]}).length;return{d:d,n:rows.length}}
+function hl(s,q){s=esc(s);if(!q)return s;var re=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig");return s.replace(re,"<mark>$1</mark>")}
+
+function rowHtml(id,r,i,q){
+  var done=!!st.done[id],hide=st.test&&!st.open[id]&&!q;
+  return '<tr class="k-'+r[3]+(done?' done':'')+'" style="animation-delay:'+Math.min(i*28,420)+'ms" data-id="'+id+'">'+
+   '<td class="concept"><span class="tag"></span>'+hl(r[0],q)+'</td>'+
+   '<td><span class="dato'+(hide?' hide':'')+'" '+(hide?'role="button" tabindex="0" title="Pulsa para ver"':'')+'>'+hl(r[1],q)+'</span></td>'+
+   '<td class="art">'+esc(r[2])+'</td>'+
+   '<td class="ok"><input class="chk" type="checkbox" aria-label="Lo sé"'+(done?' checked':'')+'></td></tr>';
+}
+function tableHtml(title,rows,q,start){
+  var h='<section class="card"><h3>'+esc(title)+'<small>'+rows.length+'</small></h3><div class="wrap"><table><thead><tr><th>Concepto</th><th>Dato</th><th>Art.</th><th>Lo sé</th></tr></thead><tbody>';
+  rows.forEach(function(x,i){h+=rowHtml(x.id,x.r,start+i,q)});
+  return h+'</tbody></table></div></section>';
+}
+function counts(t){var c={p:0,m:0,c:0,x:0};temaRows(t).forEach(function(x){c[x.r[3]]++});return c}
+
+function renderSide(){
+  var h='<h2>Temas</h2>';
+  T.forEach(function(t){var p=prog(t);
+    h+='<button class="tema-btn" data-n="'+t.n+'" '+(t.n===st.tema&&!st.q?'aria-current="true"':'')+'><span class="num">'+t.n+'</span><span><span class="tb-t">'+esc(t.t)+'</span><span class="tb-bar"><i style="width:'+(p.d/p.n*100)+'%"></i></span></span></button>';});
+  $("#side").innerHTML=h;
+}
+function renderMain(){
+  var m=$("#main"),q=st.q.trim(),h="";
+  document.body.classList.toggle("test",st.test);
+  $("#test").setAttribute("aria-pressed",st.test);
+  if(q){
+    var ql=q.toLowerCase(),tot=0;
+    T.forEach(function(t){
+      var out="",cnt=0;
+      t.tablas.forEach(function(tb,ti){
+        var rows=[];tb.r.forEach(function(r,ri){if((r[0]+" "+r[1]+" "+r[2]).toLowerCase().indexOf(ql)>-1)rows.push({id:rid(t.n,ti,ri),r:r})});
+        if(rows.length){cnt+=rows.length;out+=tableHtml(tb.t,rows,q,0)}
+      });
+      if(cnt){tot+=cnt;h+='<div class="res-t">TEMA '+t.n+' · '+esc(t.t)+'</div>'+out}
+    });
+    if(!tot)h='<div class="card"><div class="empty">Sin resultados para «'+esc(q)+'».</div></div>';
+    m.innerHTML=h;return;
+  }
+  var t=T.filter(function(x){return x.n===st.tema})[0],c=counts(t),p=prog(t),all=c.p+c.m+c.c+c.x;
+  h+='<div class="head"><div class="kick">TEMA '+t.n+'</div><h2>'+esc(t.t)+'</h2><div class="norma">'+esc(t.norma)+'</div><div class="legend">';
+  h+='<button class="chip t-all" data-f="all" aria-pressed="'+(st.filter==="all")+'"><b>'+all+'</b>Todo</button>';
+  TYPES.forEach(function(ty){if(c[ty[0]])h+='<button class="chip t-'+ty[0]+'" data-f="'+ty[0]+'" aria-pressed="'+(st.filter===ty[0])+'"><b>'+c[ty[0]]+'</b>'+ty[1]+'</button>'});
+  h+='</div><div class="prog"><span>'+p.d+' de '+p.n+' dominados</span><span class="bar"><i style="width:'+(p.d/p.n*100)+'%"></i></span></div></div>';
+  var start=0;
+  t.tablas.forEach(function(tb,ti){
+    var rows=[];tb.r.forEach(function(r,ri){if(st.filter==="all"||r[3]===st.filter)rows.push({id:rid(t.n,ti,ri),r:r})});
+    if(rows.length){h+=tableHtml(tb.t,rows,"",start);start+=rows.length}
+  });
+  h+='<div class="foot">Datos tomados de los textos legales de tu carpeta. Contrasta siempre con la versión vigente.</div>';
+  m.innerHTML=h;
+}
+function render(){renderSide();renderMain();save()}
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest(".tema-btn");
+  if(b){st.tema=+b.dataset.n;st.filter="all";st.q="";$("#q").value="";st.open={};render();window.scrollTo({top:0,behavior:"smooth"});return}
+  var ch=e.target.closest(".chip");
+  if(ch){st.filter=ch.dataset.f;renderMain();return}
+  var d=e.target.closest(".dato.hide");
+  if(d){var tr=d.closest("tr");st.open[tr.dataset.id]=true;d.classList.remove("hide");return}
+});
+document.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("hide")){e.preventDefault();e.target.click()}
+});
+document.addEventListener("change",function(e){
+  if(!e.target.classList.contains("chk"))return;
+  var tr=e.target.closest("tr"),id=tr.dataset.id;
+  if(e.target.checked)st.done[id]=1;else delete st.done[id];
+  tr.classList.toggle("done",e.target.checked);
+  save();renderSide();
+  if(!st.q){var t=T.filter(function(x){return x.n===st.tema})[0],p=prog(t);
+    var bar=$(".prog .bar i"),lab=$(".prog span");if(bar){bar.style.width=(p.d/p.n*100)+"%";lab.textContent=p.d+" de "+p.n+" dominados"}}
+});
+$("#q").addEventListener("input",function(e){st.q=e.target.value;render()});
+$("#test").addEventListener("click",function(){st.test=!st.test;st.open={};render()});
+$("#reset").addEventListener("click",function(){if($("#reset").dataset.arm){st.done={};delete $("#reset").dataset.arm;$("#reset").textContent="Borrar progreso";render()}else{$("#reset").dataset.arm=1;$("#reset").textContent="Pulsa otra vez para confirmar";setTimeout(function(){delete $("#reset").dataset.arm;$("#reset").textContent="Borrar progreso"},3000)}});
+$("#theme").addEventListener("click",function(){var r=document.documentElement,dark=r.getAttribute("data-theme")==="dark"||(!r.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);r.setAttribute("data-theme",dark?"light":"dark")});
+render();
+</script>
+</body>
+</html>

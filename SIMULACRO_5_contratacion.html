@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulacro 5 de contratación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#E6E9EE; --paper:#FFFFFF; --ink:#262A31; --ink2:#5B626D; --rule:#D5D9E0;
+  --drop:#E58F73; --drop-soft:#FBEAE3; --pen:#1F3FA6; --pen-soft:#E7ECFA;
+  --ok:#17734A; --ok-soft:#E3F2EA; --ko:#B3261E; --ko-soft:#F9E5E3;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --cond:"IBM Plex Sans Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif;
+  --fs:17px;
+}
+:root[data-theme="dark"]{
+  --desk:#14171C; --paper:#1D2128; --ink:#E4E7EC; --ink2:#A2A9B4; --rule:#343A44;
+  --drop:#D98468; --drop-soft:#3A2620; --pen:#8EA6F2; --pen-soft:#24304F;
+  --ok:#5CC28F; --ok-soft:#173226; --ko:#F08A82; --ko-soft:#3A1E1C;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --desk:#14171C; --paper:#1D2128; --ink:#E4E7EC; --ink2:#A2A9B4; --rule:#343A44;
+    --drop:#D98468; --drop-soft:#3A2620; --pen:#8EA6F2; --pen-soft:#24304F;
+    --ok:#5CC28F; --ok-soft:#173226; --ko:#F08A82; --ko-soft:#3A1E1C;
+  }
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--serif);line-height:1.55;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* barra superior */
+.bar{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar-in{max-width:1180px;margin:0 auto;padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.bar h1{font-family:var(--cond);font-weight:600;font-size:1.02rem;margin:0;flex:1 1 auto;letter-spacing:.01em}
+.bar h1 span{font-weight:400;color:var(--ink2)}
+.ctl{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-family:var(--cond);font-size:.9rem}
+.btn{font-family:var(--cond);font-size:.92rem;font-weight:500;border:1px solid var(--rule);background:var(--paper);border-radius:6px;padding:.38rem .75rem;cursor:pointer}
+.btn:hover{border-color:var(--ink2)}
+.btn.primary{background:var(--pen);border-color:var(--pen);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0E1424}
+.btn.primary:hover{filter:brightness(1.08)}
+.switch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.switch button{border:0;background:transparent;padding:.36rem .65rem;cursor:pointer;font-family:var(--cond);font-size:.88rem}
+.switch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+#clock{font-family:var(--cond);font-variant-numeric:tabular-nums;font-weight:600;min-width:5.2rem}
+#clock.out{color:var(--ko);border-color:var(--ko)}
+
+/* portada */
+.cover{max-width:1180px;margin:0 auto;padding:2.2rem 1rem 3rem}
+.cover-head{max-width:64ch}
+.cover h2{font-size:2.1rem;line-height:1.15;margin:0 0 .6rem;font-weight:700}
+.cover p{margin:.4rem 0}
+.bases{font-size:.93rem;color:var(--ink2);border-left:3px solid var(--drop);padding:.2rem 0 .2rem .9rem;margin:1rem 0 1.6rem}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+.booklet-cover{background:var(--paper);border:1px solid var(--rule);border-top:10px solid var(--drop);padding:1.4rem 1.5rem 1.5rem;display:flex;flex-direction:column;gap:.7rem;border-radius:2px}
+.booklet-cover .letter{font-family:var(--cond);font-weight:700;font-size:3.4rem;line-height:1;color:var(--drop)}
+.booklet-cover h3{margin:0;font-size:1.35rem;line-height:1.25}
+.booklet-cover ul{margin:0;padding-left:1.1rem;font-size:.95rem;color:var(--ink2)}
+.booklet-cover .btn{align-self:flex-start;margin-top:auto}
+.settings{margin-top:1.6rem;font-family:var(--cond);color:var(--ink2);display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+
+/* examen */
+.exam{max-width:1180px;margin:0 auto;padding:1.4rem 1rem 4rem;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1.6rem;align-items:start}
+.booklet{background:var(--paper);border:1px solid var(--rule);padding:2rem 2.4rem 2.4rem;border-radius:2px}
+.booklet h2{margin:0 0 .2rem;font-size:1.6rem;line-height:1.2}
+.booklet .sub{font-family:var(--cond);color:var(--ink2);margin:0 0 1.2rem}
+.enun{max-width:68ch}
+.enun p,.enun li{margin:.45rem 0}
+.enun ol.exps>li{margin:.6rem 0}
+table.datos{border-collapse:collapse;margin:.8rem 0;font-size:.95rem;width:100%;max-width:62ch}
+table.datos th,table.datos td{border-bottom:1px solid var(--rule);padding:.4rem .5rem;text-align:left;vertical-align:top}
+table.datos th{font-family:var(--cond);font-weight:600;color:var(--ink2)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cals{display:flex;gap:1.2rem;flex-wrap:wrap;margin:.8rem 0 .2rem}
+table.cal{border-collapse:collapse;font-family:var(--cond);font-size:.86rem}
+table.cal caption{font-weight:600;text-align:left;padding-bottom:.2rem}
+table.cal th{font-weight:500;color:var(--ink2);width:2rem;padding:.1rem}
+table.cal td{text-align:center;padding:.18rem 0;font-variant-numeric:tabular-nums}
+table.cal td.we{color:var(--ink2);background:var(--desk)}
+table.cal td.fe{color:var(--ko);background:var(--ko-soft)}
+.nota{font-family:var(--cond);font-size:.85rem;color:var(--ink2)}
+.qs{list-style:none;margin:2rem 0 0;padding:0;counter-reset:q}
+.q{border-top:1px solid var(--rule);padding:1.2rem 0 1rem;max-width:68ch;scroll-margin-top:5rem}
+.q-head{display:flex;gap:.8rem;align-items:baseline}
+.q-num{font-family:var(--cond);font-weight:700;font-size:1.05rem;color:var(--drop);min-width:1.6rem}
+.q-text{margin:0;font-weight:600}
+.opts{margin:.6rem 0 0 2.4rem;display:flex;flex-direction:column;gap:.25rem}
+.opt{display:flex;gap:.65rem;align-items:flex-start;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;padding:.35rem .5rem;cursor:pointer;font-family:var(--serif);font-size:1rem;line-height:1.45}
+.opt:hover{background:var(--desk)}
+.opt .l{font-family:var(--cond);font-weight:600;color:var(--ink2);min-width:1.1rem}
+.opt[aria-pressed="true"]{background:var(--pen-soft);border-color:var(--pen)}
+.opt[aria-pressed="true"] .l{color:var(--pen)}
+.done .opt{cursor:default}
+.done .opt:hover{background:transparent}
+.opt.is-ok{background:var(--ok-soft);border-color:var(--ok)}
+.opt.is-ko{background:var(--ko-soft);border-color:var(--ko)}
+.fb{margin:.7rem 0 0 2.4rem;font-size:.93rem;display:none}
+.done .fb{display:block}
+.fb p{margin:.3rem 0;padding-left:.7rem;border-left:3px solid var(--rule)}
+.fb p.okf{border-color:var(--ok)}
+.fb .ref{font-family:var(--cond);color:var(--ink2);font-size:.85rem;border:0;padding:0}
+.fb .blank{font-family:var(--cond);color:var(--ink2)}
+.q.hidden{display:none}
+
+/* hoja de respuestas */
+.sheet{position:sticky;top:4.2rem;background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:1rem 1rem 1.1rem;font-family:var(--cond)}
+.sheet h2{font-size:1rem;margin:0;font-weight:600}
+.sheet .who{color:var(--ink2);font-size:.88rem;margin:.1rem 0 .7rem}
+.grid{display:grid;grid-template-columns:repeat(2,max-content);justify-content:space-between;column-gap:.4rem;border-top:2px solid var(--drop);padding-top:.5rem}
+.row{display:flex;align-items:center;gap:.2rem;padding:.13rem 0}
+.row .n{width:1.25rem;text-align:right;font-size:.82rem;color:var(--drop);font-weight:600;font-variant-numeric:tabular-nums;margin-right:.15rem;cursor:pointer;background:none;border:0;padding:0}
+.bub{position:relative;width:1.3rem;height:.95rem;border:1.5px solid var(--drop);border-radius:50%;background:transparent;color:var(--drop);font-size:.66rem;font-weight:600;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.bub::after{content:"";position:absolute;inset:1.5px;border-radius:50%;background:var(--pen);transform:scale(0);transition:transform .16s ease-out}
+.bub[aria-pressed="true"]{border-color:var(--pen);color:transparent}
+.bub[aria-pressed="true"]::after{transform:scale(1)}
+.done .bub{cursor:default}
+.bub.ring{box-shadow:0 0 0 1.5px var(--paper),0 0 0 3.5px var(--ok)}
+.bub.cross::before{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:2px;background:var(--ko);transform:rotate(-28deg);z-index:2}
+.progress{display:flex;justify-content:space-between;color:var(--ink2);font-size:.86rem;margin:.75rem 0 .6rem}
+.score{border-top:1px solid var(--rule);margin-top:.7rem;padding-top:.7rem;display:none}
+.done .score{display:block}
+.score dl{display:grid;grid-template-columns:1fr auto;gap:.15rem .6rem;margin:0;font-size:.92rem}
+.score dt{color:var(--ink2)}
+.score dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.grade{margin:.7rem 0 .3rem;display:flex;align-items:baseline;gap:.5rem}
+.grade b{font-size:2.1rem;line-height:1;font-variant-numeric:tabular-nums}
+.grade.pass b{color:var(--ok)} .grade.fail b{color:var(--ko)}
+.grade span{color:var(--ink2);font-size:.88rem}
+.other{font-size:.85rem;color:var(--ink2);margin:0}
+.actions{display:flex;flex-direction:column;gap:.45rem;margin-top:.8rem}
+.actions .btn{width:100%}
+.confirm{display:none;font-size:.88rem;color:var(--ink2);margin:.2rem 0}
+.confirm.on{display:block}
+
+.after{max-width:1180px;margin:0 auto;padding:0 1rem 4rem}
+.after-in{background:var(--paper);border:1px solid var(--rule);padding:1.6rem 2.4rem;max-width:calc(100% - 300px - 1.6rem);border-radius:2px}
+.after h2{margin:0 0 .4rem;font-size:1.3rem}
+.lit{border-top:1px solid var(--rule);padding:.55rem 0}
+.lit summary{cursor:pointer;font-family:var(--cond);font-weight:600}
+.lit p{max-width:70ch;font-size:.94rem;margin:.45rem 0;padding-left:.8rem;border-left:3px solid var(--pen)}
+.disclaim{font-size:.86rem;color:var(--ink2)}
+
+/* móvil: la hoja pasa a un cajón inferior */
+.sheet-toggle{display:none}
+@media (max-width:900px){
+  .exam{grid-template-columns:1fr;padding-bottom:6rem}
+  .booklet{padding:1.4rem 1.1rem 1.8rem}
+  .opts,.fb{margin-left:0}
+  .choices{grid-template-columns:1fr}
+  .cover h2{font-size:1.65rem}
+  .after-in{max-width:none;padding:1.2rem 1.1rem}
+  .sheet{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:78vh;overflow:auto;border-radius:12px 12px 0 0;transform:translateY(calc(100% - 3.4rem));transition:transform .2s ease-out;z-index:40;box-shadow:0 -6px 24px rgba(20,30,50,.18)}
+  .sheet.open{transform:none}
+  .sheet-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;padding:.2rem 0 .7rem;cursor:pointer;font-family:var(--cond);font-weight:600;font-size:1rem}
+  .sheet h2{display:none}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+@media print{
+  .bar,.cover,.actions,.sheet-toggle,.ctl{display:none!important}
+  body{background:#fff}
+  .exam{display:block}
+  .sheet{position:static;transform:none;box-shadow:none;margin-top:1rem;break-inside:avoid}
+  .booklet,.sheet,.after-in{border:0}
+  .after-in{max-width:none}
+  details.lit{display:block} details.lit>*{display:block}
+}
+[hidden]{display:none!important}
+.booklet,.paper,main{min-width:0}.tw{overflow-x:auto;max-width:100%}
+</style>
+<style id="hdr-sim3">
+.bar .back{flex:none;font:600 .85rem/1 var(--cond);color:var(--pen);text-decoration:none;white-space:nowrap;padding:.45rem .6rem;border:1px solid var(--rule);border-radius:8px;background:var(--paper)}
+.bar .back:hover{border-color:var(--pen);background:var(--pen-soft)}
+.bar .back:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+@media (max-width:560px){.bar .back .lg{display:none}}
+@media print{.bar .back{display:none}}
+</style>
+<style id="fix-movil">
+/* En el móvil la página solo se desplaza en vertical: las tablas anchas se desplazan dentro de su recuadro */
+html,body{overflow-x:clip}
+@supports not (overflow-x:clip){body{overflow-x:hidden}}
+@media (max-width:760px){
+  main table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  main pre{max-width:100%;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="back" href="indice.html" aria-label="Volver al índice general">↩<span class="lg"> Índice general</span></a>
+    <h1>Simulacro 5 de contratación <span>tercer ejercicio, 5 de diciembre</span></h1>
+    <div class="ctl" aria-label="Controles del examen">
+      <span class="switch" role="group" aria-label="Regla de corrección">
+        <button type="button" data-pen="1" aria-pressed="true">Con penalización</button>
+        <button type="button" data-pen="0" aria-pressed="false">Sin penalización</button>
+      </span>
+      <button type="button" class="btn" id="clock" aria-label="Pausar o reanudar el tiempo" hidden>60:00</button>
+      <button type="button" class="btn" id="theme" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
+      <button type="button" class="btn" id="fsm" aria-label="Reducir el tamaño del texto">A−</button>
+      <button type="button" class="btn" id="fsp" aria-label="Aumentar el tamaño del texto">A+</button>
+    </div>
+  </div>
+</header>
+
+<section class="cover" id="cover" aria-labelledby="cover-title">
+  <div class="cover-head">
+    <h2 id="cover-title">Elige uno de los dos supuestos</h2>
+    <p>Como el día del examen: lee las dos portadas, decide en un par de minutos y resuelve solo uno. Tienes papel y calculadora, nada más.</p>
+    <p class="bases">Bases de la convocatoria, subgrupos C1 y C2: «esta prueba consistirá en la resolución de un supuesto práctico de entre los dos propuestos por el tribunal». Máximo de 25,00 puntos y mínimo de 12,50 para superarla.</p>
+  </div>
+  <div class="choices">
+    <article class="booklet-cover">
+      <div class="letter" aria-hidden="true">A</div>
+      <h3>La limpieza de los edificios: de la licitación al desempate</h3>
+      <ul><li>Plazos e información a interesados</li><li>Declaración responsable y subsanación</li><li>Momento de los requisitos</li><li>Sobres, apertura y valoración</li><li>Desempate y requerimiento</li></ul>
+      <button type="button" class="btn primary" data-start="A">Resolver el supuesto A</button>
+    </article>
+    <article class="booklet-cover">
+      <div class="letter" aria-hidden="true">B</div>
+      <h3>El camión de residuos: adjudicar, formalizar o renunciar</h3>
+      <ul><li>Mejor oferta y propuesta de la mesa</li><li>Adjudicación y notificación</li><li>Perfección y formalización</li><li>No adjudicar y desistimiento</li><li>Licitación desierta</li></ul>
+      <button type="button" class="btn primary" data-start="B">Resolver el supuesto B</button>
+    </article>
+  </div>
+  <div class="settings">
+    <label for="mins">Tiempo disponible</label>
+    <select id="mins" class="btn"><option value="45">45 minutos</option><option value="60" selected>60 minutos</option><option value="90">90 minutos</option></select>
+    <span>El reloj empieza al abrir el supuesto. Con penalización, cada fallo resta medio acierto: deja en blanco lo que no sepas.</span>
+  </div>
+</section>
+
+<div class="exam" id="exam" hidden>
+  <article class="booklet" id="booklet" aria-labelledby="bk-title">
+    <h2 id="bk-title"></h2>
+    <p class="sub" id="bk-sub"></p>
+    <div class="enun" id="enun"></div>
+    <ol class="qs" id="qs"></ol>
+  </article>
+  <aside class="sheet" id="sheet" aria-label="Hoja de respuestas">
+    <button type="button" class="sheet-toggle" id="sheetToggle" aria-expanded="false"><span>Hoja de respuestas</span><span id="miniProg"></span></button>
+    <h2>Hoja de respuestas</h2>
+    <p class="who" id="who"></p>
+    <div class="grid" id="grid" role="group" aria-label="Respuestas marcadas"></div>
+    <div class="progress"><span id="prog">0 marcadas</span><span id="blank"></span></div>
+    <div class="score" id="score" aria-live="polite"></div>
+    <div class="actions">
+      <p class="confirm" id="confirm">Vas a entregar con <b id="cfBlank"></b> preguntas en blanco. Ya no podrás cambiar respuestas.</p>
+      <button type="button" class="btn primary" id="deliver">Entregar y corregir</button>
+      <button type="button" class="btn" id="onlyKo" hidden>Ver solo los fallos</button>
+      <button type="button" class="btn" id="again" hidden>Repetir este supuesto</button>
+      <button type="button" class="btn" id="switchSup">Volver a las portadas</button>
+    </div>
+  </aside>
+</div>
+
+<section class="after" id="after" hidden>
+  <div class="after-in">
+    <h2>Los preceptos que se aplican</h2>
+    <p class="disclaim">Fragmentos literales de la Ley 9/2017 tal como figuran en el texto consolidado de tu carpeta (última modificación: 26 de diciembre de 2025). Verifica la vigencia en el BOE. Los municipios y las empresas son ficticios. Entrenamiento, no asesoramiento para casos reales.</p>
+    <details class="lit"><summary>Art. 36.1 LCSP · perfección</summary><p>«Los contratos que celebren los poderes adjudicadores, a excepción de los contratos menores [...] se perfeccionan con su formalización.»</p></details><details class="lit"><summary>Art. 138 LCSP · información a interesados</summary><p>«el plazo de presentación de las proposiciones o de las solicitudes de participación se prolongará cinco días, salvo en el supuesto de tramitación urgente del expediente a que se refiere el artículo 119.»</p><p>«a más tardar 6 días antes de que finalice el plazo fijado para la presentación de ofertas, aquella información adicional sobre los pliegos y demás documentación complementaria que estos soliciten, a condición de que la hubieren pedido al menos 12 días antes del transcurso del plazo de presentación de las proposiciones»</p></details><details class="lit"><summary>Arts. 140 y 141 LCSP · declaración responsable</summary><p>«Las proposiciones en el procedimiento abierto deberán ir acompañadas de una declaración responsable que se ajustará al formulario de documento europeo único de contratación»</p><p>«El órgano o la mesa de contratación podrán pedir a los candidatos o licitadores que presenten la totalidad o una parte de los documentos justificativos, cuando consideren que existen dudas razonables sobre la vigencia o fiabilidad de la declaración, cuando resulte necesario para el buen desarrollo del procedimiento y, en todo caso, antes de adjudicar el contrato.»</p><p>«deberán concurrir en la fecha final de presentación de ofertas y subsistir en el momento de perfección del contrato.»</p><p>«Cuando esta aprecie defectos subsanables, dará un plazo de tres días al empresario para que los corrija.»</p></details><details class="lit"><summary>Arts. 146 y 147 LCSP · criterios y desempate</summary><p>«cuando solo se utilice un criterio de adjudicación, este deberá estar relacionado con los costes»</p><p>«la evaluación de las ofertas conforme a los criterios cuantificables mediante la mera aplicación de fórmulas se realizará tras efectuar previamente la de aquellos otros criterios en que no concurra esta circunstancia»</p><p>«a) Mayor porcentaje de trabajadores con discapacidad o en situación de exclusión social en la plantilla de cada una de las empresas»</p><p>«b) Menor porcentaje de contratos temporales en la plantilla de cada una de las empresas.»</p><p>«c) Mayor porcentaje de mujeres empleadas en la plantilla de cada una de las empresas.»</p><p>«d) El sorteo, en caso de que la aplicación de los anteriores criterios no hubiera dado lugar a desempate.»</p></details><details class="lit"><summary>Arts. 150 y 151 LCSP · adjudicación</summary><p>«Cuando el único criterio a considerar sea el precio, se entenderá que la mejor oferta es la que incorpora el precio más bajo.»</p><p>«dentro del plazo de diez días hábiles, a contar desde el siguiente a aquel en que hubiera recibido el requerimiento»</p><p>«procediéndose a exigirle el importe del 3 por ciento del presupuesto base de licitación, IVA excluido, en concepto de penalidad»</p><p>«No podrá declararse desierta una licitación cuando exista alguna oferta o proposición que sea admisible de acuerdo con los criterios que figuren en el pliego.»</p><p>«La resolución de adjudicación deberá ser motivada y se notificará a los candidatos y licitadores, debiendo ser publicada en el perfil de contratante en el plazo de 15 días.»</p></details><details class="lit"><summary>Art. 152 LCSP · no adjudicar y desistimiento</summary><p>«La decisión de no adjudicar o celebrar el contrato o el desistimiento del procedimiento podrán acordarse por el órgano de contratación antes de la formalización.»</p><p>«Solo podrá adoptarse la decisión de no adjudicar o celebrar el contrato por razones de interés público debidamente justificadas en el expediente. En este caso, no podrá promoverse una nueva licitación de su objeto en tanto subsistan las razones alegadas para fundamentar la decisión.»</p><p>«El desistimiento no impedirá la iniciación inmediata de un procedimiento de licitación.»</p></details><details class="lit"><summary>Art. 153 LCSP · formalización</summary><p>«No obstante, el contratista podrá solicitar que el contrato se eleve a escritura pública, corriendo de su cargo los correspondientes gastos. En ningún caso se podrán incluir en el documento en que se formalice el contrato cláusulas que impliquen alteración de los términos de la adjudicación.»</p><p>«En los restantes casos, la formalización del contrato deberá efectuarse no más tarde de los quince días hábiles siguientes a aquel en que se realice la notificación de la adjudicación»</p><p>«Si las causas de la no formalización fueren imputables a la Administración, se indemnizará al contratista de los daños y perjuicios que la demora le pudiera ocasionar.»</p></details><details class="lit"><summary>Arts. 156.6 y 157 LCSP · plazos y apertura</summary><p>«el plazo de presentación de proposiciones no será inferior a quince días, contados desde el día siguiente al de la publicación del anuncio de licitación del contrato en el perfil de contratante.»</p><p>«En todo caso la apertura de las proposiciones deberá efectuarse en el plazo máximo de veinte días contado desde la fecha de finalización del plazo para presentar las mismas.»</p><p>«La propuesta de adjudicación no crea derecho alguno en favor del licitador propuesto frente a la Administración. No obstante, cuando el órgano de contratación no adjudique el contrato de acuerdo con la propuesta formulada deberá motivar su decisión.»</p></details>
+  </div>
+</section>
+
+<script>
+const DATA={"A": {"titulo": "La limpieza de los edificios: de la licitación al desempate", "enun": "<p>El <b>Ayuntamiento de Torrecilla del Campo<\/b> (Málaga), de <b>22.000 habitantes<\/b>, licita por <b>procedimiento abierto<\/b> el <b>servicio de limpieza de los edificios municipales<\/b>.<\/p>\n<ul>\n<li>Presupuesto base de licitación: <b>120.000 €<\/b> para dos años, IVA excluido. Prórroga posible de un año. Valor estimado: <b>180.000 €<\/b>. No está sujeto a regulación armonizada.<\/li>\n<li>Criterios de adjudicación: <b>precio, 60 puntos<\/b> (fórmula); <b>bolsa de horas gratuitas, 10 puntos<\/b> (fórmula); <b>plan de trabajo, 30 puntos<\/b> (juicio de valor).<\/li>\n<li>Interviene <b>mesa de contratación<\/b>. Las ofertas se presentan por medios electrónicos.<\/li>\n<li>El anuncio se publica en el perfil de contratante el <b>lunes 3 de mayo de 2027<\/b>. El pliego fija como último día para presentar ofertas el <b>lunes 24 de mayo<\/b>.<\/li>\n<li>Limpiezas Axarquía, S.L. pide información adicional sobre los pliegos el <b>viernes 14 de mayo<\/b>.<\/li>\n<li>Tras valorar, empatan a 87 puntos <b>Brillo Sur, S.L.<\/b> y <b>Limpiezas Axarquía, S.L.<\/b> El pliego no prevé criterios de desempate.<\/li>\n<\/ul>\n<div class=\"tw\"><table class=\"datos\"><thead><tr><th scope=\"col\">Al terminar el plazo de ofertas<\/th><th scope=\"col\">Brillo Sur<\/th><th scope=\"col\">Limpiezas Axarquía<\/th><\/tr><\/thead><tbody>\n<tr><td>Trabajadores con discapacidad o en exclusión<\/td><td class=\"n\">4 %<\/td><td class=\"n\">4 %<\/td><\/tr>\n<tr><td>Contratos temporales<\/td><td class=\"n\">20 %<\/td><td class=\"n\">15 %<\/td><\/tr>\n<tr><td>Mujeres en plantilla<\/td><td class=\"n\">70 %<\/td><td class=\"n\">55 %<\/td><\/tr>\n<\/tbody><\/table><\/div>\n<ul>\n<li>El requerimiento de documentación al licitador con la mejor oferta se recibe el <b>lunes 7 de junio<\/b>.<\/li>\n<\/ul>\n<div class=\"cals\"><table class=\"cal\" aria-label=\"mayo de 2027\"><caption>mayo 2027<\/caption><thead><tr><th scope=\"col\">L<\/th><th scope=\"col\">M<\/th><th scope=\"col\">X<\/th><th scope=\"col\">J<\/th><th scope=\"col\">V<\/th><th scope=\"col\">S<\/th><th scope=\"col\">D<\/th><\/tr><\/thead><tbody><tr><td><\/td><td><\/td><td><\/td><td><\/td><td><\/td><td class=\"we\">1<\/td><td class=\"we\">2<\/td><\/tr><tr><td>3<\/td><td>4<\/td><td>5<\/td><td>6<\/td><td>7<\/td><td class=\"we\">8<\/td><td class=\"we\">9<\/td><\/tr><tr><td>10<\/td><td>11<\/td><td>12<\/td><td>13<\/td><td>14<\/td><td class=\"we\">15<\/td><td class=\"we\">16<\/td><\/tr><tr><td>17<\/td><td>18<\/td><td>19<\/td><td>20<\/td><td>21<\/td><td class=\"we\">22<\/td><td class=\"we\">23<\/td><\/tr><tr><td>24<\/td><td>25<\/td><td>26<\/td><td>27<\/td><td>28<\/td><td class=\"we\">29<\/td><td class=\"we\">30<\/td><\/tr><tr><td>31<\/td><td><\/td><td><\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr><\/tbody><\/table><table class=\"cal\" aria-label=\"junio de 2027\"><caption>junio 2027<\/caption><thead><tr><th scope=\"col\">L<\/th><th scope=\"col\">M<\/th><th scope=\"col\">X<\/th><th scope=\"col\">J<\/th><th scope=\"col\">V<\/th><th scope=\"col\">S<\/th><th scope=\"col\">D<\/th><\/tr><\/thead><tbody><tr><td><\/td><td>1<\/td><td>2<\/td><td>3<\/td><td>4<\/td><td class=\"we\">5<\/td><td class=\"we\">6<\/td><\/tr><tr><td>7<\/td><td>8<\/td><td>9<\/td><td>10<\/td><td>11<\/td><td class=\"we\">12<\/td><td class=\"we\">13<\/td><\/tr><tr><td>14<\/td><td>15<\/td><td>16<\/td><td>17<\/td><td>18<\/td><td class=\"we\">19<\/td><td class=\"we\">20<\/td><\/tr><tr><td>21<\/td><td>22<\/td><td>23<\/td><td>24<\/td><td>25<\/td><td class=\"we\">26<\/td><td class=\"we\">27<\/td><\/tr><tr><td>28<\/td><td>29<\/td><td>30<\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr><\/tbody><\/table><\/div>\n<p class=\"nota\">Inhábiles: sábados, domingos y festivos. En mayo y junio de 2027 no hay festivos a efectos del supuesto.<\/p>", "preg": [{"id": "A01", "q": "¿Cuál es el plazo mínimo legal de presentación de ofertas en este contrato?", "o": ["26 días desde la publicación", "35 días desde el envío del anuncio a la Unión Europea", "15 días contados desde el día siguiente a la publicación del anuncio en el perfil de contratante", "10 días hábiles"], "ok": 2, "fb": ["Ese mínimo es para obras, concesión de obras y concesión de servicios (art. 156.6).", "Es el plazo de los armonizados (art. 156.2). Este no lo está.", "Correcta. Art. 156.6: contratos no armonizados de las Administraciones. El plazo de 26 días es solo para obras y concesiones.", "No es ningún plazo del abierto."], "ref": "art. 156.6"}, {"id": "A02", "q": "Con ese mínimo, ¿cuál sería el primer día en que podría terminar el plazo?", "o": ["El martes 18 de mayo", "El lunes 17 de mayo", "El miércoles 19 de mayo", "El lunes 24 de mayo"], "ok": 0, "fb": ["Correcta. Se cuenta desde el día siguiente, el 4 de mayo, y en días naturales (DA 12.ª): el día 15 es el 18 de mayo. El pliego fija el 24, que respeta el mínimo.", "Sería contar el día 3 de publicación. Se cuenta desde el siguiente.", "Sobra un día: el día 1 es el 4 de mayo y el día 15, el 18.", "Saldría contando 15 días hábiles. La LCSP cuenta en naturales salvo que diga hábiles (DA 12.ª). Coincide con la fecha del pliego, pero no es el mínimo legal."], "ref": "art. 156.6 y DA 12.ª"}, {"id": "A03", "q": "¿Está obligado el Ayuntamiento a dar la información adicional que pidió Limpiezas Axarquía el 14 de mayo?", "o": ["Sí, siempre que la pida antes de que acabe el plazo", "Sí, y debe contestar en 6 días desde la petición", "No: para que sea obligatorio hay que pedirla al menos 12 días antes del fin del plazo, y la pidió con 10", "No, porque la información adicional solo se da en los contratos armonizados"], "ok": 2, "fb": ["La Ley exige pedirla con 12 días de antelación como mínimo.", "Los 6 días se cuentan hacia atrás desde el fin del plazo de ofertas, no desde la petición.", "Correcta. Art. 138.3, salvo que el pliego fije otro plazo. El último día útil para pedirla era el 12 de mayo.", "El art. 138.3 se aplica a todos los procedimientos de licitación."], "ref": "art. 138.3"}, {"id": "A04", "q": "Si la hubiera pedido a tiempo, ¿hasta cuándo tendría que contestar el Ayuntamiento?", "o": ["Hasta el 20 de mayo, 4 días antes", "Hasta el 18 de mayo, 6 días antes del fin del plazo", "Hasta el 24 de mayo", "En 10 días desde la petición"], "ok": 1, "fb": ["Los 4 días son para urgentes armonizados por abierto o restringido.", "Correcta. Art. 138.3: «a más tardar 6 días antes». 24 − 6 = 18.", "Debe contestar con 6 días de margen.", "La Ley fija la referencia en el fin del plazo de ofertas."], "ref": "art. 138.3"}, {"id": "A05", "q": "Por razones de confidencialidad, el Ayuntamiento da acceso a un anexo del pliego por medios no electrónicos. ¿Qué efecto tiene?", "o": ["Ninguno", "El plazo se prolonga diez días", "Hay que repetir la licitación", "El plazo de presentación de ofertas se prolonga cinco días, y el anuncio debe advertirlo"], "ok": 3, "fb": ["La Ley obliga a prolongar el plazo.", "Son cinco días.", "La Ley no lo exige; basta prolongar el plazo y advertirlo.", "Correcta. Art. 138.2. Solo se exceptúa la tramitación urgente."], "ref": "art. 138.2"}, {"id": "A06", "q": "¿Qué documento acompaña a la proposición para acreditar los requisitos previos?", "o": ["Las escrituras, los certificados de solvencia y los de estar al corriente", "La garantía definitiva", "Una declaración responsable libre, sin modelo", "Una declaración responsable ajustada al formulario del documento europeo único de contratación"], "ok": 3, "fb": ["Eso se aporta tras el requerimiento del art. 150.2, si no se aportó antes.", "La garantía definitiva la constituye el adjudicatario propuesto (art. 150.2).", "El pliego incluye el modelo, que sigue el formulario europeo (art. 141.1).", "Correcta. Art. 140.1.a). La documentación justificativa se pide después al mejor clasificado (art. 150.2)."], "ref": "arts. 140.1.a y 141.1"}, {"id": "A07", "q": "¿Cuál de estos extremos NO forma parte de lo que manifiesta esa declaración responsable según el art. 140.1.a)?", "o": ["Que la oferta económica es la más baja", "Que la sociedad está válidamente constituida y el firmante tiene representación", "Que cumple la solvencia o cuenta con la clasificación", "Que no está incursa en prohibición de contratar"], "ok": 0, "fb": ["Correcta. La declaración versa sobre capacidad y representación, solvencia o clasificación, ausencia de prohibiciones y, en su caso, el correo habilitado. La oferta va en otro sobre.", "Es el punto 1.º.", "Es el punto 2.º.", "Es el punto 3.º."], "ref": "art. 140.1.a"}, {"id": "A08", "q": "La mesa ve que la declaración de Brillo Sur no está firmada. ¿Qué debe hacer?", "o": ["Excluirla directamente", "Darle tres días para que lo corrija", "Darle diez días hábiles", "Pedir un informe jurídico antes de decidir"], "ok": 1, "fb": ["Es un defecto subsanable: hay que dar plazo.", "Correcta. Art. 141.2: si aprecia defectos subsanables, plazo de tres días.", "Ese es el plazo del requerimiento al mejor clasificado (art. 150.2).", "La Ley no lo exige; fija directamente el plazo de subsanación."], "ref": "art. 141.2"}, {"id": "A09", "q": "Limpiezas Axarquía obtuvo la solvencia exigida el 1 de junio, después del fin del plazo de ofertas. ¿Qué ocurre?", "o": ["No cumple: la solvencia debe concurrir en la fecha final de presentación de ofertas y subsistir hasta la perfección", "Cumple, porque basta tenerla al formalizar", "Cumple si la acredita en el requerimiento del art. 150.2", "Cumple, porque la declaración responsable ya lo afirmaba"], "ok": 0, "fb": ["Correcta. Art. 140.4.", "Debe tenerla ya al acabar el plazo de ofertas.", "El requerimiento acredita lo que ya existía; no sana una solvencia sobrevenida.", "Si la afirmó sin tenerla, la declaración era inexacta."], "ref": "art. 140.4"}, {"id": "A10", "q": "La mesa duda de la fiabilidad de una declaración responsable antes de valorar. ¿Puede pedir ya los documentos justificativos?", "o": ["No: solo puede pedirlos al mejor clasificado", "Solo si lo autoriza el Alcalde", "Sí: puede pedirlos ante dudas razonables o para el buen desarrollo del procedimiento, y en todo caso antes de adjudicar", "Solo en procedimientos restringidos"], "ok": 2, "fb": ["El art. 140.3 permite pedirlos antes si hay dudas razonables.", "El art. 140.3 faculta directamente al órgano o a la mesa.", "Correcta. Art. 140.3.", "El art. 140.3 es común a todos."], "ref": "art. 140.3"}, {"id": "A11", "q": "Brillo Sur está inscrita en el Registro Oficial de Licitadores y Empresas Clasificadas del Sector Público, de acceso gratuito. ¿Qué consecuencia tiene?", "o": ["Queda exenta de la declaración responsable", "No está obligada a presentar documentos justificativos de los datos inscritos", "Queda exenta de la garantía definitiva", "Puntúa más en los criterios de adjudicación"], "ok": 1, "fb": ["La declaración se presenta igualmente. Lo que se ahorra es la prueba documental de lo inscrito.", "Correcta. Art. 140.3, párrafo segundo.", "La inscripción no tiene ese efecto.", "La inscripción no es un criterio de adjudicación."], "ref": "art. 140.3"}, {"id": "A12", "q": "¿Cómo deben presentarse las proposiciones en esta licitación?", "o": ["En un solo sobre con todo", "En dos sobres o archivos: uno para los criterios de juicio de valor y otro para los de fórmula, además del de la documentación del art. 140", "En un sobre por cada criterio", "En papel, en el Registro"], "ok": 1, "fb": ["Con varios criterios, la Ley exige separarlos (art. 157.2).", "Correcta. Art. 157.1 y 157.2: hay pluralidad de criterios.", "Son dos sobres de proposición: juicio de valor y fórmulas.", "Las ofertas son electrónicas, como dice el supuesto."], "ref": "art. 157"}, {"id": "A13", "q": "¿En qué orden se valoran los criterios?", "o": ["Primero el precio", "Todos a la vez", "El orden que decida la mesa", "Primero los de juicio de valor y después los de fórmula"], "ok": 3, "fb": ["La Ley exige lo contrario.", "La Ley impone un orden y deja constancia documental.", "Lo fija la Ley.", "Correcta. Art. 146.2, último párrafo: así se evita que conocer el precio influya en la valoración subjetiva."], "ref": "art. 146.2"}, {"id": "A14", "q": "¿Quién valora el plan de trabajo (30 puntos)?", "o": ["La mesa de contratación, porque los criterios de juicio de valor pesan menos que los automáticos", "Un comité de expertos, en todo caso", "El Alcalde personalmente", "Un organismo técnico externo, obligatoriamente"], "ok": 0, "fb": ["Correcta. Art. 146.2.b). El comité de expertos solo actúa cuando los de juicio de valor pesan más (art. 146.2.a).", "Solo cuando el juicio de valor tiene más ponderación que lo automático.", "La valoración corresponde a la mesa.", "Esa opción existe para el caso del comité (art. 146.2.a)."], "ref": "art. 146.2"}, {"id": "A15", "q": "¿En qué plazo máximo deben abrirse las proposiciones?", "o": ["Veinte días desde la finalización del plazo de presentación, y basta con abrir dentro de él el primer sobre", "Diez días hábiles", "Un mes", "Veinte días, abriendo dentro de ellos todos los sobres"], "ok": 0, "fb": ["Correcta. Art. 157.3.", "Son veinte días.", "Son veinte días.", "Basta con abrir el primero dentro del plazo."], "ref": "art. 157.3"}, {"id": "A16", "q": "¿Debe abrirse la oferta económica en acto público?", "o": ["Sí, siempre", "Solo si lo pide un licitador", "Nunca", "No es obligatorio, porque se prevé el uso de medios electrónicos"], "ok": 3, "fb": ["La Ley exceptúa la licitación electrónica.", "No es esa la regla.", "La regla general es el acto público.", "Correcta. Art. 157.4: acto público «salvo cuando se prevea que en la licitación puedan emplearse medios electrónicos»."], "ref": "art. 157.4"}, {"id": "A17", "q": "Aplicando la Ley, ¿quién gana el desempate?", "o": ["Brillo Sur, por tener más mujeres en plantilla", "Se decide por sorteo", "Limpiezas Axarquía, porque empatan en el primer criterio y tiene menos contratos temporales", "Gana la de oferta más barata"], "ok": 2, "fb": ["El porcentaje de mujeres es el criterio c), y solo se aplica si persiste el empate tras el b).", "El sorteo es el último recurso (letra d).", "Correcta. Art. 147.2: a) iguales en discapacidad o exclusión (4 %); b) menor porcentaje de temporales: 15 % frente a 20 %. Ya no se llega a la c).", "Tras el empate se aplican los criterios sociales del art. 147.2."], "ref": "art. 147.2"}, {"id": "A18", "q": "¿A qué momento se refieren los datos sociales que se usan para desempatar?", "o": ["Al momento del empate", "A la fecha de la adjudicación", "Al año anterior a la licitación", "Al momento de finalizar el plazo de presentación de ofertas"], "ok": 3, "fb": ["La Ley fija como referencia el fin del plazo de ofertas.", "No es esa la referencia.", "No es esa la referencia.", "Correcta. Art. 147.2."], "ref": "art. 147.2"}, {"id": "A19", "q": "El requerimiento se recibió el lunes 7 de junio. ¿Cuál es el último día para presentar la documentación?", "o": ["El jueves 17 de junio", "El lunes 21 de junio", "El viernes 18 de junio", "El lunes 14 de junio"], "ok": 1, "fb": ["Saldrían diez días naturales. La Ley dice hábiles.", "Correcta. Art. 150.2: diez días hábiles desde el siguiente a la recepción. Del 8 al 21 de junio hay diez días hábiles.", "Es el noveno día hábil.", "Serían cinco días hábiles."], "ref": "art. 150.2"}, {"id": "A20", "q": "Si el licitador no atiende el requerimiento, ¿qué penalidad se le exige?", "o": ["5.400 €, el 3 % del valor estimado", "4.356 €, el 3 % con IVA", "3.600 €, el 3 % del presupuesto base de licitación sin IVA", "6.000 €, el 5 % del presupuesto"], "ok": 2, "fb": ["La base es el presupuesto base de licitación, no el valor estimado.", "Es «IVA excluido».", "Correcta. Art. 150.2: 3 % de 120.000 €. Se entiende retirada la oferta y se pide la documentación al siguiente.", "Es el 3 %."], "ref": "art. 150.2"}]}, "B": {"titulo": "El camión de residuos: adjudicar, formalizar o renunciar", "enun": "<p>El <b>Ayuntamiento de Villar de los Olivos<\/b> (Málaga), de <b>9.000 habitantes<\/b>, licita por procedimiento abierto el <b>suministro de un camión de recogida de residuos<\/b>.<\/p>\n<ul>\n<li>Presupuesto base de licitación: <b>95.000 €<\/b>, IVA excluido. Único criterio: el precio. El contrato <b>no es susceptible de recurso especial<\/b>.<\/li>\n<li>La mesa propone adjudicar a <b>Vehículos Industriales del Sur, S.A.<\/b>, que ofrece 88.000 €.<\/li>\n<li>La adjudicación se notifica a los licitadores el <b>lunes 14 de junio de 2027<\/b>.<\/li>\n<\/ul>\n<p>Mientras tanto ocurren varias cosas que hay que analizar:<\/p>\n<ol class=\"exps\">\n<li>El Alcalde se plantea adjudicar a otra empresa distinta de la propuesta por la mesa.<\/li>\n<li>La Mancomunidad anuncia que asumirá la recogida de residuos y prestará el servicio con sus propios camiones.<\/li>\n<li>Se descubre que el anuncio de licitación no recogió los criterios de adjudicación.<\/li>\n<li>El adjudicatario pide formalizar en escritura pública y que se añada una cláusula de entrega más tardía.<\/li>\n<\/ol>\n<div class=\"cals\"><table class=\"cal\" aria-label=\"junio de 2027\"><caption>junio 2027<\/caption><thead><tr><th scope=\"col\">L<\/th><th scope=\"col\">M<\/th><th scope=\"col\">X<\/th><th scope=\"col\">J<\/th><th scope=\"col\">V<\/th><th scope=\"col\">S<\/th><th scope=\"col\">D<\/th><\/tr><\/thead><tbody><tr><td><\/td><td>1<\/td><td>2<\/td><td>3<\/td><td>4<\/td><td class=\"we\">5<\/td><td class=\"we\">6<\/td><\/tr><tr><td>7<\/td><td>8<\/td><td>9<\/td><td>10<\/td><td>11<\/td><td class=\"we\">12<\/td><td class=\"we\">13<\/td><\/tr><tr><td>14<\/td><td>15<\/td><td>16<\/td><td>17<\/td><td>18<\/td><td class=\"we\">19<\/td><td class=\"we\">20<\/td><\/tr><tr><td>21<\/td><td>22<\/td><td>23<\/td><td>24<\/td><td>25<\/td><td class=\"we\">26<\/td><td class=\"we\">27<\/td><\/tr><tr><td>28<\/td><td>29<\/td><td>30<\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr><\/tbody><\/table><table class=\"cal\" aria-label=\"julio de 2027\"><caption>julio 2027<\/caption><thead><tr><th scope=\"col\">L<\/th><th scope=\"col\">M<\/th><th scope=\"col\">X<\/th><th scope=\"col\">J<\/th><th scope=\"col\">V<\/th><th scope=\"col\">S<\/th><th scope=\"col\">D<\/th><\/tr><\/thead><tbody><tr><td><\/td><td><\/td><td><\/td><td>1<\/td><td>2<\/td><td class=\"we\">3<\/td><td class=\"we\">4<\/td><\/tr><tr><td>5<\/td><td>6<\/td><td>7<\/td><td>8<\/td><td>9<\/td><td class=\"we\">10<\/td><td class=\"we\">11<\/td><\/tr><tr><td>12<\/td><td>13<\/td><td>14<\/td><td>15<\/td><td>16<\/td><td class=\"we\">17<\/td><td class=\"we\">18<\/td><\/tr><tr><td>19<\/td><td>20<\/td><td>21<\/td><td>22<\/td><td>23<\/td><td class=\"we\">24<\/td><td class=\"we\">25<\/td><\/tr><tr><td>26<\/td><td>27<\/td><td>28<\/td><td>29<\/td><td>30<\/td><td class=\"we\">31<\/td><td><\/td><\/tr><\/tbody><\/table><\/div>\n<p class=\"nota\">Inhábiles: sábados, domingos y festivos. En junio y julio de 2027 no hay festivos a efectos del supuesto.<\/p>", "preg": [{"id": "B01", "q": "Con el precio como único criterio, ¿cuál es la mejor oferta?", "o": ["La que incorpora el precio más bajo", "La que la mesa considere mejor en conjunto", "La más cercana a la media", "La del licitador con más experiencia"], "ok": 0, "fb": ["Correcta. Art. 150.1, párrafo tercero.", "Con criterio único de precio no hay margen.", "Esa referencia se usa para detectar ofertas anormales, no para elegir.", "La experiencia es solvencia, no criterio de adjudicación aquí."], "ref": "art. 150.1"}, {"id": "B02", "q": "Si solo se usa un criterio, ¿qué exige la Ley de ese criterio?", "o": ["Que sea el plazo de entrega", "Que sea un criterio de calidad", "Que esté relacionado con los costes: el precio o un criterio de rentabilidad como el coste del ciclo de vida", "Nada: es libre"], "ok": 2, "fb": ["El criterio único debe estar ligado a los costes.", "Debe estar ligado a los costes.", "Correcta. Art. 146.1.", "El art. 146.1 lo limita."], "ref": "art. 146.1"}, {"id": "B03", "q": "¿Qué efecto tiene la propuesta de adjudicación de la mesa?", "o": ["Vincula al órgano de contratación", "Crea un derecho a ser adjudicatario", "Equivale a la adjudicación", "No crea derecho alguno a favor del propuesto, pero si el órgano se aparta debe motivarlo"], "ok": 3, "fb": ["No vincula: puede apartarse motivando.", "La Ley lo niega expresamente.", "La adjudicación es un acto distinto del órgano de contratación.", "Correcta. Art. 157.6."], "ref": "art. 157.6"}, {"id": "B04", "q": "¿Qué requisitos tiene la resolución de adjudicación?", "o": ["Basta publicarla en el Boletín Oficial de la Provincia", "Solo hay que notificarla al adjudicatario", "Debe publicarse en el perfil en un mes", "Motivada, notificada a candidatos y licitadores y publicada en el perfil de contratante en 15 días"], "ok": 3, "fb": ["Se notifica y se publica en el perfil.", "Se notifica a todos los candidatos y licitadores.", "Son 15 días.", "Correcta. Art. 151.1."], "ref": "art. 151.1"}, {"id": "B05", "q": "¿Qué dato debe indicar, entre otros, la notificación de la adjudicación?", "o": ["El plazo en que debe formalizarse el contrato", "El importe de la garantía provisional devuelta", "La composición de la mesa", "El nombre del técnico que valoró"], "ok": 0, "fb": ["Correcta. Art. 151.2, último párrafo.", "No es un contenido exigido por el art. 151.", "No es un contenido exigido por el art. 151.", "No es un contenido exigido por el art. 151."], "ref": "art. 151.2"}, {"id": "B06", "q": "¿Cómo se practica la notificación?", "o": ["En papel, por correo certificado", "Por medios electrónicos", "Mediante edicto en el tablón", "Como prefiera cada licitador"], "ok": 1, "fb": ["La regla es la notificación electrónica.", "Correcta. Art. 151.3, conforme a la DA 15.ª.", "No es esa la forma.", "La Ley impone medios electrónicos."], "ref": "art. 151.3"}, {"id": "B07", "q": "¿Cuál es el último día para formalizar el contrato?", "o": ["El martes 29 de junio", "El lunes 21 de junio", "El lunes 5 de julio de 2027", "El lunes 12 de julio"], "ok": 2, "fb": ["Saldrían quince días naturales. La Ley dice hábiles.", "Serían cinco días hábiles.", "Correcta. Art. 153.3, último párrafo: si no cabe recurso especial, no más tarde de los quince días hábiles siguientes a la notificación. Del 15 de junio al 5 de julio hay quince hábiles.", "Saldrían veinte días hábiles, más de los quince legales."], "ref": "art. 153.3"}, {"id": "B08", "q": "¿Cuándo se perfecciona este contrato?", "o": ["Con su formalización", "Con la adjudicación", "Con la notificación de la adjudicación", "Con la entrega del camión"], "ok": 0, "fb": ["Correcta. Art. 36.1.", "La adjudicación no perfecciona el contrato.", "Tampoco.", "La entrega es ejecución, no perfección."], "ref": "art. 36.1"}, {"id": "B09", "q": "¿Cuál de estos contratos NO se perfecciona con la formalización?", "o": ["El contrato de obras", "El contrato menor", "El contrato adjudicado por procedimiento negociado", "El contrato de suministro armonizado"], "ok": 1, "fb": ["Se perfecciona con la formalización.", "Correcta. Art. 36.1 lo exceptúa. Su existencia se acredita con los documentos del art. 118 (art. 153.2).", "Se perfecciona con la formalización.", "Se perfecciona con la formalización."], "ref": "arts. 36.1 y 153.2"}, {"id": "B10", "q": "¿En qué documento se formaliza y qué valor tiene?", "o": ["En escritura pública, obligatoriamente", "En documento privado firmado por las partes", "En documento administrativo ajustado a la licitación, que es título suficiente para acceder a cualquier registro público", "En el acta de la mesa"], "ok": 2, "fb": ["La escritura es voluntaria y a petición del contratista.", "Es un documento administrativo.", "Correcta. Art. 153.1.", "El acta no formaliza el contrato."], "ref": "art. 153.1"}, {"id": "B11", "q": "¿Qué responder al adjudicatario que pide escritura pública y una cláusula de entrega más tardía?", "o": ["La escritura puede hacerse, a su costa; la cláusula no, porque altera los términos de la adjudicación", "Las dos cosas son posibles", "Ninguna de las dos", "La escritura es posible, pero la paga el Ayuntamiento"], "ok": 0, "fb": ["Correcta. Art. 153.1.", "No puede incluirse ninguna cláusula que altere la adjudicación.", "La escritura pública sí puede pedirla, pagándola él.", "Los gastos corren de cargo del contratista."], "ref": "art. 153.1"}, {"id": "B12", "q": "Por causa imputable al adjudicatario, el contrato no se formaliza en plazo. ¿Qué ocurre?", "o": ["Se le exigen 2.640 €, el 3 % de su oferta", "Se le exigen 2.850 € de penalidad, primero contra la garantía definitiva, y se adjudica al siguiente clasificado", "Se declara desierta la licitación", "Se le da un nuevo plazo de diez días"], "ok": 1, "fb": ["La base es el presupuesto base de licitación.", "Correcta. Art. 153.4: 3 % del presupuesto base de licitación sin IVA (95.000 €).", "Se adjudica al siguiente licitador por orden de clasificación.", "La Ley no prevé un segundo plazo."], "ref": "art. 153.4"}, {"id": "B13", "q": "¿Y si la falta de formalización fuera imputable al Ayuntamiento?", "o": ["Se indemniza al contratista de los daños y perjuicios que la demora le cause", "El contratista puede empezar a ejecutar", "El contrato se entiende formalizado", "Nada"], "ok": 0, "fb": ["Correcta. Art. 153.5.", "No se puede ejecutar antes de formalizar (art. 153.6).", "No existe formalización tácita.", "La Ley obliga a indemnizar."], "ref": "art. 153.5"}, {"id": "B14", "q": "Para ganar tiempo, el concejal quiere que el camión se entregue antes de formalizar. ¿Es posible?", "o": ["Sí, si hay crédito", "Sí, si el expediente es urgente", "Sí, con el consentimiento del adjudicatario", "No: no puede ejecutarse un contrato antes de formalizarlo, salvo la tramitación de emergencia y los casos que la Ley exceptúa"], "ok": 3, "fb": ["El crédito no salva la falta de formalización.", "La urgencia acorta plazos, pero no permite ejecutar sin formalizar.", "La prohibición no depende de las partes.", "Correcta. Art. 153.6."], "ref": "art. 153.6"}, {"id": "B15", "q": "Tras el anuncio de la Mancomunidad, el Ayuntamiento ya no necesita el camión. ¿Qué figura procede?", "o": ["El desistimiento", "Declarar desierta la licitación", "Resolver el contrato", "La decisión de no adjudicar o celebrar el contrato, por razones de interés público justificadas"], "ok": 3, "fb": ["El desistimiento exige una infracción no subsanable (art. 152.4).", "Hay ofertas admisibles: no puede declararse desierta (art. 150.3).", "Aún no hay contrato: no se ha formalizado.", "Correcta. Art. 152.3. No hay ninguna infracción: lo que cambia es la necesidad."], "ref": "art. 152.3"}, {"id": "B16", "q": "En ese caso, ¿puede el Ayuntamiento licitar de nuevo el camión el mes siguiente?", "o": ["Sí, en cualquier momento", "No, mientras subsistan las razones alegadas para no adjudicar", "Sí, tras un año", "Solo con autorización del Pleno"], "ok": 1, "fb": ["La Ley lo impide mientras subsistan las razones.", "Correcta. Art. 152.3.", "No hay un plazo fijo: depende de que subsistan las razones.", "No es esa la condición."], "ref": "art. 152.3"}, {"id": "B17", "q": "La omisión de los criterios en el anuncio es una infracción no subsanable. ¿Qué procede?", "o": ["La decisión de no adjudicar", "El desistimiento, que no impide iniciar inmediatamente una nueva licitación", "Seguir adelante, porque el pliego sí los recoge", "El desistimiento, sin poder licitar de nuevo en un año"], "ok": 1, "fb": ["Esa figura es por razones de interés público, no por infracciones.", "Correcta. Art. 152.4. Los criterios deben figurar en el anuncio (art. 145.5).", "Es una infracción de las normas del procedimiento que justifica desistir.", "El desistimiento permite licitar de inmediato."], "ref": "art. 152.4"}, {"id": "B18", "q": "¿Hasta cuándo puede acordarse el desistimiento o la decisión de no adjudicar?", "o": ["Antes de la adjudicación", "Antes de la apertura de ofertas", "En cualquier momento, incluso durante la ejecución", "Antes de la formalización"], "ok": 3, "fb": ["Puede acordarse incluso después de adjudicar, mientras no se haya formalizado.", "El límite es la formalización.", "Una vez formalizado, ya hay contrato y no cabe.", "Correcta. Art. 152.2."], "ref": "art. 152.2"}, {"id": "B19", "q": "En los dos casos anteriores, ¿qué derecho tienen los licitadores?", "o": ["A ser adjudicatarios de la siguiente licitación", "A una indemnización del 3 % del presupuesto", "A que se les compensen los gastos en que hayan incurrido, en la forma prevista en el anuncio o el pliego", "A ninguno"], "ok": 2, "fb": ["No existe ese derecho.", "El 3 % es una penalidad al licitador, no una compensación.", "Correcta. Art. 152.2. En su defecto, con los criterios de la responsabilidad patrimonial.", "La Ley prevé compensar los gastos."], "ref": "art. 152.2"}, {"id": "B20", "q": "Si el Alcalde quisiera declarar desierta la licitación aun habiendo ofertas válidas, ¿podría?", "o": ["Sí, motivándolo", "Sí, si todas superan el 90 % del presupuesto", "No: no puede declararse desierta si existe alguna oferta admisible según los criterios del pliego", "Sí, con informe del Interventor"], "ok": 2, "fb": ["La Ley lo prohíbe expresamente.", "No existe esa regla.", "Correcta. Art. 150.3.", "No es esa la condición."], "ref": "art. 150.3"}]}};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let sup=null, resp=[], done=false, pen=1, koOnly=false, left=3600, tick=null;
+
+/* tema y tamaño */
+$('#theme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';};
+let fs=17;$('#fsp').onclick=()=>{fs=Math.min(22,fs+1);document.documentElement.style.setProperty('--fs',fs+'px');};
+$('#fsm').onclick=()=>{fs=Math.max(14,fs-1);document.documentElement.style.setProperty('--fs',fs+'px');};
+
+/* regla de corrección */
+$$('[data-pen]').forEach(b=>b.onclick=()=>{pen=+b.dataset.pen;$$('[data-pen]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(done)drawScore();});
+
+/* reloj */
+function fmt(t){const m=Math.floor(Math.abs(t)/60),s=Math.abs(t)%60;return(t<0?'−':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function paintClock(){const c=$('#clock');c.textContent=left>0?fmt(left):'Tiempo agotado';c.classList.toggle('out',left<=0);}
+function stopClock(){if(tick){clearInterval(tick);tick=null;}}
+function startClock(){stopClock();tick=setInterval(()=>{left--;paintClock();if(left<=0)stopClock();},1000);}
+$('#clock').onclick=()=>{if(done||left<=0)return;tick?stopClock():startClock();$('#clock').setAttribute('aria-pressed',tick?'false':'true');};
+
+/* abrir supuesto */
+function open(k){
+  sup=k;const d=DATA[k];resp=d.preg.map(()=>-1);done=false;koOnly=false;
+  $('#cover').hidden=true;$('#exam').hidden=false;$('#after').hidden=true;$('#clock').hidden=false;
+  $('#bk-title').textContent='Supuesto '+k+'. '+d.titulo;
+  $('#bk-sub').textContent=d.preg.length+' preguntas con cuatro opciones y una sola correcta. La nota se escala a 25 puntos.';
+  $('#who').textContent='Supuesto '+k;
+  $('#enun').innerHTML=d.enun;
+  $('#qs').innerHTML=d.preg.map((p,i)=>'<li class="q" id="q'+i+'"><div class="q-head"><span class="q-num">'+(i+1)+'</span><p class="q-text">'+p.q+'</p></div><div class="opts" role="group" aria-label="Opciones de la pregunta '+(i+1)+'">'
+    +p.o.map((o,j)=>'<button type="button" class="opt" data-i="'+i+'" data-j="'+j+'" aria-pressed="false"><span class="l">'+'abcd'[j]+')</span><span>'+o+'</span></button>').join('')
+    +'</div><div class="fb" id="fb'+i+'"></div></li>').join('');
+  $('#grid').innerHTML=d.preg.map((p,i)=>'<div class="row"><button type="button" class="n" data-go="'+i+'" aria-label="Ir a la pregunta '+(i+1)+'">'+(i+1)+'</button>'
+    +[0,1,2,3].map(j=>'<button type="button" class="bub" data-i="'+i+'" data-j="'+j+'" aria-pressed="false" aria-label="Pregunta '+(i+1)+', opción '+'abcd'[j]+'">'+'abcd'[j]+'</button>').join('')+'</div>').join('');
+  document.body.classList.remove('done');$('#exam').classList.remove('done');
+  $('#deliver').hidden=false;$('#onlyKo').hidden=true;$('#again').hidden=true;$('#confirm').classList.remove('on');$('#deliver').textContent='Entregar y corregir';
+  $('#score').innerHTML='';
+  left=+$('#mins').value*60;paintClock();startClock();
+  bind();sync();window.scrollTo({top:0});
+}
+function bind(){
+  $$('#qs .opt, #grid .bub').forEach(b=>b.onclick=()=>{if(done)return;const i=+b.dataset.i,j=+b.dataset.j;resp[i]=resp[i]===j?-1:j;sync();resetConfirm();});
+  $$('#grid .n').forEach(b=>b.onclick=()=>{const q=$('#q'+b.dataset.go);q.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});$('#sheet').classList.remove('open');$('#sheetToggle').setAttribute('aria-expanded','false');});
+}
+function sync(){
+  resp.forEach((r,i)=>{
+    $$('[data-i="'+i+'"]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.j===r));
+  });
+  const m=resp.filter(r=>r>=0).length;
+  $('#prog').textContent=m+(m===1?' marcada':' marcadas');$('#blank').textContent=(resp.length-m)+' en blanco';
+  $('#miniProg').textContent=m+' de '+resp.length+', '+(left>0?fmt(left):'sin tiempo');
+}
+setInterval(()=>{if(sup&&!done)$('#miniProg').textContent=resp.filter(r=>r>=0).length+' de '+resp.length+', '+(left>0?fmt(left):'sin tiempo');},1000);
+
+/* entregar con confirmación en dos pasos */
+let armed=false;
+function resetConfirm(){armed=false;$('#confirm').classList.remove('on');$('#deliver').textContent='Entregar y corregir';}
+$('#deliver').onclick=()=>{
+  const b=resp.filter(r=>r<0).length;
+  if(!armed){armed=true;$('#cfBlank').textContent=b;$('#confirm').classList.add('on');$('#deliver').textContent='Sí, entregar';return;}
+  correct();
+};
+function correct(){
+  done=true;armed=false;stopClock();$('#confirm').classList.remove('on');
+  $('#exam').classList.add('done');
+  const d=DATA[sup];
+  d.preg.forEach((p,i)=>{
+    $$('#q'+i+' .opt').forEach(b=>{const j=+b.dataset.j;b.classList.toggle('is-ok',j===p.ok);b.classList.toggle('is-ko',j===resp[i]&&j!==p.ok);b.disabled=true;});
+    $$('#grid .bub[data-i="'+i+'"]').forEach(b=>{const j=+b.dataset.j;b.classList.toggle('ring',j===p.ok);b.classList.toggle('cross',j===resp[i]&&j!==p.ok);b.disabled=true;});
+    $('#fb'+i).innerHTML=(resp[i]<0?'<p class="blank">La dejaste en blanco: ni suma ni resta.</p>':'')
+      +p.fb.map((f,j)=>'<p class="'+(j===p.ok?'okf':'')+'"><b>'+'abcd'[j]+')</b> '+f+'</p>').join('')
+      +'<p class="ref">Base legal: '+p.ref+'</p>';
+  });
+  $('#deliver').hidden=true;$('#onlyKo').hidden=false;$('#again').hidden=false;$('#after').hidden=false;
+  drawScore();
+  $('#sheet').classList.add('open');$('#sheetToggle').setAttribute('aria-expanded','true');
+}
+function drawScore(){
+  const p=DATA[sup].preg;let a=0,f=0,b=0;
+  p.forEach((x,i)=>{if(resp[i]<0)b++;else if(resp[i]===x.ok)a++;else f++;});
+  const N=p.length, con=Math.max(0,(a-f/2)*25/N), sin=a*25/N, nota=pen?con:sin, otra=pen?sin:con;
+  const n=x=>x.toFixed(2).replace('.',',');
+  $('#score').innerHTML='<dl><dt>Aciertos</dt><dd>'+a+'</dd><dt>Fallos</dt><dd>'+f+'</dd><dt>En blanco</dt><dd>'+b+'</dd></dl>'
+    +'<div class="grade '+(nota>=12.5?'pass':'fail')+'"><b>'+n(nota)+'</b><span>de 25 '+(pen?'con':'sin')+' penalización, '+(nota>=12.5?'superado':'no superado')+'</span></div>'
+    +'<p class="other">'+(pen?'Sin':'Con')+' penalización habrías sacado '+n(otra)+'.</p>';
+}
+$('#onlyKo').onclick=()=>{koOnly=!koOnly;const p=DATA[sup].preg;p.forEach((x,i)=>$('#q'+i).classList.toggle('hidden',koOnly&&resp[i]===x.ok));$('#onlyKo').textContent=koOnly?'Ver todas las preguntas':'Ver solo los fallos';};
+$('#again').onclick=()=>open(sup);
+$('#switchSup').onclick=()=>{stopClock();sup=null;$('#exam').hidden=true;$('#after').hidden=true;$('#cover').hidden=false;$('#clock').hidden=true;window.scrollTo({top:0});};
+$$('[data-start]').forEach(b=>b.onclick=()=>open(b.dataset.start));
+$('#sheetToggle').onclick=()=>{const s=$('#sheet');s.classList.toggle('open');$('#sheetToggle').setAttribute('aria-expanded',s.classList.contains('open'));};
+</script>
+</body>
+</html>

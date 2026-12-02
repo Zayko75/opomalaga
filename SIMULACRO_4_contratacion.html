@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulacro 4 de contratación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#E6E9EE; --paper:#FFFFFF; --ink:#262A31; --ink2:#5B626D; --rule:#D5D9E0;
+  --drop:#E58F73; --drop-soft:#FBEAE3; --pen:#1F3FA6; --pen-soft:#E7ECFA;
+  --ok:#17734A; --ok-soft:#E3F2EA; --ko:#B3261E; --ko-soft:#F9E5E3;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --cond:"IBM Plex Sans Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif;
+  --fs:17px;
+}
+:root[data-theme="dark"]{
+  --desk:#14171C; --paper:#1D2128; --ink:#E4E7EC; --ink2:#A2A9B4; --rule:#343A44;
+  --drop:#D98468; --drop-soft:#3A2620; --pen:#8EA6F2; --pen-soft:#24304F;
+  --ok:#5CC28F; --ok-soft:#173226; --ko:#F08A82; --ko-soft:#3A1E1C;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --desk:#14171C; --paper:#1D2128; --ink:#E4E7EC; --ink2:#A2A9B4; --rule:#343A44;
+    --drop:#D98468; --drop-soft:#3A2620; --pen:#8EA6F2; --pen-soft:#24304F;
+    --ok:#5CC28F; --ok-soft:#173226; --ko:#F08A82; --ko-soft:#3A1E1C;
+  }
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--serif);line-height:1.55;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* barra superior */
+.bar{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar-in{max-width:1180px;margin:0 auto;padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.bar h1{font-family:var(--cond);font-weight:600;font-size:1.02rem;margin:0;flex:1 1 auto;letter-spacing:.01em}
+.bar h1 span{font-weight:400;color:var(--ink2)}
+.ctl{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-family:var(--cond);font-size:.9rem}
+.btn{font-family:var(--cond);font-size:.92rem;font-weight:500;border:1px solid var(--rule);background:var(--paper);border-radius:6px;padding:.38rem .75rem;cursor:pointer}
+.btn:hover{border-color:var(--ink2)}
+.btn.primary{background:var(--pen);border-color:var(--pen);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0E1424}
+.btn.primary:hover{filter:brightness(1.08)}
+.switch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.switch button{border:0;background:transparent;padding:.36rem .65rem;cursor:pointer;font-family:var(--cond);font-size:.88rem}
+.switch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+#clock{font-family:var(--cond);font-variant-numeric:tabular-nums;font-weight:600;min-width:5.2rem}
+#clock.out{color:var(--ko);border-color:var(--ko)}
+
+/* portada */
+.cover{max-width:1180px;margin:0 auto;padding:2.2rem 1rem 3rem}
+.cover-head{max-width:64ch}
+.cover h2{font-size:2.1rem;line-height:1.15;margin:0 0 .6rem;font-weight:700}
+.cover p{margin:.4rem 0}
+.bases{font-size:.93rem;color:var(--ink2);border-left:3px solid var(--drop);padding:.2rem 0 .2rem .9rem;margin:1rem 0 1.6rem}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+.booklet-cover{background:var(--paper);border:1px solid var(--rule);border-top:10px solid var(--drop);padding:1.4rem 1.5rem 1.5rem;display:flex;flex-direction:column;gap:.7rem;border-radius:2px}
+.booklet-cover .letter{font-family:var(--cond);font-weight:700;font-size:3.4rem;line-height:1;color:var(--drop)}
+.booklet-cover h3{margin:0;font-size:1.35rem;line-height:1.25}
+.booklet-cover ul{margin:0;padding-left:1.1rem;font-size:.95rem;color:var(--ink2)}
+.booklet-cover .btn{align-self:flex-start;margin-top:auto}
+.settings{margin-top:1.6rem;font-family:var(--cond);color:var(--ink2);display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+
+/* examen */
+.exam{max-width:1180px;margin:0 auto;padding:1.4rem 1rem 4rem;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1.6rem;align-items:start}
+.booklet{background:var(--paper);border:1px solid var(--rule);padding:2rem 2.4rem 2.4rem;border-radius:2px}
+.booklet h2{margin:0 0 .2rem;font-size:1.6rem;line-height:1.2}
+.booklet .sub{font-family:var(--cond);color:var(--ink2);margin:0 0 1.2rem}
+.enun{max-width:68ch}
+.enun p,.enun li{margin:.45rem 0}
+.enun ol.exps>li{margin:.6rem 0}
+table.datos{border-collapse:collapse;margin:.8rem 0;font-size:.95rem;width:100%;max-width:62ch}
+table.datos th,table.datos td{border-bottom:1px solid var(--rule);padding:.4rem .5rem;text-align:left;vertical-align:top}
+table.datos th{font-family:var(--cond);font-weight:600;color:var(--ink2)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cals{display:flex;gap:1.2rem;flex-wrap:wrap;margin:.8rem 0 .2rem}
+table.cal{border-collapse:collapse;font-family:var(--cond);font-size:.86rem}
+table.cal caption{font-weight:600;text-align:left;padding-bottom:.2rem}
+table.cal th{font-weight:500;color:var(--ink2);width:2rem;padding:.1rem}
+table.cal td{text-align:center;padding:.18rem 0;font-variant-numeric:tabular-nums}
+table.cal td.we{color:var(--ink2);background:var(--desk)}
+table.cal td.fe{color:var(--ko);background:var(--ko-soft)}
+.nota{font-family:var(--cond);font-size:.85rem;color:var(--ink2)}
+.qs{list-style:none;margin:2rem 0 0;padding:0;counter-reset:q}
+.q{border-top:1px solid var(--rule);padding:1.2rem 0 1rem;max-width:68ch;scroll-margin-top:5rem}
+.q-head{display:flex;gap:.8rem;align-items:baseline}
+.q-num{font-family:var(--cond);font-weight:700;font-size:1.05rem;color:var(--drop);min-width:1.6rem}
+.q-text{margin:0;font-weight:600}
+.opts{margin:.6rem 0 0 2.4rem;display:flex;flex-direction:column;gap:.25rem}
+.opt{display:flex;gap:.65rem;align-items:flex-start;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;padding:.35rem .5rem;cursor:pointer;font-family:var(--serif);font-size:1rem;line-height:1.45}
+.opt:hover{background:var(--desk)}
+.opt .l{font-family:var(--cond);font-weight:600;color:var(--ink2);min-width:1.1rem}
+.opt[aria-pressed="true"]{background:var(--pen-soft);border-color:var(--pen)}
+.opt[aria-pressed="true"] .l{color:var(--pen)}
+.done .opt{cursor:default}
+.done .opt:hover{background:transparent}
+.opt.is-ok{background:var(--ok-soft);border-color:var(--ok)}
+.opt.is-ko{background:var(--ko-soft);border-color:var(--ko)}
+.fb{margin:.7rem 0 0 2.4rem;font-size:.93rem;display:none}
+.done .fb{display:block}
+.fb p{margin:.3rem 0;padding-left:.7rem;border-left:3px solid var(--rule)}
+.fb p.okf{border-color:var(--ok)}
+.fb .ref{font-family:var(--cond);color:var(--ink2);font-size:.85rem;border:0;padding:0}
+.fb .blank{font-family:var(--cond);color:var(--ink2)}
+.q.hidden{display:none}
+
+/* hoja de respuestas */
+.sheet{position:sticky;top:4.2rem;background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:1rem 1rem 1.1rem;font-family:var(--cond)}
+.sheet h2{font-size:1rem;margin:0;font-weight:600}
+.sheet .who{color:var(--ink2);font-size:.88rem;margin:.1rem 0 .7rem}
+.grid{display:grid;grid-template-columns:repeat(2,max-content);justify-content:space-between;column-gap:.4rem;border-top:2px solid var(--drop);padding-top:.5rem}
+.row{display:flex;align-items:center;gap:.2rem;padding:.13rem 0}
+.row .n{width:1.25rem;text-align:right;font-size:.82rem;color:var(--drop);font-weight:600;font-variant-numeric:tabular-nums;margin-right:.15rem;cursor:pointer;background:none;border:0;padding:0}
+.bub{position:relative;width:1.3rem;height:.95rem;border:1.5px solid var(--drop);border-radius:50%;background:transparent;color:var(--drop);font-size:.66rem;font-weight:600;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.bub::after{content:"";position:absolute;inset:1.5px;border-radius:50%;background:var(--pen);transform:scale(0);transition:transform .16s ease-out}
+.bub[aria-pressed="true"]{border-color:var(--pen);color:transparent}
+.bub[aria-pressed="true"]::after{transform:scale(1)}
+.done .bub{cursor:default}
+.bub.ring{box-shadow:0 0 0 1.5px var(--paper),0 0 0 3.5px var(--ok)}
+.bub.cross::before{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:2px;background:var(--ko);transform:rotate(-28deg);z-index:2}
+.progress{display:flex;justify-content:space-between;color:var(--ink2);font-size:.86rem;margin:.75rem 0 .6rem}
+.score{border-top:1px solid var(--rule);margin-top:.7rem;padding-top:.7rem;display:none}
+.done .score{display:block}
+.score dl{display:grid;grid-template-columns:1fr auto;gap:.15rem .6rem;margin:0;font-size:.92rem}
+.score dt{color:var(--ink2)}
+.score dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.grade{margin:.7rem 0 .3rem;display:flex;align-items:baseline;gap:.5rem}
+.grade b{font-size:2.1rem;line-height:1;font-variant-numeric:tabular-nums}
+.grade.pass b{color:var(--ok)} .grade.fail b{color:var(--ko)}
+.grade span{color:var(--ink2);font-size:.88rem}
+.other{font-size:.85rem;color:var(--ink2);margin:0}
+.actions{display:flex;flex-direction:column;gap:.45rem;margin-top:.8rem}
+.actions .btn{width:100%}
+.confirm{display:none;font-size:.88rem;color:var(--ink2);margin:.2rem 0}
+.confirm.on{display:block}
+
+.after{max-width:1180px;margin:0 auto;padding:0 1rem 4rem}
+.after-in{background:var(--paper);border:1px solid var(--rule);padding:1.6rem 2.4rem;max-width:calc(100% - 300px - 1.6rem);border-radius:2px}
+.after h2{margin:0 0 .4rem;font-size:1.3rem}
+.lit{border-top:1px solid var(--rule);padding:.55rem 0}
+.lit summary{cursor:pointer;font-family:var(--cond);font-weight:600}
+.lit p{max-width:70ch;font-size:.94rem;margin:.45rem 0;padding-left:.8rem;border-left:3px solid var(--pen)}
+.disclaim{font-size:.86rem;color:var(--ink2)}
+
+/* móvil: la hoja pasa a un cajón inferior */
+.sheet-toggle{display:none}
+@media (max-width:900px){
+  .exam{grid-template-columns:1fr;padding-bottom:6rem}
+  .booklet{padding:1.4rem 1.1rem 1.8rem}
+  .opts,.fb{margin-left:0}
+  .choices{grid-template-columns:1fr}
+  .cover h2{font-size:1.65rem}
+  .after-in{max-width:none;padding:1.2rem 1.1rem}
+  .sheet{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:78vh;overflow:auto;border-radius:12px 12px 0 0;transform:translateY(calc(100% - 3.4rem));transition:transform .2s ease-out;z-index:40;box-shadow:0 -6px 24px rgba(20,30,50,.18)}
+  .sheet.open{transform:none}
+  .sheet-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;padding:.2rem 0 .7rem;cursor:pointer;font-family:var(--cond);font-weight:600;font-size:1rem}
+  .sheet h2{display:none}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+@media print{
+  .bar,.cover,.actions,.sheet-toggle,.ctl{display:none!important}
+  body{background:#fff}
+  .exam{display:block}
+  .sheet{position:static;transform:none;box-shadow:none;margin-top:1rem;break-inside:avoid}
+  .booklet,.sheet,.after-in{border:0}
+  .after-in{max-width:none}
+  details.lit{display:block} details.lit>*{display:block}
+}
+[hidden]{display:none!important}
+.booklet,.paper,main{min-width:0}.tw{overflow-x:auto;max-width:100%}
+</style>
+<style id="hdr-sim3">
+.bar .back{flex:none;font:600 .85rem/1 var(--cond);color:var(--pen);text-decoration:none;white-space:nowrap;padding:.45rem .6rem;border:1px solid var(--rule);border-radius:8px;background:var(--paper)}
+.bar .back:hover{border-color:var(--pen);background:var(--pen-soft)}
+.bar .back:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+@media (max-width:560px){.bar .back .lg{display:none}}
+@media print{.bar .back{display:none}}
+</style>
+<style id="fix-movil">
+/* En el móvil la página solo se desplaza en vertical: las tablas anchas se desplazan dentro de su recuadro */
+html,body{overflow-x:clip}
+@supports not (overflow-x:clip){body{overflow-x:hidden}}
+@media (max-width:760px){
+  main table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  main pre{max-width:100%;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="back" href="indice.html" aria-label="Volver al índice general">↩<span class="lg"> Índice general</span></a>
+    <h1>Simulacro 4 de contratación <span>tercer ejercicio, 5 de diciembre</span></h1>
+    <div class="ctl" aria-label="Controles del examen">
+      <span class="switch" role="group" aria-label="Regla de corrección">
+        <button type="button" data-pen="1" aria-pressed="true">Con penalización</button>
+        <button type="button" data-pen="0" aria-pressed="false">Sin penalización</button>
+      </span>
+      <button type="button" class="btn" id="clock" aria-label="Pausar o reanudar el tiempo" hidden>60:00</button>
+      <button type="button" class="btn" id="theme" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
+      <button type="button" class="btn" id="fsm" aria-label="Reducir el tamaño del texto">A−</button>
+      <button type="button" class="btn" id="fsp" aria-label="Aumentar el tamaño del texto">A+</button>
+    </div>
+  </div>
+</header>
+
+<section class="cover" id="cover" aria-labelledby="cover-title">
+  <div class="cover-head">
+    <h2 id="cover-title">Elige uno de los dos supuestos</h2>
+    <p>Como el día del examen: lee las dos portadas, decide en un par de minutos y resuelve solo uno. Tienes papel y calculadora, nada más.</p>
+    <p class="bases">Bases de la convocatoria, subgrupos C1 y C2: «esta prueba consistirá en la resolución de un supuesto práctico de entre los dos propuestos por el tribunal». Máximo de 25,00 puntos y mínimo de 12,50 para superarla.</p>
+  </div>
+  <div class="choices">
+    <article class="booklet-cover">
+      <div class="letter" aria-hidden="true">A</div>
+      <h3>La piscina cubierta: ¿concesión o servicio?</h3>
+      <ul><li>Concesión de servicios y riesgo operacional</li><li>Contrato de servicios</li><li>Duración, prórrogas y ampliación</li><li>Órgano de contratación (DA 2.ª)</li><li>Carácter, jurisdicción y criterios</li></ul>
+      <button type="button" class="btn primary" data-start="A">Resolver el supuesto A</button>
+    </article>
+    <article class="booklet-cover">
+      <div class="letter" aria-hidden="true">B</div>
+      <h3>Ocho encargos que hay que calificar</h3>
+      <ul><li>Obras, suministro y servicios</li><li>Contratos privados y excluidos</li><li>Contratos mixtos</li><li>Duración y contratos menores</li><li>Jurisdicción</li></ul>
+      <button type="button" class="btn primary" data-start="B">Resolver el supuesto B</button>
+    </article>
+  </div>
+  <div class="settings">
+    <label for="mins">Tiempo disponible</label>
+    <select id="mins" class="btn"><option value="45">45 minutos</option><option value="60" selected>60 minutos</option><option value="90">90 minutos</option></select>
+    <span>El reloj empieza al abrir el supuesto. Con penalización, cada fallo resta medio acierto: deja en blanco lo que no sepas.</span>
+  </div>
+</section>
+
+<div class="exam" id="exam" hidden>
+  <article class="booklet" id="booklet" aria-labelledby="bk-title">
+    <h2 id="bk-title"></h2>
+    <p class="sub" id="bk-sub"></p>
+    <div class="enun" id="enun"></div>
+    <ol class="qs" id="qs"></ol>
+  </article>
+  <aside class="sheet" id="sheet" aria-label="Hoja de respuestas">
+    <button type="button" class="sheet-toggle" id="sheetToggle" aria-expanded="false"><span>Hoja de respuestas</span><span id="miniProg"></span></button>
+    <h2>Hoja de respuestas</h2>
+    <p class="who" id="who"></p>
+    <div class="grid" id="grid" role="group" aria-label="Respuestas marcadas"></div>
+    <div class="progress"><span id="prog">0 marcadas</span><span id="blank"></span></div>
+    <div class="score" id="score" aria-live="polite"></div>
+    <div class="actions">
+      <p class="confirm" id="confirm">Vas a entregar con <b id="cfBlank"></b> preguntas en blanco. Ya no podrás cambiar respuestas.</p>
+      <button type="button" class="btn primary" id="deliver">Entregar y corregir</button>
+      <button type="button" class="btn" id="onlyKo" hidden>Ver solo los fallos</button>
+      <button type="button" class="btn" id="again" hidden>Repetir este supuesto</button>
+      <button type="button" class="btn" id="switchSup">Volver a las portadas</button>
+    </div>
+  </aside>
+</div>
+
+<section class="after" id="after" hidden>
+  <div class="after-in">
+    <h2>Los preceptos que se aplican</h2>
+    <p class="disclaim">Fragmentos literales de la Ley 9/2017 tal como figuran en el texto consolidado de tu carpeta (última modificación: 26 de diciembre de 2025). Verifica la vigencia en el BOE. Los municipios y las empresas son ficticios. Entrenamiento, no asesoramiento para casos reales.</p>
+    <details class="lit"><summary>Art. 9.2 LCSP · inmuebles excluidos</summary><p>«Quedan, asimismo, excluidos de la presente Ley los contratos de compraventa, donación, permuta, arrendamiento y demás negocios jurídicos análogos sobre bienes inmuebles, valores negociables y propiedades incorporales, a no ser que recaigan sobre programas de ordenador y deban ser calificados como contratos de suministro o servicios, que tendrán siempre el carácter de contratos privados y se regirán por la legislación patrimonial.»</p></details><details class="lit"><summary>Art. 13 LCSP · obras</summary><p>«Por «obra» se entenderá el resultado de un conjunto de trabajos de construcción o de ingeniería civil, destinado a cumplir por sí mismo una función económica o técnica, que tenga por objeto un bien inmueble.»</p><p>«podrán contratarse obras definidas mediante proyectos independientes relativos a cada una de las partes de una obra completa, siempre que estas sean susceptibles de utilización independiente, en el sentido del uso general o del servicio, o puedan ser sustancialmente definidas y preceda autorización administrativa del órgano de contratación que funde la conveniencia de la referida contratación.»</p></details><details class="lit"><summary>Arts. 14.4 y 15 LCSP · riesgo operacional y concesión de servicios</summary><p>«Se considerará que el concesionario asume un riesgo operacional cuando no esté garantizado que, en condiciones normales de funcionamiento, el mismo vaya a recuperar las inversiones realizadas ni a cubrir los costes en que hubiera incurrido como consecuencia de la explotación de las obras que sean objeto de la concesión.»</p><p>«La parte de los riesgos transferidos al concesionario debe suponer una exposición real a las incertidumbres del mercado que implique que cualquier pérdida potencial estimada en que incurra el concesionario no es meramente nominal o desdeñable.»</p><p>«El contrato de concesión de servicios es aquel en cuya virtud uno o varios poderes adjudicadores encomiendan a título oneroso a una o varias personas, naturales o jurídicas, la gestión de un servicio cuya prestación sea de su titularidad o competencia, y cuya contrapartida venga constituida bien por el derecho a explotar los servicios objeto del contrato o bien por dicho derecho acompañado del de percibir un precio.»</p></details><details class="lit"><summary>Arts. 16 y 17 LCSP · suministro y servicios</summary><p>«Son contratos de suministro los que tienen por objeto la adquisición, el arrendamiento financiero, o el arrendamiento, con o sin opción de compra, de productos o bienes muebles.»</p><p>«a excepción de los contratos de adquisición de programas de ordenador desarrollados a medida, que se considerarán contratos de servicios.»</p><p>«d) Los que tengan por objeto la adquisición de energía primaria o energía transformada.»</p><p>«No podrán ser objeto de estos contratos los servicios que impliquen ejercicio de la autoridad inherente a los poderes públicos.»</p></details><details class="lit"><summary>Art. 18 LCSP · contratos mixtos</summary><p>«o en el caso de los contratos mixtos compuestos en parte por servicios y en parte por suministros, el objeto principal se determinará en función de cuál sea el mayor de los valores estimados de los respectivos servicios o suministros.»</p><p>«en los casos en que un elemento del contrato mixto sea una obra y esta supere los 50.000 euros, deberá elaborarse un proyecto y tramitarse de conformidad con los artículos 231 y siguientes de la presente Ley.»</p></details><details class="lit"><summary>Arts. 25 a 27 LCSP · carácter y jurisdicción</summary><p>«2.º Aquellos cuyo objeto sea la suscripción a revistas, publicaciones periódicas y bases de datos.»</p><p>«En lo que respecta a su efectos, modificación y extinción, estos contratos se regirán por el derecho privado.»</p><p>«b) Las que se susciten en relación con la preparación y adjudicación de los contratos privados de las Administraciones Públicas.»</p></details><details class="lit"><summary>Art. 29 LCSP · duración</summary><p>«Los contratos de suministros y de servicios de prestación sucesiva tendrán un plazo máximo de duración de cinco años, incluyendo las posibles prórrogas»</p><p>«se podrá prorrogar el contrato originario hasta que comience la ejecución del nuevo contrato y en todo caso por un periodo máximo de nueve meses, sin modificar las restantes condiciones del contrato, siempre que el anuncio de licitación del nuevo contrato se haya publicado con una antelación mínima de tres meses respecto de la fecha de finalización del contrato originario»</p><p>«a) Cuarenta años para los contratos de concesión de obras, y de concesión de servicios que comprendan la ejecución de obras y la explotación de servicio.»</p><p>«Los plazos fijados en los pliegos de condiciones solo podrán ser ampliados en un 15 por ciento de su duración inicial para restablecer el equilibrio económico del contrato»</p><p>«Los contratos menores definidos en el apartado primero del artículo 118 no podrán tener una duración superior a un año ni ser objeto de prórroga.»</p></details><details class="lit"><summary>Art. 101.1 LCSP · valor estimado de las concesiones</summary><p>«el órgano de contratación tomará el importe neto de la cifra de negocios, sin incluir el Impuesto sobre el Valor Añadido, que según sus estimaciones, generará la empresa concesionaria durante la ejecución del mismo»</p></details><details class="lit"><summary>Art. 156 LCSP · plazos del abierto</summary><p>«y a treinta días para las concesiones de obras y servicios, contados desde la fecha de envío del anuncio de licitación a la Oficina de Publicaciones de la Unión Europea.»</p><p>«En las concesiones de obras y de servicios solo se podrá reducir el plazo general cuando se dé la circunstancia establecida en la letra c) del apartado anterior.»</p></details><details class="lit"><summary>Arts. 284 y 285 LCSP · concesión de servicios</summary><p>«deberá haberse establecido su régimen jurídico, que declare expresamente que la actividad de que se trata queda asumida por la Administración respectiva como propia de la misma»</p><p>«si bien en todo caso el riesgo operacional le corresponderá al contratista.»</p><p>«En los contratos de concesión de servicios la tramitación del expediente irá precedida de la realización y aprobación de un estudio de viabilidad de los mismos o en su caso, de un estudio de viabilidad económico-financiera, que tendrán carácter vinculante en los supuestos en que concluyan en la inviabilidad del proyecto.»</p></details><details class="lit"><summary>DA 2.ª LCSP · órgano de contratación</summary><p>«cuando su valor estimado no supere el 10 por ciento de los recursos ordinarios del presupuesto ni, en cualquier caso, la cuantía de seis millones de euros»</p><p>«En los municipios de población inferior a 5.000 habitantes es igualmente competencia del Pleno autorizar la redacción y licitación de proyectos independientes relativos a cada una de las partes de una obra cuyo periodo de ejecución exceda al de un presupuesto anual»</p></details>
+  </div>
+</section>
+
+<script>
+const DATA={"A": {"titulo": "La piscina cubierta: ¿concesión o servicio?", "enun": "<p>El <b>Ayuntamiento de Arroyo del Genal<\/b> (Málaga) es un municipio de régimen común con <b>12.500 habitantes<\/b>. Sus recursos ordinarios en el presupuesto de 2027 son de <b>14.000.000 €<\/b>.<\/p>\n<p>La piscina cubierta municipal está cerrada. El Ayuntamiento estudia dos formas de reabrirla y encarga un informe que compare ambas.<\/p>\n<div class=\"tw\"><table class=\"datos\"><thead><tr><th scope=\"col\"><\/th><th scope=\"col\">Opción 1<\/th><th scope=\"col\">Opción 2<\/th><\/tr><\/thead><tbody>\n<tr><th scope=\"row\">Quién cobra a los usuarios<\/th><td>La empresa, con las tarifas que aprueba el Ayuntamiento<\/td><td>El Ayuntamiento<\/td><\/tr>\n<tr><th scope=\"row\">Qué recibe la empresa<\/th><td>Lo que recaude; además paga un canon anual al Ayuntamiento<\/td><td><b>300.000 €<\/b> al año, IVA excluido, fijos, haya o no usuarios<\/td><\/tr>\n<tr><th scope=\"row\">Obras<\/th><td>La empresa reforma vestuarios y climatización: <b>600.000 €<\/b><\/td><td>Ninguna<\/td><\/tr>\n<tr><th scope=\"row\">Duración prevista<\/th><td><b>20 años<\/b><\/td><td><b>3 años<\/b> más dos prórrogas de un año<\/td><\/tr>\n<tr><th scope=\"row\">Cifras estimadas<\/th><td>Cifra de negocios de la empresa: <b>450.000 €<\/b> al año, IVA excluido<\/td><td>Precio: 300.000 € al año, IVA excluido<\/td><\/tr>\n<\/tbody><\/table><\/div>\n<p>En la opción 1 el Ayuntamiento <b>no garantiza<\/b> ningún ingreso mínimo a la empresa. La piscina es un servicio público municipal.<\/p>", "preg": [{"id": "A01", "q": "¿Cómo se califica la opción 1?", "o": ["Contrato de servicios", "Concesión de obras, porque incluye obras de reforma", "Autorización de uso del dominio público", "Concesión de servicios"], "ok": 3, "fb": ["En el contrato de servicios la Administración paga un precio por la prestación (art. 17). Aquí la empresa vive de lo que recauda.", "Las obras son instrumentales: el objeto es gestionar la piscina. El art. 29.6.a) habla precisamente de «concesión de servicios que comprendan la ejecución de obras».", "Las autorizaciones demaniales están excluidas de la Ley (art. 9.1), pero aquí se encomienda la gestión de un servicio, no el mero uso de un bien.", "Correcta. Art. 15.1: se encomienda la gestión de un servicio de titularidad municipal y la contrapartida es el derecho a explotarlo. Art. 15.2: eso implica transferir el riesgo operacional, y aquí nadie garantiza ingresos a la empresa."], "ref": "art. 15"}, {"id": "A02", "q": "¿Cómo se califica la opción 2?", "o": ["Contrato de servicios", "Concesión de servicios, porque la empresa gestiona la piscina", "Contrato de suministro", "Contrato administrativo especial"], "ok": 0, "fb": ["Correcta. Art. 17: prestaciones de hacer a cambio de un precio. La empresa cobra 300.000 € al año haya o no usuarios: no asume riesgo operacional.", "Sin transferencia del riesgo operacional no hay concesión (art. 15.2).", "No se adquieren bienes muebles (art. 16.1). Se contratan actividades.", "Los contratos de servicios ya son contratos típicos (art. 25.1.a). La categoría de administrativo especial es residual (art. 25.1.b)."], "ref": "arts. 15 y 17"}, {"id": "A03", "q": "Según la Ley, ¿cuándo asume el concesionario un riesgo operacional?", "o": ["Cuando el contrato dura más de cinco años", "Cuando asume los riesgos de fuerza mayor", "Cuando paga un canon a la Administración", "Cuando no está garantizado que, en condiciones normales de funcionamiento, vaya a recuperar las inversiones ni a cubrir los costes de la explotación"], "ok": 3, "fb": ["La duración no define el riesgo. Es al revés: el riesgo y las inversiones justifican la duración (art. 29.6).", "La fuerza mayor no es el riesgo operacional. El art. 14.4 habla del riesgo de demanda o de suministro.", "El canon es una contraprestación a favor de la Administración (art. 285.1.b), no la medida del riesgo.", "Correcta. Es la definición literal del art. 14.4, al que remite el art. 15.2."], "ref": "art. 14.4"}, {"id": "A04", "q": "Un concejal propone que el Ayuntamiento se comprometa a cubrir cualquier pérdida de la empresa en la opción 1. ¿Qué consecuencia tendría?", "o": ["El contrato dejaría de ser una concesión, porque la pérdida potencial del concesionario sería meramente nominal", "Ninguna: el reparto de riesgos es libre", "Sería válido si se fija en el pliego", "Obligaría a tramitar el contrato por emergencia"], "ok": 0, "fb": ["Correcta. Art. 14.4: lo transferido debe suponer «una exposición real a las incertidumbres del mercado». Si el Ayuntamiento cubre las pérdidas, no hay riesgo y el contrato sería de servicios.", "El art. 285.1.c) permite repartir riesgos, pero «en todo caso el riesgo operacional le corresponderá al contratista».", "El pliego no puede eliminar el riesgo operacional (art. 285.1.c).", "La emergencia (art. 120) no tiene nada que ver con el reparto de riesgos."], "ref": "arts. 14.4 y 285.1.c"}, {"id": "A05", "q": "Antes de licitar la opción 1, y por ser la piscina un servicio público, ¿qué debe existir?", "o": ["Un informe de la Junta Consultiva de Contratación", "La autorización de la comunidad autónoma", "La declaración de urgencia", "Un régimen jurídico del servicio que declare que la actividad queda asumida por el Ayuntamiento como propia"], "ok": 3, "fb": ["No lo exige la Ley para la concesión.", "No hay esa exigencia en el art. 284.", "La urgencia es una forma de tramitar (art. 119), no un requisito previo de la concesión.", "Correcta. Art. 284.2."], "ref": "art. 284.2"}, {"id": "A06", "q": "¿Qué documento debe preceder a la tramitación del expediente de la opción 1?", "o": ["Un proyecto de obras supervisado, en todo caso", "Un estudio de viabilidad meramente orientativo", "Un estudio de viabilidad, vinculante si concluye que el proyecto es inviable", "Ninguno: basta el pliego"], "ok": 2, "fb": ["El art. 285.2 remite al anteproyecto solo «cuando proceda» según el art. 248.1. Lo que exige siempre es el estudio de viabilidad.", "Es vinculante cuando concluye la inviabilidad.", "Correcta. Art. 285.2.", "El art. 285.2 exige el estudio de viabilidad antes de tramitar."], "ref": "art. 285.2"}, {"id": "A07", "q": "¿Qué valor estimado tiene la opción 1?", "o": ["600.000 €, el importe de las obras", "9.000.000 €", "450.000 €, la cifra de un año", "Cero, porque el Ayuntamiento no paga nada"], "ok": 1, "fb": ["Las obras son solo una parte. Se toma la cifra de negocios de toda la concesión.", "Correcta. Art. 101.1.b): en las concesiones se toma la cifra de negocios neta que generará la empresa durante el contrato. 450.000 € × 20 años.", "Se computa toda la ejecución del contrato, no un año.", "En las concesiones no se mira lo que paga la Administración, sino lo que ingresa el concesionario."], "ref": "art. 101.1.b"}, {"id": "A08", "q": "¿Qué valor estimado tiene la opción 2?", "o": ["900.000 €", "1.815.000 €", "300.000 €", "1.500.000 €"], "ok": 3, "fb": ["Faltan las dos prórrogas, que se computan (art. 101.2.a).", "Eso sería con IVA al 21 %. El valor estimado excluye el IVA.", "Es el precio de un año.", "Correcta. Art. 101.2.a): se incluyen las prórrogas. 300.000 € × (3 + 2) años."], "ref": "art. 101"}, {"id": "A09", "q": "¿Quién es el órgano de contratación en la opción 1?", "o": ["El Alcalde, porque el Ayuntamiento no paga precio", "El Pleno", "La Junta de Gobierno Local", "El Alcalde, con informe previo del Pleno"], "ok": 1, "fb": ["La DA 2.ª mira el valor estimado, y en las concesiones es la cifra de negocios.", "Correcta. DA 2.ª.2: el valor estimado (9.000.000 €) supera el 10 % de los recursos ordinarios (1.400.000 €) y los seis millones. Además dura más de cuatro años.", "Solo en municipios de gran población (DA 2.ª.4).", "La DA 2.ª no prevé esa fórmula. La competencia es del Pleno."], "ref": "DA 2.ª"}, {"id": "A10", "q": "¿Y en la opción 2?", "o": ["El Alcalde, porque 300.000 € al año es poco", "El Alcalde, porque las prórrogas no cuentan", "El Pleno, porque el valor estimado supera el 10 % de los recursos ordinarios y la duración con prórrogas pasa de cuatro años", "El Pleno, pero solo porque el contrato está sujeto a regulación armonizada"], "ok": 2, "fb": ["Se mira el valor estimado de todo el contrato, no la anualidad.", "La DA 2.ª.1 las incluye expresamente.", "Correcta. 1.500.000 € > 1.400.000 €. Y la DA 2.ª.1 solo deja al Alcalde los plurianuales de hasta cuatro años, «eventuales prórrogas incluidas»: aquí son cinco.", "La armonización no reparte competencias. Las razones son el importe y la duración."], "ref": "DA 2.ª"}, {"id": "A11", "q": "¿Qué carácter tienen los contratos de las dos opciones?", "o": ["Administrativo, porque los celebra una Administración Pública y son contratos de concesión de servicios y de servicios", "Privado el de la opción 1, porque lo pagan los usuarios", "Administrativo especial los dos", "Privados los dos, porque los ejecuta una empresa"], "ok": 0, "fb": ["Correcta. Art. 25.1.a).", "Quién pague no cambia el carácter. Lo decide el art. 25.1.a).", "Son contratos típicos de la letra a) del art. 25.1, no de la b).", "Todos los contratos los ejecuta un empresario. Lo que cuenta es quién contrata y qué contrata."], "ref": "art. 25.1.a"}, {"id": "A12", "q": "Si surge un conflicto sobre la extinción del contrato de la opción 2, ¿qué orden jurisdiccional es competente?", "o": ["El contencioso-administrativo", "El civil", "El social, porque afecta a trabajadores", "El civil para la extinción y el contencioso para la adjudicación"], "ok": 0, "fb": ["Correcta. Art. 27.1.a): la preparación, adjudicación, efectos, modificación y extinción de los contratos administrativos.", "Solo para efectos y extinción de los contratos privados (art. 27.2.a).", "El litigio es sobre el contrato, no sobre una relación laboral.", "Ese reparto es el de los contratos privados de las Administraciones. Este es administrativo."], "ref": "art. 27.1.a"}, {"id": "A13", "q": "En la opción 1, ¿cuál es la duración máxima legal, prórrogas incluidas?", "o": ["25 años", "10 años", "40 años", "5 años"], "ok": 2, "fb": ["Es el máximo de la concesión de servicios sin obras y no sanitaria (art. 29.6.b).", "Es el máximo para servicios sanitarios (art. 29.6.c).", "Correcta. Art. 29.6.a): concesiones de servicios «que comprendan la ejecución de obras y la explotación de servicio».", "Es el máximo de los servicios y suministros de prestación sucesiva (art. 29.4)."], "ref": "art. 29.6"}, {"id": "A14", "q": "Como la opción 1 dura más de cinco años, ¿qué límite adicional impone el art. 29.6?", "o": ["Debe autorizarlo la comunidad autónoma", "No puede exceder del tiempo razonable para que el concesionario recupere las inversiones con un rendimiento sobre el capital invertido", "Debe tener prórrogas anuales expresas", "Debe aprobarlo el Pleno por mayoría absoluta"], "ok": 1, "fb": ["No lo exige la Ley.", "Correcta. Art. 29.6, párrafo segundo.", "La Ley no lo exige. Lo que limita es la recuperación de las inversiones.", "El art. 29.6 no fija mayorías. La competencia del Pleno viene de la DA 2.ª."], "ref": "art. 29.6"}, {"id": "A15", "q": "Para restablecer el equilibrio económico, ¿cuánto podría ampliarse como máximo el plazo de 20 años?", "o": ["3 años", "2 años", "Hasta llegar a los 40 años", "9 meses"], "ok": 0, "fb": ["Correcta. Art. 29.6: hasta un 15 % de la duración inicial. 15 % de 20 = 3.", "Sería un 10 %.", "El límite de 40 años es el techo absoluto; la ampliación por equilibrio es del 15 %.", "Los nueve meses son la prórroga excepcional del art. 29.4 para servicios y suministros."], "ref": "art. 29.6"}, {"id": "A16", "q": "Durante la obra de reforma, una inundación (fuerza mayor) obliga a suspenderla cuatro meses. ¿Qué efecto tiene en el plazo de la concesión?", "o": ["Se pierde: el plazo sigue corriendo", "Se amplía el plazo un 15 % automáticamente", "Ese periodo no se tiene en cuenta en el cómputo del plazo", "Se resuelve el contrato"], "ok": 2, "fb": ["La Ley lo excluye del cómputo.", "El 15 % es para restablecer el equilibrio, no automático.", "Correcta. Art. 29.6, último párrafo: no cuentan las suspensiones por causa imputable a la Administración o por fuerza mayor.", "La suspensión no es por sí causa de resolución."], "ref": "art. 29.6"}, {"id": "A17", "q": "En la opción 2, ¿cuál es la duración máxima ordinaria del contrato, prórrogas incluidas?", "o": ["4 años", "5 años", "3 años", "10 años"], "ok": 1, "fb": ["Cuatro años es el límite de la DA 2.ª para que contrate el Alcalde, no el máximo del contrato.", "Correcta. Art. 29.4: servicios de prestación sucesiva.", "Es la duración inicial prevista, no el máximo.", "No hay ese límite para servicios."], "ref": "art. 29.4"}, {"id": "A18", "q": "En la opción 2, el Ayuntamiento quiere la primera prórroga. ¿Qué exige la Ley para que sea obligatoria para la empresa?", "o": ["El consentimiento expreso de la empresa", "Que la empresa no se oponga en el último mes", "Un preaviso de un mes", "Que el preaviso se produzca al menos dos meses antes del fin del contrato, salvo que el pliego fije uno mayor"], "ok": 3, "fb": ["Si hay preaviso en plazo, la prórroga es obligatoria para el empresario.", "La prórroga tácita está prohibida (art. 29.2).", "Son dos meses como mínimo.", "Correcta. Art. 29.2."], "ref": "art. 29.2"}, {"id": "A19", "q": "Al acabar la opción 2 no se ha formalizado el nuevo contrato por incidencias imprevisibles en su licitación. ¿Puede prorrogarse el anterior?", "o": ["Sí, sin límite mientras dure la licitación", "No: superados los cinco años no cabe ninguna prórroga", "Sí, hasta que empiece el nuevo y como máximo nueve meses, si el anuncio del nuevo se publicó al menos tres meses antes del fin del anterior", "Sí, hasta un año, con cualquier antelación en el anuncio"], "ok": 2, "fb": ["El máximo es de nueve meses.", "El art. 29.4 prevé esta prórroga excepcional precisamente «no obstante» los límites anteriores.", "Correcta. Art. 29.4, último párrafo.", "Son nueve meses y se exige una antelación mínima de tres meses en el anuncio."], "ref": "art. 29.4"}, {"id": "A20", "q": "Si se adjudica la opción 1 por procedimiento abierto, ¿cuál es el plazo mínimo de presentación de ofertas?", "o": ["26 días desde la publicación en el perfil de contratante", "30 días desde el envío del anuncio a la Oficina de Publicaciones de la UE, reducible en 5 días si se admiten ofertas electrónicas", "35 días desde el envío del anuncio", "15 días por urgencia"], "ok": 1, "fb": ["Ese es el plazo de las concesiones no armonizadas (art. 156.6).", "Correcta. Valor estimado de 9.000.000 € ≥ 5.404.000 €: está sujeta a regulación armonizada (art. 20.1). Art. 156.2 y 156.4.", "35 días es para obras, suministros y servicios armonizados (art. 156.2).", "La reducción por urgencia del art. 156.3.b) no se aplica a las concesiones (art. 156.4)."], "ref": "arts. 20 y 156"}]}, "B": {"titulo": "Ocho encargos que hay que calificar", "enun": "<p>El <b>Ayuntamiento de Montejaque Alto<\/b> (Málaga) tiene <b>3.200 habitantes<\/b>. La nueva técnica de contratación recibe estos encargos en la misma semana:<\/p>\n<ol class=\"exps\">\n<li>Desarrollar una <b>aplicación de cita previa a medida<\/b> y comprar <b>licencias de un programa estándar<\/b> de contabilidad.<\/li>\n<li><b>Arrendar cuatro vehículos<\/b> durante 4 años, con una posible prórroga de 2 años.<\/li>\n<li>Comprar la <b>electricidad<\/b> de los edificios municipales y <b>material de oficina<\/b> por precio unitario, según lo que se vaya pidiendo.<\/li>\n<li>Contratar la <b>actuación de una orquesta<\/b> para la feria, la <b>suscripción a una base de datos jurídica<\/b> y la <b>póliza de seguro<\/b> de responsabilidad civil.<\/li>\n<li><b>Alquilar un local<\/b> para la oficina de turismo.<\/li>\n<li>Comprar <b>luminarias<\/b> (80.000 €) junto con su <b>mantenimiento<\/b> durante dos años (95.000 €), en un solo contrato.<\/li>\n<li>Construir un <b>polideportivo<\/b> en dos fases independientes, cuya ejecución durará tres ejercicios.<\/li>\n<li>Encargar a una empresa la <b>recaudación ejecutiva<\/b>, incluido el dictado de las providencias de embargo.<\/li>\n<\/ol>\n<p class=\"nota\">Importes sin IVA.<\/p>", "preg": [{"id": "B01", "q": "¿Cómo se califica el desarrollo de la aplicación de cita previa a medida?", "o": ["Suministro, como cualquier programa informático", "Servicios", "Obras", "Privado, por recaer sobre una propiedad incorporal"], "ok": 1, "fb": ["La regla general es suministro, pero la Ley exceptúa los programas a medida.", "Correcta. Art. 16.3.b): los programas de ordenador desarrollados a medida «se considerarán contratos de servicios».", "No hay ningún bien inmueble (art. 13.2).", "El art. 9.2 salva expresamente los programas de ordenador que sean suministro o servicios."], "ref": "art. 16.3.b"}, {"id": "B02", "q": "¿Y la compra de licencias del programa estándar de contabilidad?", "o": ["Suministro", "Servicios", "Contrato excluido por tratarse de propiedad incorporal", "Administrativo especial"], "ok": 0, "fb": ["Correcta. Art. 16.3.b): la adquisición de programas y «la cesión del derecho de uso de estos últimos» son suministro.", "Solo los programas a medida son servicios.", "El art. 16.2 y el 9.2 salvan los programas de ordenador.", "Es un contrato típico de suministro."], "ref": "art. 16.3.b"}, {"id": "B03", "q": "Sobre el arrendamiento de los vehículos (4 años más 2 de prórroga), ¿qué es correcto?", "o": ["Es un servicio y puede durar seis años", "Es un suministro y puede durar seis años porque la prórroga no computa", "Es un contrato privado de arrendamiento", "Es un suministro y no puede superar cinco años prórrogas incluidas, así que la prórroga solo puede ser de un año"], "ok": 3, "fb": ["Arrendar bienes muebles es suministro (art. 16.1).", "El art. 29.5 incluye las prórrogas en el límite de cinco años.", "Solo el arrendamiento de inmuebles está excluido (art. 9.2).", "Correcta. Art. 16.1 (arrendamiento de bienes muebles) y art. 29.5."], "ref": "arts. 16.1 y 29.5"}, {"id": "B04", "q": "¿Cómo se califica la compra de electricidad?", "o": ["Servicios, porque la suministradora presta un servicio continuado", "Concesión de servicios", "Suministro", "Contrato privado"], "ok": 2, "fb": ["La Ley la califica expresamente como suministro.", "No se encomienda la gestión de ningún servicio municipal.", "Correcta. Art. 16.3.d): adquisición de energía primaria o transformada.", "No está entre los privados del art. 25.1.a)."], "ref": "art. 16.3.d"}, {"id": "B05", "q": "El material de oficina se pedirá según las necesidades, por precio unitario y sin cuantía total exacta. ¿Qué es?", "o": ["Un suministro", "Un servicio de prestación sucesiva", "Un contrato menor necesariamente", "No puede contratarse sin conocer la cuantía total"], "ok": 0, "fb": ["Correcta. Art. 16.3.a): entregas sucesivas por precio unitario subordinadas a las necesidades del adquirente.", "Se entregan bienes, no actividades.", "La calificación no depende del importe.", "La Ley lo admite expresamente en el art. 16.3.a)."], "ref": "art. 16.3.a"}, {"id": "B06", "q": "¿Qué carácter tiene el contrato de la actuación de la orquesta?", "o": ["Administrativo, porque lo celebra el Ayuntamiento", "Administrativo especial, por satisfacer una finalidad pública", "Excluido de la Ley", "Privado"], "ok": 3, "fb": ["Es una de las excepciones del art. 25.1.a).", "La Ley lo declara privado expresamente.", "Está dentro de la Ley: es privado, con preparación y adjudicación según el Libro Segundo (art. 26.2).", "Correcta. Art. 25.1.a).1.º: los de creación e interpretación artística y los de espectáculos con los CPV allí citados son privados."], "ref": "art. 25.1.a"}, {"id": "B07", "q": "¿Y la suscripción a la base de datos jurídica?", "o": ["Privado", "Suministro administrativo", "Servicio administrativo", "Contrato menor, que no tiene carácter"], "ok": 0, "fb": ["Correcta. Art. 25.1.a).2.º: suscripción a revistas, publicaciones periódicas y bases de datos.", "La Ley lo declara privado.", "La Ley lo declara privado.", "Todo contrato tiene carácter administrativo o privado, sea o no menor."], "ref": "art. 25.1.a"}, {"id": "B08", "q": "La póliza de seguro de responsabilidad civil, por su CPV, es un servicio financiero del art. 25.1.a).1.º. ¿Qué régimen tiene en cuanto a sus efectos y extinción?", "o": ["El derecho administrativo, como cualquier contrato de servicios", "El derecho privado sin ninguna excepción", "El derecho privado, salvo ciertas materias (condiciones especiales de ejecución, modificación, cesión, subcontratación y resolución) si está sujeto a regulación armonizada", "La legislación patrimonial"], "ok": 2, "fb": ["Es privado: efectos y extinción por derecho privado.", "El art. 26.2 añade unas materias de la LCSP cuando está sujeto a regulación armonizada.", "Correcta. Art. 26.2, párrafo segundo.", "Esa es para los negocios sobre inmuebles del art. 9.2."], "ref": "art. 26.2"}, {"id": "B09", "q": "Si hay un litigio sobre la adjudicación del contrato de la orquesta, ¿qué orden jurisdiccional es competente?", "o": ["El civil, porque el contrato es privado", "El contencioso-administrativo", "El social", "Ninguno: se resuelve en vía administrativa"], "ok": 1, "fb": ["Lo privado son los efectos y la extinción. La adjudicación sigue en lo contencioso.", "Correcta. Art. 27.1.b): preparación y adjudicación de los contratos privados de las Administraciones Públicas.", "No hay relación laboral.", "Toda controversia tiene un orden jurisdiccional."], "ref": "art. 27.1.b"}, {"id": "B10", "q": "¿Y si el litigio es porque la orquesta no actuó el día fijado?", "o": ["El contencioso-administrativo", "El civil", "El penal", "El contencioso, porque el Ayuntamiento es parte"], "ok": 1, "fb": ["En los contratos privados, los efectos y la extinción van a lo civil.", "Correcta. Art. 27.2.a): efectos y extinción de los contratos privados de los poderes adjudicadores.", "Un incumplimiento contractual no es un delito.", "Ser Administración no basta: la regla depende de la fase del contrato."], "ref": "art. 27.2.a"}, {"id": "B11", "q": "¿Qué régimen tiene el alquiler del local para la oficina de turismo?", "o": ["Es un suministro por arrendamiento", "Es un servicio", "Es un contrato administrativo especial", "Está excluido de la LCSP: es privado y se rige por la legislación patrimonial"], "ok": 3, "fb": ["El suministro es de bienes muebles (art. 16.1). Un local es un inmueble.", "No hay prestación de hacer.", "La Ley lo excluye expresamente.", "Correcta. Art. 9.2."], "ref": "art. 9.2"}, {"id": "B12", "q": "¿Qué normas rigen la adjudicación del contrato de luminarias y mantenimiento?", "o": ["Las de suministro, porque las luminarias son lo primero que se entrega", "Las de suministro, porque es la prestación más importante para el Ayuntamiento", "Las de servicios, porque el mantenimiento tiene mayor valor estimado", "Hay que dividirlo en dos contratos"], "ok": 2, "fb": ["No importa el orden. Importa el mayor valor.", "Para servicios y suministros la Ley no deja margen: el mayor valor estimado.", "Correcta. Art. 18.1.a), párrafo segundo: en los mixtos de servicios y suministros manda el mayor valor estimado. 95.000 € > 80.000 €.", "Puede celebrarse como mixto si se cumplen las condiciones del art. 34.2 (art. 18.1)."], "ref": "art. 18.1.a"}, {"id": "B13", "q": "Si un contrato mixto incluyera una obra de 60.000 €, ¿qué exigiría la Ley?", "o": ["Nada especial si la obra no es la prestación principal", "Elaborar un proyecto y tramitarlo conforme a los arts. 231 y siguientes", "Licitar la obra por separado", "Informe de supervisión del proyecto"], "ok": 1, "fb": ["El art. 18.3 se aplica «no obstante» la regla de la prestación principal.", "Correcta. Art. 18.3: cuando un elemento del mixto sea una obra que supere 50.000 €.", "La Ley no lo exige; exige el proyecto.", "La supervisión obligatoria es para obras de 500.000 € o más (art. 235)."], "ref": "art. 18.3"}, {"id": "B14", "q": "¿Cómo se califica el polideportivo?", "o": ["Obras", "Concesión de obras", "Suministro de fabricación", "Servicios"], "ok": 0, "fb": ["Correcta. Art. 13.2: resultado de trabajos de construcción que cumple por sí mismo una función y tiene por objeto un inmueble.", "No hay explotación por el contratista (art. 14.1).", "La fabricación es de bienes muebles (art. 16.3.c).", "No es una actividad distinta de una obra (art. 17)."], "ref": "art. 13.2"}, {"id": "B15", "q": "Para contratar el polideportivo por fases con proyectos independientes, ¿qué exige la Ley?", "o": ["Nada: siempre puede dividirse una obra en fases", "Que cada fase no pase de 40.000 €", "Informe de la comunidad autónoma", "Que las fases puedan usarse de forma independiente o definirse sustancialmente, y que preceda autorización que funde su conveniencia"], "ok": 3, "fb": ["El art. 13.3 exige referirse a una obra completa salvo esos requisitos.", "Eso sería un fraccionamiento para eludir el contrato menor, prohibido (art. 99.2).", "No lo exige la Ley.", "Correcta. Art. 13.3, párrafo segundo."], "ref": "art. 13.3"}, {"id": "B16", "q": "En Montejaque Alto, ¿quién autoriza la redacción y licitación de esos proyectos independientes?", "o": ["El Alcalde, por ser órgano de contratación", "La Junta de Gobierno Local", "El Pleno", "La Diputación Provincial"], "ok": 2, "fb": ["La DA 2.ª.3 atribuye esta autorización al Pleno.", "Solo en gran población.", "Correcta. DA 2.ª.3: en municipios de menos de 5.000 habitantes, cuando la ejecución excede de un presupuesto anual.", "La DA 2.ª no le atribuye esa competencia."], "ref": "DA 2.ª.3"}, {"id": "B17", "q": "¿Puede contratarse con una empresa el dictado de las providencias de embargo?", "o": ["Sí, si la empresa está clasificada", "Sí, mediante concesión de servicios", "Sí, como contrato privado", "No: los servicios que implican ejercicio de la autoridad inherente a los poderes públicos no pueden ser objeto del contrato"], "ok": 3, "fb": ["La clasificación no habilita para ejercer autoridad.", "El art. 284.1 también lo prohíbe en la concesión.", "La prohibición es absoluta.", "Correcta. Art. 17, párrafo segundo."], "ref": "arts. 17 y 284.1"}, {"id": "B18", "q": "El Ayuntamiento compra una caldera y contrata con el fabricante su mantenimiento, que solo él puede prestar por exclusividad. ¿Cuánto puede durar el mantenimiento?", "o": ["La vida útil del producto adquirido", "Cinco años como máximo", "Un año", "Lo que dure la garantía"], "ok": 0, "fb": ["Correcta. Art. 29.4, párrafo tercero, si se concierta junto con la compra.", "Esta es una de las excepciones al límite de cinco años.", "No es un contrato menor necesariamente.", "La Ley se refiere a la vida útil, no a la garantía."], "ref": "art. 29.4"}, {"id": "B19", "q": "El concejal de deportes quiere un contrato menor de servicios de 18 meses para el polideportivo. ¿Es posible?", "o": ["Sí, si el importe no supera 15.000 €", "Sí, con una prórroga de seis meses", "No: los contratos menores no pueden durar más de un año ni prorrogarse", "Sí, hasta 30 meses en todo caso"], "ok": 2, "fb": ["El importe no salva la duración.", "Los menores no admiten prórroga.", "Correcta. Art. 29.8. La excepción de 30 meses del art. 29.7 solo es para servicios complementarios de un contrato menor de obras ligados a la garantía y la liquidación.", "Los 30 meses son una excepción muy concreta del art. 29.7."], "ref": "art. 29.8"}, {"id": "B20", "q": "Si el contrato de servicios de mantenimiento fuera complementario de un contrato de obras, ¿qué límite de duración tendría?", "o": ["Cinco años en todo caso", "Puede superar los cinco años, pero no exceder el plazo del contrato principal, salvo trabajos de liquidación", "El doble del contrato principal", "Un año"], "ok": 1, "fb": ["Los complementarios son una excepción al art. 29.4.", "Correcta. Art. 29.7.", "No puede exceder del principal.", "Solo si fuera menor."], "ref": "art. 29.7"}]}};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let sup=null, resp=[], done=false, pen=1, koOnly=false, left=3600, tick=null;
+
+/* tema y tamaño */
+$('#theme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';};
+let fs=17;$('#fsp').onclick=()=>{fs=Math.min(22,fs+1);document.documentElement.style.setProperty('--fs',fs+'px');};
+$('#fsm').onclick=()=>{fs=Math.max(14,fs-1);document.documentElement.style.setProperty('--fs',fs+'px');};
+
+/* regla de corrección */
+$$('[data-pen]').forEach(b=>b.onclick=()=>{pen=+b.dataset.pen;$$('[data-pen]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(done)drawScore();});
+
+/* reloj */
+function fmt(t){const m=Math.floor(Math.abs(t)/60),s=Math.abs(t)%60;return(t<0?'−':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function paintClock(){const c=$('#clock');c.textContent=left>0?fmt(left):'Tiempo agotado';c.classList.toggle('out',left<=0);}
+function stopClock(){if(tick){clearInterval(tick);tick=null;}}
+function startClock(){stopClock();tick=setInterval(()=>{left--;paintClock();if(left<=0)stopClock();},1000);}
+$('#clock').onclick=()=>{if(done||left<=0)return;tick?stopClock():startClock();$('#clock').setAttribute('aria-pressed',tick?'false':'true');};
+
+/* abrir supuesto */
+function open(k){
+  sup=k;const d=DATA[k];resp=d.preg.map(()=>-1);done=false;koOnly=false;
+  $('#cover').hidden=true;$('#exam').hidden=false;$('#after').hidden=true;$('#clock').hidden=false;
+  $('#bk-title').textContent='Supuesto '+k+'. '+d.titulo;
+  $('#bk-sub').textContent=d.preg.length+' preguntas con cuatro opciones y una sola correcta. La nota se escala a 25 puntos.';
+  $('#who').textContent='Supuesto '+k;
+  $('#enun').innerHTML=d.enun;
+  $('#qs').innerHTML=d.preg.map((p,i)=>'<li class="q" id="q'+i+'"><div class="q-head"><span class="q-num">'+(i+1)+'</span><p class="q-text">'+p.q+'</p></div><div class="opts" role="group" aria-label="Opciones de la pregunta '+(i+1)+'">'
+    +p.o.map((o,j)=>'<button type="button" class="opt" data-i="'+i+'" data-j="'+j+'" aria-pressed="false"><span class="l">'+'abcd'[j]+')</span><span>'+o+'</span></button>').join('')
+    +'</div><div class="fb" id="fb'+i+'"></div></li>').join('');
+  $('#grid').innerHTML=d.preg.map((p,i)=>'<div class="row"><button type="button" class="n" data-go="'+i+'" aria-label="Ir a la pregunta '+(i+1)+'">'+(i+1)+'</button>'
+    +[0,1,2,3].map(j=>'<button type="button" class="bub" data-i="'+i+'" data-j="'+j+'" aria-pressed="false" aria-label="Pregunta '+(i+1)+', opción '+'abcd'[j]+'">'+'abcd'[j]+'</button>').join('')+'</div>').join('');
+  document.body.classList.remove('done');$('#exam').classList.remove('done');
+  $('#deliver').hidden=false;$('#onlyKo').hidden=true;$('#again').hidden=true;$('#confirm').classList.remove('on');$('#deliver').textContent='Entregar y corregir';
+  $('#score').innerHTML='';
+  left=+$('#mins').value*60;paintClock();startClock();
+  bind();sync();window.scrollTo({top:0});
+}
+function bind(){
+  $$('#qs .opt, #grid .bub').forEach(b=>b.onclick=()=>{if(done)return;const i=+b.dataset.i,j=+b.dataset.j;resp[i]=resp[i]===j?-1:j;sync();resetConfirm();});
+  $$('#grid .n').forEach(b=>b.onclick=()=>{const q=$('#q'+b.dataset.go);q.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});$('#sheet').classList.remove('open');$('#sheetToggle').setAttribute('aria-expanded','false');});
+}
+function sync(){
+  resp.forEach((r,i)=>{
+    $$('[data-i="'+i+'"]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.j===r));
+  });
+  const m=resp.filter(r=>r>=0).length;
+  $('#prog').textContent=m+(m===1?' marcada':' marcadas');$('#blank').textContent=(resp.length-m)+' en blanco';
+  $('#miniProg').textContent=m+' de '+resp.length+', '+(left>0?fmt(left):'sin tiempo');
+}
+setInterval(()=>{if(sup&&!done)$('#miniProg').textContent=resp.filter(r=>r>=0).length+' de '+resp.length+', '+(left>0?fmt(left):'sin tiempo');},1000);
+
+/* entregar con confirmación en dos pasos */
+let armed=false;
+function resetConfirm(){armed=false;$('#confirm').classList.remove('on');$('#deliver').textContent='Entregar y corregir';}
+$('#deliver').onclick=()=>{
+  const b=resp.filter(r=>r<0).length;
+  if(!armed){armed=true;$('#cfBlank').textContent=b;$('#confirm').classList.add('on');$('#deliver').textContent='Sí, entregar';return;}
+  correct();
+};
+function correct(){
+  done=true;armed=false;stopClock();$('#confirm').classList.remove('on');
+  $('#exam').classList.add('done');
+  const d=DATA[sup];
+  d.preg.forEach((p,i)=>{
+    $$('#q'+i+' .opt').forEach(b=>{const j=+b.dataset.j;b.classList.toggle('is-ok',j===p.ok);b.classList.toggle('is-ko',j===resp[i]&&j!==p.ok);b.disabled=true;});
+    $$('#grid .bub[data-i="'+i+'"]').forEach(b=>{const j=+b.dataset.j;b.classList.toggle('ring',j===p.ok);b.classList.toggle('cross',j===resp[i]&&j!==p.ok);b.disabled=true;});
+    $('#fb'+i).innerHTML=(resp[i]<0?'<p class="blank">La dejaste en blanco: ni suma ni resta.</p>':'')
+      +p.fb.map((f,j)=>'<p class="'+(j===p.ok?'okf':'')+'"><b>'+'abcd'[j]+')</b> '+f+'</p>').join('')
+      +'<p class="ref">Base legal: '+p.ref+'</p>';
+  });
+  $('#deliver').hidden=true;$('#onlyKo').hidden=false;$('#again').hidden=false;$('#after').hidden=false;
+  drawScore();
+  $('#sheet').classList.add('open');$('#sheetToggle').setAttribute('aria-expanded','true');
+}
+function drawScore(){
+  const p=DATA[sup].preg;let a=0,f=0,b=0;
+  p.forEach((x,i)=>{if(resp[i]<0)b++;else if(resp[i]===x.ok)a++;else f++;});
+  const N=p.length, con=Math.max(0,(a-f/2)*25/N), sin=a*25/N, nota=pen?con:sin, otra=pen?sin:con;
+  const n=x=>x.toFixed(2).replace('.',',');
+  $('#score').innerHTML='<dl><dt>Aciertos</dt><dd>'+a+'</dd><dt>Fallos</dt><dd>'+f+'</dd><dt>En blanco</dt><dd>'+b+'</dd></dl>'
+    +'<div class="grade '+(nota>=12.5?'pass':'fail')+'"><b>'+n(nota)+'</b><span>de 25 '+(pen?'con':'sin')+' penalización, '+(nota>=12.5?'superado':'no superado')+'</span></div>'
+    +'<p class="other">'+(pen?'Sin':'Con')+' penalización habrías sacado '+n(otra)+'.</p>';
+}
+$('#onlyKo').onclick=()=>{koOnly=!koOnly;const p=DATA[sup].preg;p.forEach((x,i)=>$('#q'+i).classList.toggle('hidden',koOnly&&resp[i]===x.ok));$('#onlyKo').textContent=koOnly?'Ver todas las preguntas':'Ver solo los fallos';};
+$('#again').onclick=()=>open(sup);
+$('#switchSup').onclick=()=>{stopClock();sup=null;$('#exam').hidden=true;$('#after').hidden=true;$('#cover').hidden=false;$('#clock').hidden=true;window.scrollTo({top:0});};
+$$('[data-start]').forEach(b=>b.onclick=()=>open(b.dataset.start));
+$('#sheetToggle').onclick=()=>{const s=$('#sheet');s.classList.toggle('open');$('#sheetToggle').setAttribute('aria-expanded',s.classList.contains('open'));};
+</script>
+</body>
+</html>

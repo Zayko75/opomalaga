@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulacro 1 de presupuesto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#E6E9EE; --paper:#FFFFFF; --ink:#262A31; --ink2:#5B626D; --rule:#D5D9E0;
+  --drop:#9A7CC6; --drop-soft:#F1ECF9; --pen:#1F3FA6; --pen-soft:#E7ECFA;
+  --ok:#17734A; --ok-soft:#E3F2EA; --ko:#B3261E; --ko-soft:#F9E5E3;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --cond:"IBM Plex Sans Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif;
+  --fs:17px;
+}
+:root[data-theme="dark"]{
+  --desk:#14171C; --paper:#1D2128; --ink:#E4E7EC; --ink2:#A2A9B4; --rule:#343A44;
+  --drop:#B49BE0; --drop-soft:#2D2440; --pen:#8EA6F2; --pen-soft:#24304F;
+  --ok:#5CC28F; --ok-soft:#173226; --ko:#F08A82; --ko-soft:#3A1E1C;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --desk:#14171C; --paper:#1D2128; --ink:#E4E7EC; --ink2:#A2A9B4; --rule:#343A44;
+    --drop:#B49BE0; --drop-soft:#2D2440; --pen:#8EA6F2; --pen-soft:#24304F;
+    --ok:#5CC28F; --ok-soft:#173226; --ko:#F08A82; --ko-soft:#3A1E1C;
+  }
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--serif);line-height:1.55;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* barra superior */
+.bar{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar-in{max-width:1180px;margin:0 auto;padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.bar h1{font-family:var(--cond);font-weight:600;font-size:1.02rem;margin:0;flex:1 1 auto;letter-spacing:.01em}
+.bar h1 span{font-weight:400;color:var(--ink2)}
+.ctl{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-family:var(--cond);font-size:.9rem}
+.btn{font-family:var(--cond);font-size:.92rem;font-weight:500;border:1px solid var(--rule);background:var(--paper);border-radius:6px;padding:.38rem .75rem;cursor:pointer}
+.btn:hover{border-color:var(--ink2)}
+.btn.primary{background:var(--pen);border-color:var(--pen);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0E1424}
+.btn.primary:hover{filter:brightness(1.08)}
+.switch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.switch button{border:0;background:transparent;padding:.36rem .65rem;cursor:pointer;font-family:var(--cond);font-size:.88rem}
+.switch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+#clock{font-family:var(--cond);font-variant-numeric:tabular-nums;font-weight:600;min-width:5.2rem}
+#clock.out{color:var(--ko);border-color:var(--ko)}
+
+/* portada */
+.cover{max-width:1180px;margin:0 auto;padding:2.2rem 1rem 3rem}
+.cover-head{max-width:64ch}
+.cover h2{font-size:2.1rem;line-height:1.15;margin:0 0 .6rem;font-weight:700}
+.cover p{margin:.4rem 0}
+.bases{font-size:.93rem;color:var(--ink2);border-left:3px solid var(--drop);padding:.2rem 0 .2rem .9rem;margin:1rem 0 1.6rem}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+.booklet-cover{background:var(--paper);border:1px solid var(--rule);border-top:10px solid var(--drop);padding:1.4rem 1.5rem 1.5rem;display:flex;flex-direction:column;gap:.7rem;border-radius:2px}
+.booklet-cover .letter{font-family:var(--cond);font-weight:700;font-size:3.4rem;line-height:1;color:var(--drop)}
+.booklet-cover h3{margin:0;font-size:1.35rem;line-height:1.25}
+.booklet-cover ul{margin:0;padding-left:1.1rem;font-size:.95rem;color:var(--ink2)}
+.booklet-cover .btn{align-self:flex-start;margin-top:auto}
+.settings{margin-top:1.6rem;font-family:var(--cond);color:var(--ink2);display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+
+/* examen */
+.exam{max-width:1180px;margin:0 auto;padding:1.4rem 1rem 4rem;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1.6rem;align-items:start}
+.booklet{background:var(--paper);border:1px solid var(--rule);padding:2rem 2.4rem 2.4rem;border-radius:2px}
+.booklet h2{margin:0 0 .2rem;font-size:1.6rem;line-height:1.2}
+.booklet .sub{font-family:var(--cond);color:var(--ink2);margin:0 0 1.2rem}
+.enun{max-width:68ch}
+.enun p,.enun li{margin:.45rem 0}
+.enun ol.exps>li{margin:.6rem 0}
+table.datos{border-collapse:collapse;margin:.8rem 0;font-size:.95rem;width:100%;max-width:62ch}
+table.datos th,table.datos td{border-bottom:1px solid var(--rule);padding:.4rem .5rem;text-align:left;vertical-align:top}
+table.datos th{font-family:var(--cond);font-weight:600;color:var(--ink2)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cals{display:flex;gap:1.2rem;flex-wrap:wrap;margin:.8rem 0 .2rem}
+table.cal{border-collapse:collapse;font-family:var(--cond);font-size:.86rem}
+table.cal caption{font-weight:600;text-align:left;padding-bottom:.2rem}
+table.cal th{font-weight:500;color:var(--ink2);width:2rem;padding:.1rem}
+table.cal td{text-align:center;padding:.18rem 0;font-variant-numeric:tabular-nums}
+table.cal td.we{color:var(--ink2);background:var(--desk)}
+table.cal td.fe{color:var(--ko);background:var(--ko-soft)}
+.nota{font-family:var(--cond);font-size:.85rem;color:var(--ink2)}
+.qs{list-style:none;margin:2rem 0 0;padding:0;counter-reset:q}
+.q{border-top:1px solid var(--rule);padding:1.2rem 0 1rem;max-width:68ch;scroll-margin-top:5rem}
+.q-head{display:flex;gap:.8rem;align-items:baseline}
+.q-num{font-family:var(--cond);font-weight:700;font-size:1.05rem;color:var(--drop);min-width:1.6rem}
+.q-text{margin:0;font-weight:600}
+.opts{margin:.6rem 0 0 2.4rem;display:flex;flex-direction:column;gap:.25rem}
+.opt{display:flex;gap:.65rem;align-items:flex-start;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;padding:.35rem .5rem;cursor:pointer;font-family:var(--serif);font-size:1rem;line-height:1.45}
+.opt:hover{background:var(--desk)}
+.opt .l{font-family:var(--cond);font-weight:600;color:var(--ink2);min-width:1.1rem}
+.opt[aria-pressed="true"]{background:var(--pen-soft);border-color:var(--pen)}
+.opt[aria-pressed="true"] .l{color:var(--pen)}
+.done .opt{cursor:default}
+.done .opt:hover{background:transparent}
+.opt.is-ok{background:var(--ok-soft);border-color:var(--ok)}
+.opt.is-ko{background:var(--ko-soft);border-color:var(--ko)}
+.fb{margin:.7rem 0 0 2.4rem;font-size:.93rem;display:none}
+.done .fb{display:block}
+.fb p{margin:.3rem 0;padding-left:.7rem;border-left:3px solid var(--rule)}
+.fb p.okf{border-color:var(--ok)}
+.fb .ref{font-family:var(--cond);color:var(--ink2);font-size:.85rem;border:0;padding:0}
+.fb .blank{font-family:var(--cond);color:var(--ink2)}
+.q.hidden{display:none}
+
+/* hoja de respuestas */
+.sheet{position:sticky;top:4.2rem;background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:1rem 1rem 1.1rem;font-family:var(--cond)}
+.sheet h2{font-size:1rem;margin:0;font-weight:600}
+.sheet .who{color:var(--ink2);font-size:.88rem;margin:.1rem 0 .7rem}
+.grid{display:grid;grid-template-columns:repeat(2,max-content);justify-content:space-between;column-gap:.4rem;border-top:2px solid var(--drop);padding-top:.5rem}
+.row{display:flex;align-items:center;gap:.2rem;padding:.13rem 0}
+.row .n{width:1.25rem;text-align:right;font-size:.82rem;color:var(--drop);font-weight:600;font-variant-numeric:tabular-nums;margin-right:.15rem;cursor:pointer;background:none;border:0;padding:0}
+.bub{position:relative;width:1.3rem;height:.95rem;border:1.5px solid var(--drop);border-radius:50%;background:transparent;color:var(--drop);font-size:.66rem;font-weight:600;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.bub::after{content:"";position:absolute;inset:1.5px;border-radius:50%;background:var(--pen);transform:scale(0);transition:transform .16s ease-out}
+.bub[aria-pressed="true"]{border-color:var(--pen);color:transparent}
+.bub[aria-pressed="true"]::after{transform:scale(1)}
+.done .bub{cursor:default}
+.bub.ring{box-shadow:0 0 0 1.5px var(--paper),0 0 0 3.5px var(--ok)}
+.bub.cross::before{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:2px;background:var(--ko);transform:rotate(-28deg);z-index:2}
+.progress{display:flex;justify-content:space-between;color:var(--ink2);font-size:.86rem;margin:.75rem 0 .6rem}
+.score{border-top:1px solid var(--rule);margin-top:.7rem;padding-top:.7rem;display:none}
+.done .score{display:block}
+.score dl{display:grid;grid-template-columns:1fr auto;gap:.15rem .6rem;margin:0;font-size:.92rem}
+.score dt{color:var(--ink2)}
+.score dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.grade{margin:.7rem 0 .3rem;display:flex;align-items:baseline;gap:.5rem}
+.grade b{font-size:2.1rem;line-height:1;font-variant-numeric:tabular-nums}
+.grade.pass b{color:var(--ok)} .grade.fail b{color:var(--ko)}
+.grade span{color:var(--ink2);font-size:.88rem}
+.other{font-size:.85rem;color:var(--ink2);margin:0}
+.actions{display:flex;flex-direction:column;gap:.45rem;margin-top:.8rem}
+.actions .btn{width:100%}
+.confirm{display:none;font-size:.88rem;color:var(--ink2);margin:.2rem 0}
+.confirm.on{display:block}
+
+.after{max-width:1180px;margin:0 auto;padding:0 1rem 4rem}
+.after-in{background:var(--paper);border:1px solid var(--rule);padding:1.6rem 2.4rem;max-width:calc(100% - 300px - 1.6rem);border-radius:2px}
+.after h2{margin:0 0 .4rem;font-size:1.3rem}
+.lit{border-top:1px solid var(--rule);padding:.55rem 0}
+.lit summary{cursor:pointer;font-family:var(--cond);font-weight:600}
+.lit p{max-width:70ch;font-size:.94rem;margin:.45rem 0;padding-left:.8rem;border-left:3px solid var(--pen)}
+.disclaim{font-size:.86rem;color:var(--ink2)}
+
+/* móvil: la hoja pasa a un cajón inferior */
+.sheet-toggle{display:none}
+@media (max-width:900px){
+  .exam{grid-template-columns:1fr;padding-bottom:6rem}
+  .booklet{padding:1.4rem 1.1rem 1.8rem}
+  .opts,.fb{margin-left:0}
+  .choices{grid-template-columns:1fr}
+  .cover h2{font-size:1.65rem}
+  .after-in{max-width:none;padding:1.2rem 1.1rem}
+  .sheet{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:78vh;overflow:auto;border-radius:12px 12px 0 0;transform:translateY(calc(100% - 3.4rem));transition:transform .2s ease-out;z-index:40;box-shadow:0 -6px 24px rgba(20,30,50,.18)}
+  .sheet.open{transform:none}
+  .sheet-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;padding:.2rem 0 .7rem;cursor:pointer;font-family:var(--cond);font-weight:600;font-size:1rem}
+  .sheet h2{display:none}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+@media print{
+  .bar,.cover,.actions,.sheet-toggle,.ctl{display:none!important}
+  body{background:#fff}
+  .exam{display:block}
+  .sheet{position:static;transform:none;box-shadow:none;margin-top:1rem;break-inside:avoid}
+  .booklet,.sheet,.after-in{border:0}
+  .after-in{max-width:none}
+  details.lit{display:block} details.lit>*{display:block}
+}
+[hidden]{display:none!important}
+.booklet,.paper,main{min-width:0}.tw{overflow-x:auto;max-width:100%}
+</style>
+<style id="hdr-sim3">
+.bar .back{flex:none;font:600 .85rem/1 var(--cond);color:var(--pen);text-decoration:none;white-space:nowrap;padding:.45rem .6rem;border:1px solid var(--rule);border-radius:8px;background:var(--paper)}
+.bar .back:hover{border-color:var(--pen);background:var(--pen-soft)}
+.bar .back:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+@media (max-width:560px){.bar .back .lg{display:none}}
+@media print{.bar .back{display:none}}
+</style>
+<style id="fix-movil">
+/* En el móvil la página solo se desplaza en vertical: las tablas anchas se desplazan dentro de su recuadro */
+html,body{overflow-x:clip}
+@supports not (overflow-x:clip){body{overflow-x:hidden}}
+@media (max-width:760px){
+  main table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  main pre{max-width:100%;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="back" href="indice.html" aria-label="Volver al índice general">↩<span class="lg"> Índice general</span></a>
+    <h1>Simulacro 1 de presupuesto <span>tercer ejercicio, 5 de diciembre</span></h1>
+    <div class="ctl" aria-label="Controles del examen">
+      <span class="switch" role="group" aria-label="Regla de corrección">
+        <button type="button" data-pen="1" aria-pressed="true">Con penalización</button>
+        <button type="button" data-pen="0" aria-pressed="false">Sin penalización</button>
+      </span>
+      <button type="button" class="btn" id="clock" aria-label="Pausar o reanudar el tiempo" hidden>60:00</button>
+      <button type="button" class="btn" id="theme" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
+      <button type="button" class="btn" id="fsm" aria-label="Reducir el tamaño del texto">A−</button>
+      <button type="button" class="btn" id="fsp" aria-label="Aumentar el tamaño del texto">A+</button>
+    </div>
+  </div>
+</header>
+
+<section class="cover" id="cover" aria-labelledby="cover-title">
+  <div class="cover-head">
+    <h2 id="cover-title">Elige uno de los dos supuestos</h2>
+    <p>Como el día del examen: lee las dos portadas, decide en un par de minutos y resuelve solo uno. Tienes papel y calculadora, nada más.</p>
+    <p class="bases">Bases de la convocatoria, subgrupos C1 y C2: «esta prueba consistirá en la resolución de un supuesto práctico de entre los dos propuestos por el tribunal». Máximo de 25,00 puntos y mínimo de 12,50 para superarla.</p>
+  </div>
+  <div class="choices">
+    <article class="booklet-cover">
+      <div class="letter" aria-hidden="true">A</div>
+      <h3>El presupuesto de Cártama Alta, de septiembre a enero</h3>
+      <ul><li>Contenido del presupuesto general</li><li>Documentación y plazos de elaboración</li><li>Exposición y reclamaciones</li><li>Aprobación definitiva y entrada en vigor</li><li>Prórroga</li></ul>
+      <button type="button" class="btn primary" data-start="A">Resolver el supuesto A</button>
+    </article>
+    <article class="booklet-cover">
+      <div class="letter" aria-hidden="true">B</div>
+      <h3>Leer una aplicación presupuestaria de la Diputación</h3>
+      <ul><li>Clasificaciones de la Orden EHA/3565/2008</li><li>Aplicación presupuestaria</li><li>Áreas, programas y capítulos</li><li>Vinculación jurídica en las Bases 2026</li><li>Crédito inicial y definitivo</li></ul>
+      <button type="button" class="btn primary" data-start="B">Resolver el supuesto B</button>
+    </article>
+  </div>
+  <div class="settings">
+    <label for="mins">Tiempo disponible</label>
+    <select id="mins" class="btn"><option value="45">45 minutos</option><option value="60" selected>60 minutos</option><option value="90">90 minutos</option></select>
+    <span>El reloj empieza al abrir el supuesto. Con penalización, cada fallo resta medio acierto: deja en blanco lo que no sepas.</span>
+  </div>
+</section>
+
+<div class="exam" id="exam" hidden>
+  <article class="booklet" id="booklet" aria-labelledby="bk-title">
+    <h2 id="bk-title"></h2>
+    <p class="sub" id="bk-sub"></p>
+    <div class="enun" id="enun"></div>
+    <ol class="qs" id="qs"></ol>
+  </article>
+  <aside class="sheet" id="sheet" aria-label="Hoja de respuestas">
+    <button type="button" class="sheet-toggle" id="sheetToggle" aria-expanded="false"><span>Hoja de respuestas</span><span id="miniProg"></span></button>
+    <h2>Hoja de respuestas</h2>
+    <p class="who" id="who"></p>
+    <div class="grid" id="grid" role="group" aria-label="Respuestas marcadas"></div>
+    <div class="progress"><span id="prog">0 marcadas</span><span id="blank"></span></div>
+    <div class="score" id="score" aria-live="polite"></div>
+    <div class="actions">
+      <p class="confirm" id="confirm">Vas a entregar con <b id="cfBlank"></b> preguntas en blanco. Ya no podrás cambiar respuestas.</p>
+      <button type="button" class="btn primary" id="deliver">Entregar y corregir</button>
+      <button type="button" class="btn" id="onlyKo" hidden>Ver solo los fallos</button>
+      <button type="button" class="btn" id="again" hidden>Repetir este supuesto</button>
+      <button type="button" class="btn" id="switchSup">Volver a las portadas</button>
+    </div>
+  </aside>
+</div>
+
+<section class="after" id="after" hidden>
+  <div class="after-in">
+    <h2>Los preceptos que se aplican</h2>
+    <p class="disclaim">Fragmentos literales del texto refundido de la Ley Reguladora de las Haciendas Locales (consolidado, última modificación: 28 de enero de 2026), del RD 500/1990 (sin modificaciones), de la Orden EHA/3565/2008 (consolidada a 19 de marzo de 2014: verifica en el BOE si ha cambiado después) y de las Bases de ejecución 2026 de la Diputación de Málaga, tal como figuran en tu carpeta. Los municipios son ficticios. Entrenamiento, no asesoramiento para casos reales.</p>
+    <details class="lit"><summary>Arts. 162 y 164 TRLHL · definición y contenido</summary><p>«la expresión cifrada, conjunta y sistemática de las obligaciones que, como máximo, pueden reconocer la entidad»</p><p>«c) Los estados de previsión de gastos e ingresos de las sociedades mercantiles cuyo capital social pertenezca íntegramente a la entidad local.»</p></details><details class="lit"><summary>Art. 168 TRLHL · elaboración y aprobación inicial</summary><p>«El presupuesto de la Entidad Local será formado por su Presidente»</p><p>«b) Liquidación del presupuesto del ejercicio anterior y avance de la del corriente, referida, al menos, a seis meses del ejercicio corriente.»</p><p>«será remitido a la Entidad Local de la que dependan antes del 15 de septiembre de cada año»</p><p>«al Pleno de la corporación antes del día 15 de octubre para su aprobación, enmienda o devolución.»</p><p>«El acuerdo de aprobación, que será único, habrá de detallar los presupuestos que integran el presupuesto general, no pudiendo aprobarse ninguno de ellos separadamente.»</p></details><details class="lit"><summary>Arts. 169 a 171 TRLHL · aprobación definitiva, reclamaciones y recurso</summary><p>«se expondrá al público, previo anuncio en el boletín oficial de la provincia o, en su caso, de la comunidad autónoma uniprovincial, por 15 días»</p><p>«en caso contrario, el Pleno dispondrá de un plazo de un mes para resolverlas.»</p><p>«habrá de realizarse antes del día 31 de diciembre del año anterior al del ejercicio en que deba aplicarse.»</p><p>«se considerará automáticamente prorrogado el del anterior, con sus créditos iniciales»</p><p>«c) Por ser de manifiesta insuficiencia los ingresos con relación a los gastos presupuestados o bien de estos respecto a las necesidades para las que esté previsto.»</p><p>«La interposición de recursos no suspenderá por sí sola la aplicación del presupuesto definitivamente aprobado por la corporación.»</p></details><details class="lit"><summary>Arts. 21 y 29 RD 500/1990 · prórroga y vinculación</summary><p>«En ningún caso tendrán singularmente la consideración de prorrogables las modificaciones de crédito»</p><p>«El Presupuesto definitivo se aprobará con efectos de 1 de enero y los créditos en él incluidos tendrán la consideración de créditos iniciales.»</p><p>«a) Respecto de la clasificación funcional, el grupo de función. b) Respecto de la clasificación económica, el capítulo.»</p></details><details class="lit"><summary>Orden EHA/3565/2008 · estructura</summary><p>«a) Por programas. b) Por categorías económicas. c) Opcionalmente, por unidades orgánicas.»</p><p>«vendrá definida, al menos, por la conjunción de las clasificaciones por programas y económica, en el nivel de grupo de programa o programa y concepto o subconcepto respectivamente.»</p><p>«La estructura por conceptos y subconceptos es abierta»</p><p>«Se entenderá por crédito inicial el asignado a cada aplicación presupuestaria en el presupuesto de la entidad definitivamente aprobado.»</p><p>«1621. Recogida de residuos.»</p><p>«165. Alumbrado público.»</p></details><details class="lit"><summary>Art. 5 Bases de ejecución 2026 Diputación · vinculaciones</summary><p>«Respecto de la clasificación orgánica a nivel de Centro Gestor. Respecto de la clasificación por programas a nivel de Programa. Respecto de la clasificación económica a nivel de Capítulo.»</p><p>«los créditos presupuestarios destinados a dietas, locomoción y otras indemnizaciones estarán vinculados en el nivel del artículo 23 de la clasificación económica.»</p><p>«Con respecto a las transferencias corrientes y de capital, la vinculación jurídica en su clasificación económica será en el nivel de artículo.»</p><p>«Los créditos de las siguientes aplicaciones presupuestarias vincularán en sí mismos»</p></details>
+  </div>
+</section>
+
+<script>
+const DATA={"A": {"titulo": "El presupuesto de Cártama Alta, de septiembre a enero", "enun": "<p>El <b>Ayuntamiento de Cártama Alta<\/b> (Málaga) tiene <b>32.000 habitantes<\/b>. Depende de él el <b>Patronato Municipal de Deportes<\/b>, organismo autónomo. Es titular del <b>100 %<\/b> de Aguas de Cártama Alta, S.A. y del <b>60 %<\/b> de Parque Empresarial del Valle, S.A.<\/p>\n<p>Así se tramita el presupuesto de 2027:<\/p>\n<div class=\"tw\"><table class=\"datos\"><thead><tr><th scope=\"col\">Fecha<\/th><th scope=\"col\">Hecho<\/th><\/tr><\/thead><tbody>\n<tr><td>22 sep. 2026<\/td><td>El Patronato remite su presupuesto al Ayuntamiento.<\/td><\/tr>\n<tr><td>30 oct. 2026<\/td><td>El Alcalde remite el presupuesto general, informado por la Intervención, al Pleno.<\/td><\/tr>\n<tr><td>26 nov. 2026<\/td><td>El Pleno lo aprueba inicialmente.<\/td><\/tr>\n<tr><td>2 dic. 2026<\/td><td>Se publica el anuncio de exposición pública en el BOP.<\/td><\/tr>\n<tr><td>Durante la exposición<\/td><td>Reclama la <b>Asociación de Vecinos El Molino<\/b>: falta crédito para pagar una sentencia firme contra el Ayuntamiento. Reclama también un <b>vecino de Coín<\/b>, sin intereses en Cártama Alta, porque le parece excesivo el gasto en fiestas.<\/td><\/tr>\n<tr><td>29 dic. 2026<\/td><td>El Pleno resuelve las reclamaciones y aprueba definitivamente.<\/td><\/tr>\n<tr><td>14 ene. 2027<\/td><td>Se publica en el BOP, resumido por capítulos.<\/td><\/tr>\n<\/tbody><\/table><\/div>", "preg": [{"id": "A01", "q": "Según el TRLHL, ¿qué expresan los créditos del estado de gastos del presupuesto?", "o": ["Las obligaciones que, como máximo, puede reconocer la entidad", "Las obligaciones que la entidad debe reconocer obligatoriamente", "Una previsión orientativa, como los ingresos", "Los pagos que se harán en el año"], "ok": 0, "fb": ["Correcta. Art. 162: en gastos, «como máximo»; en ingresos, los derechos que se prevean liquidar.", "El crédito es un límite, no una obligación de gastar.", "Los ingresos son previsiones; los gastos son límites.", "Se habla de obligaciones reconocidas, no de pagos."], "ref": "art. 162 TRLHL"}, {"id": "A02", "q": "¿Qué integra el presupuesto general de Cártama Alta?", "o": ["Los anteriores y también los de Parque Empresarial del Valle", "Solo el presupuesto del Ayuntamiento", "El presupuesto del Ayuntamiento, el del Patronato y los estados de previsión de Aguas de Cártama Alta", "El del Ayuntamiento y el del Patronato, pero no los de las sociedades"], "ok": 2, "fb": ["Esa sociedad no es del 100 %. Remite sus previsiones y programas (art. 168.3), que se unen como anexo (art. 166.1.b).", "También el del organismo autónomo y el de la sociedad íntegramente municipal.", "Correcta. Art. 164.1: solo las sociedades con capital íntegramente local. Parque Empresarial del Valle (60 %) no se integra.", "La sociedad del 100 % se integra con sus estados de previsión."], "ref": "art. 164 TRLHL"}, {"id": "A03", "q": "¿Quién forma el presupuesto de la entidad?", "o": ["El Interventor", "La Comisión Especial de Cuentas", "El Pleno", "El Presidente de la entidad, es decir, el Alcalde"], "ok": 3, "fb": ["El Interventor informa el presupuesto, no lo forma.", "Interviene en la Cuenta General.", "El Pleno lo aprueba, enmienda o devuelve.", "Correcta. Art. 168.1."], "ref": "art. 168 TRLHL"}, {"id": "A04", "q": "¿Qué documento NO es uno de los que deben unirse al presupuesto según el art. 168.1?", "o": ["La memoria explicativa", "La Cuenta General del ejercicio anterior", "El anexo de personal", "El informe económico-financiero"], "ok": 1, "fb": ["Es la letra a).", "Correcta. La Cuenta General tiene su propio procedimiento (arts. 208 a 212). El art. 168.1 exige la liquidación del anterior y el avance del corriente.", "Es la letra c).", "Es la letra g)."], "ref": "art. 168.1 TRLHL"}, {"id": "A05", "q": "¿A cuántos meses del ejercicio corriente debe referirse, al menos, el avance de la liquidación?", "o": ["A seis meses", "A nueve meses", "A tres meses", "Al ejercicio completo"], "ok": 0, "fb": ["Correcta. Art. 168.1.b).", "Son seis.", "Son seis.", "Sería la liquidación, no el avance."], "ref": "art. 168.1.b TRLHL"}, {"id": "A06", "q": "El Patronato remitió su presupuesto el 22 de septiembre. ¿Cumplió el plazo?", "o": ["Sí: el plazo acaba el 15 de octubre", "Sí: el plazo acaba el 30 de septiembre", "No: debía remitirlo antes del 15 de septiembre", "No hay plazo para los organismos autónomos"], "ok": 2, "fb": ["El 15 de octubre es la fecha para remitir al Pleno el presupuesto general.", "Es el 15 de septiembre.", "Correcta. Art. 168.2.", "Lo fija el art. 168.2."], "ref": "art. 168.2 TRLHL"}, {"id": "A07", "q": "¿Y el Alcalde, que remitió el presupuesto general al Pleno el 30 de octubre?", "o": ["Sí: el límite es el 31 de diciembre", "Sí: el límite es el 15 de noviembre", "Tampoco: debía remitirlo antes del 15 de octubre", "Sí, porque iba informado por la Intervención"], "ok": 2, "fb": ["El 31 de diciembre es para la aprobación definitiva.", "Es el 15 de octubre.", "Correcta. Art. 168.4.", "El informe es obligatorio, pero no cambia el plazo."], "ref": "art. 168.4 TRLHL"}, {"id": "A08", "q": "¿Puede el Pleno aprobar ese día solo el presupuesto del Ayuntamiento y dejar el del Patronato para diciembre?", "o": ["Sí, si el del Patronato no está listo", "Sí, con informe favorable del Interventor", "Sí, porque el Patronato tiene personalidad jurídica propia", "No: el acuerdo es único y ninguno de los presupuestos puede aprobarse separadamente"], "ok": 3, "fb": ["La Ley lo prohíbe.", "La Ley lo prohíbe.", "Aun así, el acuerdo es único.", "Correcta. Art. 168.5."], "ref": "art. 168.5 TRLHL"}, {"id": "A09", "q": "Tras la aprobación inicial, ¿cuánto dura la exposición pública?", "o": ["30 días", "10 días", "Un mes, ante el Alcalde", "15 días, previo anuncio en el BOP, para examinarlo y presentar reclamaciones ante el Pleno"], "ok": 3, "fb": ["Son 15.", "Son 15.", "Son 15 días y las reclamaciones van al Pleno.", "Correcta. Art. 169.1."], "ref": "art. 169.1 TRLHL"}, {"id": "A10", "q": "Si no se hubiera presentado ninguna reclamación, ¿qué ocurriría?", "o": ["El presupuesto se consideraría definitivamente aprobado", "El Pleno tendría que aprobarlo de nuevo", "Lo aprobaría el Alcalde por decreto", "Entraría en vigor sin publicarse"], "ok": 0, "fb": ["Correcta. Art. 169.1.", "No hace falta un nuevo acuerdo.", "Se considera aprobado sin más.", "La entrada en vigor exige publicarlo (art. 169.5)."], "ref": "art. 169.1 TRLHL"}, {"id": "A11", "q": "Habiendo reclamaciones, ¿de qué plazo dispone el Pleno para resolverlas?", "o": ["15 días", "Un mes", "Tres meses", "Hasta el 31 de diciembre, sin otro límite"], "ok": 1, "fb": ["Son el plazo de exposición.", "Correcta. Art. 169.1.", "Es un mes.", "La Ley fija un mes, aunque la aprobación definitiva debe ser antes del 31 de diciembre."], "ref": "art. 169.1 TRLHL"}, {"id": "A12", "q": "¿Está legitimado el vecino de Coín para reclamar?", "o": ["Sí: cualquier persona puede reclamar", "Sí, porque paga impuestos en España", "No: no habita en el municipio ni resulta directamente afectado", "Sí, si lo hace a través de un abogado"], "ok": 2, "fb": ["La Ley enumera los interesados.", "No es un criterio del art. 170.1.", "Correcta. Art. 170.1. Además, su motivo tampoco es una causa del art. 170.2.", "La representación no da legitimación."], "ref": "art. 170 TRLHL"}, {"id": "A13", "q": "¿Y la Asociación de Vecinos El Molino?", "o": ["No: solo pueden reclamar personas físicas", "Sí, si actúa en defensa de los intereses que le son propios, y su causa es válida: omitir el crédito para una obligación exigible", "Sí, pero su causa no es válida", "No: las sentencias se pagan fuera del presupuesto"], "ok": 1, "fb": ["La letra c) incluye asociaciones vecinales.", "Correcta. Art. 170.1.c) y 170.2.b).", "Omitir el crédito para obligaciones exigibles es causa de reclamación (art. 170.2.b).", "Las obligaciones de pago derivadas de sentencia firme son exigibles (art. 173.1)."], "ref": "art. 170 TRLHL"}, {"id": "A14", "q": "¿Cuál de estos motivos NO permite reclamar contra el presupuesto?", "o": ["Que no se hayan seguido los trámites legales", "Que los ingresos sean manifiestamente insuficientes para los gastos", "Que se haya omitido un crédito necesario para una obligación exigible", "Que el gasto en fiestas parezca excesivo"], "ok": 3, "fb": ["Es la letra a).", "Es la letra c).", "Es la letra b).", "Correcta. Es un desacuerdo de oportunidad. Las causas del art. 170.2 son tasadas."], "ref": "art. 170.2 TRLHL"}, {"id": "A15", "q": "¿Antes de qué fecha debe producirse la aprobación definitiva?", "o": ["Antes del 15 de diciembre", "Antes del 31 de diciembre del año anterior al del ejercicio", "Antes del 31 de enero del propio ejercicio", "No hay fecha: basta con aprobarlo"], "ok": 1, "fb": ["El límite es el 31.", "Correcta. Art. 169.2. El 29 de diciembre cumple.", "Es el 31 de diciembre del año anterior.", "La Ley fija el 31 de diciembre."], "ref": "art. 169.2 TRLHL"}, {"id": "A16", "q": "¿Dónde se publica el presupuesto definitivo?", "o": ["Íntegro en el BOE", "En el boletín de la corporación si lo tiene y, resumido por capítulos, en el BOP", "Solo en el tablón de anuncios", "En el BOP, íntegro y con todos sus anexos"], "ok": 1, "fb": ["No se publica en el BOE.", "Correcta. Art. 169.3.", "Se publica en el BOP.", "En el BOP se publica resumido por capítulos."], "ref": "art. 169.3 TRLHL"}, {"id": "A17", "q": "¿Cuándo entra en vigor el presupuesto de 2027?", "o": ["Al publicarse, el 14 de enero de 2027", "El 29 de diciembre de 2026, al aprobarse", "El 1 de enero de 2027, aunque no se haya publicado", "A los 15 días hábiles de publicarse"], "ok": 0, "fb": ["Correcta. Art. 169.5: entra en vigor una vez publicado en la forma prevista.", "Hace falta la publicación.", "Entra en vigor con la publicación. Sus créditos sí tienen efectos desde el 1 de enero (art. 21.6 RD 500).", "No hay vacatio."], "ref": "art. 169.5 TRLHL"}, {"id": "A18", "q": "¿Qué presupuesto se aplica del 1 al 14 de enero de 2027?", "o": ["Ninguno: no se puede gastar", "El de 2027 aprobado, aunque no publicado", "El de 2026 con sus créditos definitivos", "El de 2026, prorrogado automáticamente con sus créditos iniciales"], "ok": 3, "fb": ["La prórroga es automática.", "Aún no está en vigor.", "Se prorroga con los créditos iniciales, no con las modificaciones.", "Correcta. Art. 169.6 TRLHL y art. 21.1 RD 500."], "ref": "art. 169.6 TRLHL"}, {"id": "A19", "q": "¿Qué créditos de 2026 NO se prorrogan?", "o": ["Los gastos de personal", "Los gastos corrientes en bienes y servicios", "Las modificaciones de crédito y los créditos de programas que debían acabar en 2026 o financiados con ingresos afectados que solo iban a percibirse en 2026", "Ninguno: se prorroga todo"], "ok": 2, "fb": ["Se prorrogan.", "Se prorrogan.", "Correcta. Art. 21.2 RD 500 y art. 169.6 TRLHL.", "Hay exclusiones."], "ref": "art. 21.2 RD 500"}, {"id": "A20", "q": "Una vez aprobado el presupuesto definitivo, ¿qué ocurre con las modificaciones hechas sobre el prorrogado?", "o": ["Se entienden hechas sobre el definitivo, salvo que el Pleno acuerde que se consideran incluidas en los créditos iniciales, en cuyo caso se anulan", "Se anulan todas", "Deben aprobarse de nuevo", "Pasan a ser créditos iniciales automáticamente"], "ok": 0, "fb": ["Correcta. Art. 21.6 RD 500.", "Se mantienen, salvo esa decisión del Pleno.", "No hace falta.", "Solo si el Pleno lo dispone, y entonces se anulan como modificaciones."], "ref": "art. 21.6 RD 500"}]}, "B": {"titulo": "Leer una aplicación presupuestaria de la Diputación", "enun": "<p>Una opositora en prácticas en la <b>Diputación Provincial de Málaga<\/b> revisa estas aplicaciones y gastos del presupuesto de 2026. Los códigos de centro gestor marcados con asterisco son ficticios.<\/p>\n<div class=\"tw\"><table class=\"datos\"><thead><tr><th scope=\"col\">Aplicación<\/th><th scope=\"col\">Denominación<\/th><\/tr><\/thead><tbody>\n<tr><td>2501/9261/22200<\/td><td>Informática y Telecomunicaciones. Servicio de telecomunicaciones<\/td><\/tr>\n<tr><td>3001*/3321/22001<\/td><td>Bibliotecas. Prensa, revistas, libros y otras publicaciones. Saldo: <b>0 €<\/b><\/td><\/tr>\n<tr><td>3001*/3321/22100<\/td><td>Bibliotecas. Energía eléctrica. Saldo: <b>5.000 €<\/b><\/td><\/tr>\n<tr><td>3001*/3321/23020<\/td><td>Bibliotecas. Dietas del personal. Saldo: <b>0 €<\/b><\/td><\/tr>\n<tr><td>3001*/3321/23120<\/td><td>Bibliotecas. Locomoción del personal. Saldo: <b>900 €<\/b><\/td><\/tr>\n<\/tbody><\/table><\/div>\n<p>También tiene que clasificar: la amortización de un préstamo a largo plazo con un banco, la recogida de residuos y el alumbrado público.<\/p>", "preg": [{"id": "B01", "q": "¿Con qué criterios se clasifican los estados de gastos de las entidades locales?", "o": ["Por programas y por unidades orgánicas, obligatoriamente", "Por programas, por categorías económicas y, opcionalmente, por unidades orgánicas", "Solo por categorías económicas", "Por funciones y por capítulos"], "ok": 1, "fb": ["La orgánica es opcional.", "Correcta. Art. 3 de la Orden EHA/3565/2008.", "También por programas.", "La Orden habla de programas y categorías económicas."], "ref": "art. 3 Orden"}, {"id": "B02", "q": "¿Qué define, como mínimo, la aplicación presupuestaria?", "o": ["El capítulo y el área de gasto", "La conjunción de la clasificación por programas (grupo de programa o programa) y la económica (concepto o subconcepto)", "La orgánica, siempre", "El artículo económico y la política de gasto"], "ok": 1, "fb": ["Ese nivel es demasiado agregado.", "Correcta. Art. 6 de la Orden.", "Solo si la entidad opta por usarla.", "El mínimo es grupo de programa y concepto."], "ref": "art. 6 Orden"}, {"id": "B03", "q": "¿Qué significa cada bloque de 2501/9261/22200?", "o": ["Programa, orgánica y económica", "Capítulo, artículo y concepto", "Área de gasto, programa y partida", "Orgánica (centro gestor), programa y económica (subconcepto)"], "ok": 3, "fb": ["El primer bloque es la orgánica.", "Son tres clasificaciones distintas, no tres niveles de la económica.", "El primer bloque es el centro gestor.", "Correcta. Art. 4 de las Bases: la Diputación clasifica por orgánica, programas y económica, y el art. 6 de la Orden define así la aplicación."], "ref": "art. 6 Orden; art. 4 Bases"}, {"id": "B04", "q": "¿A qué área de gasto pertenece el programa 9261?", "o": ["Área 9, Actuaciones de carácter general", "Área 2, Actuaciones de protección y promoción social", "Área 0, Deuda pública", "Área 1, Servicios públicos básicos"], "ok": 0, "fb": ["Correcta. El primer dígito del programa indica el área (anexo I).", "Empieza por 9.", "Empieza por 9.", "Empieza por 9."], "ref": "anexo I Orden"}, {"id": "B05", "q": "¿A qué capítulo pertenece el subconcepto 222.00?", "o": ["Capítulo 6, Inversiones reales", "Capítulo 1, Gastos de personal", "Capítulo 2, Gastos corrientes en bienes y servicios", "Capítulo 4, Transferencias corrientes"], "ok": 2, "fb": ["Las comunicaciones son gasto corriente.", "No es personal.", "Correcta. Artículo 22, concepto 222, Comunicaciones; subconcepto 222.00, Servicios de telecomunicaciones.", "No es una transferencia."], "ref": "anexo III Orden"}, {"id": "B06", "q": "¿Hasta qué nivel es cerrada y obligatoria la clasificación por programas?", "o": ["Es cerrada en áreas, políticas, grupos de programas y en los programas que figuran en el anexo I; es abierta a partir de ahí", "Es abierta en todos sus niveles", "Es cerrada en todos sus niveles", "Solo es obligatoria el área de gasto"], "ok": 0, "fb": ["Correcta. Art. 4.3 y anexo I de la Orden. Por eso la Diputación puede crear el 9261.", "Los niveles superiores son cerrados.", "Es abierta a partir de programas y subprogramas no previstos.", "También políticas y grupos."], "ref": "art. 4.3 Orden"}, {"id": "B07", "q": "¿Y la clasificación económica de gastos?", "o": ["Es cerrada en todos sus niveles", "Es abierta incluso en capítulos", "No admite partidas", "Es abierta en conceptos y subconceptos, y los subconceptos pueden desarrollarse en partidas, también abiertas"], "ok": 3, "fb": ["Es abierta en conceptos y subconceptos.", "Los capítulos son los del anexo III.", "El art. 5.5 las admite.", "Correcta. Art. 5.4 y 5.5 de la Orden."], "ref": "art. 5 Orden"}, {"id": "B08", "q": "¿Cuál es la vinculación general de los créditos en la Diputación?", "o": ["Área, política de gasto y artículo", "La propia aplicación presupuestaria", "Centro gestor en la orgánica, programa en la de programas y capítulo en la económica", "Delegación, grupo de programas y concepto"], "ok": 2, "fb": ["No es la regla general.", "Esa vinculación es solo para las aplicaciones de la letra f).", "Correcta. Art. 5.1 de las Bases 2026.", "No es la regla general."], "ref": "art. 5.1 Bases"}, {"id": "B09", "q": "Bibliotecas quiere comprar revistas por 1.200 € y la aplicación 22001 tiene saldo cero. ¿Puede hacerlo sin modificar créditos?", "o": ["No: hace falta una transferencia de crédito", "Sí: 22001 y 22100 están en la misma bolsa (mismo centro gestor, mismo programa y capítulo 2) y hay 5.000 € disponibles", "No: hace falta un crédito extraordinario", "Sí, pero solo con acuerdo del Pleno"], "ok": 1, "fb": ["Dentro de la misma bolsa de vinculación no hace falta.", "Correcta. Art. 5.1 y art. 6 de las Bases. El control contable sigue llevándose por aplicación.", "La bolsa tiene saldo y el art. 5.2 incluso evita el extraordinario si la aplicación no está abierta.", "No hace falta ningún acuerdo."], "ref": "arts. 5 y 6 Bases"}, {"id": "B10", "q": "Para pagar una dieta, ¿puede usarse el saldo de 22100?", "o": ["Sí, porque todo es capítulo 2", "Sí, con autorización del Interventor", "No: las dietas, la locomoción y otras indemnizaciones vinculan en el artículo 23", "No, y tampoco el de 23120"], "ok": 2, "fb": ["Hay una excepción para el artículo 23.", "La vinculación la fijan las Bases.", "Correcta. Art. 5.3.b) de las Bases. Sí podría usarse el saldo de 23120 (locomoción), que está en el mismo artículo 23.", "23020 y 23120 están en el mismo artículo 23."], "ref": "art. 5.3.b Bases"}, {"id": "B11", "q": "¿Puede el saldo de otras aplicaciones del capítulo 2 del mismo centro gestor y programa cubrir gasto en 2501/9261/22200?", "o": ["Sí, como cualquier aplicación del capítulo 2", "No: esa aplicación vincula en sí misma", "Sí, si el gasto es inferior a 3.000 €", "Solo dentro del artículo 22"], "ok": 1, "fb": ["Es una excepción expresa.", "Correcta. Art. 5.3.f) de las Bases.", "No hay esa regla.", "Vincula en la propia aplicación."], "ref": "art. 5.3.f Bases"}, {"id": "B12", "q": "¿Cómo vinculan los créditos del capítulo 1 en la Diputación?", "o": ["Por centro gestor, programa y capítulo", "Por artículo", "Por área de gasto y capítulo, sin vinculación orgánica", "Cada aplicación en sí misma"], "ok": 2, "fb": ["Esa es la regla general, con la excepción del capítulo 1.", "El artículo es para dietas y transferencias.", "Correcta. Art. 5.3.a) de las Bases.", "No es así."], "ref": "art. 5.3.a Bases"}, {"id": "B13", "q": "¿Y las transferencias corrientes y de capital?", "o": ["A nivel de capítulo", "En la económica, a nivel de artículo", "A nivel de concepto", "Por área de gasto"], "ok": 1, "fb": ["Para las transferencias se baja al artículo.", "Correcta. Art. 5.3.d) de las Bases.", "Es el artículo.", "Esa regla es del capítulo 1."], "ref": "art. 5.3.d Bases"}, {"id": "B14", "q": "¿Qué límites mínimos de vinculación debe respetar cualquier entidad que fije su vinculación en las bases?", "o": ["El área de gasto y la sección", "La política de gasto y el artículo", "Ninguno: es libre", "El grupo de función en la clasificación funcional y el capítulo en la económica"], "ok": 3, "fb": ["No es lo que dice el art. 29.", "No es lo que dice el art. 29.", "El art. 29 fija límites.", "Correcta. Art. 29 RD 500/1990, con la terminología de su época (hoy, clasificación por programas)."], "ref": "art. 29 RD 500"}, {"id": "B15", "q": "¿En qué programa se clasifica la recogida de residuos?", "o": ["1621, Recogida de residuos", "163, Limpieza viaria", "1622, Gestión de residuos sólidos urbanos", "920, Administración general"], "ok": 0, "fb": ["Correcta. Anexo I: área 1, política 16, grupo 162.", "La limpieza viaria es otra cosa.", "La recogida es el 1621.", "Es un servicio público básico."], "ref": "anexo I Orden"}, {"id": "B16", "q": "¿Y el alumbrado público?", "o": ["161, Abastecimiento de agua", "425, Energía", "165, Alumbrado público", "153, Vías públicas"], "ok": 2, "fb": ["No es alumbrado.", "Es un programa del área 4, de actuaciones económicas.", "Correcta. Anexo I.", "No es alumbrado."], "ref": "anexo I Orden"}, {"id": "B17", "q": "¿Dónde se clasifica la amortización de un préstamo a largo plazo con un banco?", "o": ["Capítulo 9, concepto 913", "Capítulo 3, gastos financieros", "Capítulo 8, activos financieros", "Concepto 911"], "ok": 0, "fb": ["Correcta. Concepto 913: amortización de préstamos a largo plazo de entes de fuera del sector público. Los intereses irían al capítulo 3.", "En el capítulo 3 van los intereses, no la devolución del principal.", "Amortizar es reducir un pasivo.", "El 911 es para préstamos de entes del sector público."], "ref": "anexo III Orden"}, {"id": "B18", "q": "¿Cómo se denomina el capítulo 5 del estado de gastos?", "o": ["Ingresos patrimoniales", "Transferencias de capital", "Activos financieros", "Fondo de Contingencia y Otros Imprevistos"], "ok": 3, "fb": ["Ese es el capítulo 5 de ingresos.", "Es el capítulo 7.", "Es el capítulo 8.", "Correcta. Anexo III de la Orden."], "ref": "anexo III Orden"}, {"id": "B19", "q": "¿Cómo se denomina el capítulo 3 del estado de ingresos?", "o": ["Tasas, precios públicos y otros ingresos", "Gastos financieros", "Impuestos indirectos", "Transferencias corrientes"], "ok": 0, "fb": ["Correcta. Anexo IV de la Orden.", "Es el capítulo 3 de gastos.", "Es el capítulo 2 de ingresos.", "Es el capítulo 4."], "ref": "anexo IV Orden"}, {"id": "B20", "q": "¿Qué diferencia hay entre crédito inicial y crédito definitivo?", "o": ["El inicial es el de la aprobación inicial; el definitivo, el de la aprobación definitiva", "Son lo mismo", "El definitivo es el que queda tras la liquidación", "El inicial es el del presupuesto definitivamente aprobado; el definitivo es el inicial más o menos las modificaciones"], "ok": 3, "fb": ["No: el inicial es el del presupuesto ya aprobado definitivamente.", "Se diferencian por las modificaciones.", "Es el vigente en cada momento.", "Correcta. Art. 8 de la Orden."], "ref": "art. 8 Orden"}]}};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let sup=null, resp=[], done=false, pen=1, koOnly=false, left=3600, tick=null;
+
+/* tema y tamaño */
+$('#theme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';};
+let fs=17;$('#fsp').onclick=()=>{fs=Math.min(22,fs+1);document.documentElement.style.setProperty('--fs',fs+'px');};
+$('#fsm').onclick=()=>{fs=Math.max(14,fs-1);document.documentElement.style.setProperty('--fs',fs+'px');};
+
+/* regla de corrección */
+$$('[data-pen]').forEach(b=>b.onclick=()=>{pen=+b.dataset.pen;$$('[data-pen]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(done)drawScore();});
+
+/* reloj */
+function fmt(t){const m=Math.floor(Math.abs(t)/60),s=Math.abs(t)%60;return(t<0?'−':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function paintClock(){const c=$('#clock');c.textContent=left>0?fmt(left):'Tiempo agotado';c.classList.toggle('out',left<=0);}
+function stopClock(){if(tick){clearInterval(tick);tick=null;}}
+function startClock(){stopClock();tick=setInterval(()=>{left--;paintClock();if(left<=0)stopClock();},1000);}
+$('#clock').onclick=()=>{if(done||left<=0)return;tick?stopClock():startClock();$('#clock').setAttribute('aria-pressed',tick?'false':'true');};
+
+/* abrir supuesto */
+function open(k){
+  sup=k;const d=DATA[k];resp=d.preg.map(()=>-1);done=false;koOnly=false;
+  $('#cover').hidden=true;$('#exam').hidden=false;$('#after').hidden=true;$('#clock').hidden=false;
+  $('#bk-title').textContent='Supuesto '+k+'. '+d.titulo;
+  $('#bk-sub').textContent=d.preg.length+' preguntas con cuatro opciones y una sola correcta. La nota se escala a 25 puntos.';
+  $('#who').textContent='Supuesto '+k;
+  $('#enun').innerHTML=d.enun;
+  $('#qs').innerHTML=d.preg.map((p,i)=>'<li class="q" id="q'+i+'"><div class="q-head"><span class="q-num">'+(i+1)+'</span><p class="q-text">'+p.q+'</p></div><div class="opts" role="group" aria-label="Opciones de la pregunta '+(i+1)+'">'
+    +p.o.map((o,j)=>'<button type="button" class="opt" data-i="'+i+'" data-j="'+j+'" aria-pressed="false"><span class="l">'+'abcd'[j]+')</span><span>'+o+'</span></button>').join('')
+    +'</div><div class="fb" id="fb'+i+'"></div></li>').join('');
+  $('#grid').innerHTML=d.preg.map((p,i)=>'<div class="row"><button type="button" class="n" data-go="'+i+'" aria-label="Ir a la pregunta '+(i+1)+'">'+(i+1)+'</button>'
+    +[0,1,2,3].map(j=>'<button type="button" class="bub" data-i="'+i+'" data-j="'+j+'" aria-pressed="false" aria-label="Pregunta '+(i+1)+', opción '+'abcd'[j]+'">'+'abcd'[j]+'</button>').join('')+'</div>').join('');
+  document.body.classList.remove('done');$('#exam').classList.remove('done');
+  $('#deliver').hidden=false;$('#onlyKo').hidden=true;$('#again').hidden=true;$('#confirm').classList.remove('on');$('#deliver').textContent='Entregar y corregir';
+  $('#score').innerHTML='';
+  left=+$('#mins').value*60;paintClock();startClock();
+  bind();sync();window.scrollTo({top:0});
+}
+function bind(){
+  $$('#qs .opt, #grid .bub').forEach(b=>b.onclick=()=>{if(done)return;const i=+b.dataset.i,j=+b.dataset.j;resp[i]=resp[i]===j?-1:j;sync();resetConfirm();});
+  $$('#grid .n').forEach(b=>b.onclick=()=>{const q=$('#q'+b.dataset.go);q.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});$('#sheet').classList.remove('open');$('#sheetToggle').setAttribute('aria-expanded','false');});
+}
+function sync(){
+  resp.forEach((r,i)=>{
+    $$('[data-i="'+i+'"]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.j===r));
+  });
+  const m=resp.filter(r=>r>=0).length;
+  $('#prog').textContent=m+(m===1?' marcada':' marcadas');$('#blank').textContent=(resp.length-m)+' en blanco';
+  $('#miniProg').textContent=m+' de '+resp.length+', '+(left>0?fmt(left):'sin tiempo');
+}
+setInterval(()=>{if(sup&&!done)$('#miniProg').textContent=resp.filter(r=>r>=0).length+' de '+resp.length+', '+(left>0?fmt(left):'sin tiempo');},1000);
+
+/* entregar con confirmación en dos pasos */
+let armed=false;
+function resetConfirm(){armed=false;$('#confirm').classList.remove('on');$('#deliver').textContent='Entregar y corregir';}
+$('#deliver').onclick=()=>{
+  const b=resp.filter(r=>r<0).length;
+  if(!armed){armed=true;$('#cfBlank').textContent=b;$('#confirm').classList.add('on');$('#deliver').textContent='Sí, entregar';return;}
+  correct();
+};
+function correct(){
+  done=true;armed=false;stopClock();$('#confirm').classList.remove('on');
+  $('#exam').classList.add('done');
+  const d=DATA[sup];
+  d.preg.forEach((p,i)=>{
+    $$('#q'+i+' .opt').forEach(b=>{const j=+b.dataset.j;b.classList.toggle('is-ok',j===p.ok);b.classList.toggle('is-ko',j===resp[i]&&j!==p.ok);b.disabled=true;});
+    $$('#grid .bub[data-i="'+i+'"]').forEach(b=>{const j=+b.dataset.j;b.classList.toggle('ring',j===p.ok);b.classList.toggle('cross',j===resp[i]&&j!==p.ok);b.disabled=true;});
+    $('#fb'+i).innerHTML=(resp[i]<0?'<p class="blank">La dejaste en blanco: ni suma ni resta.</p>':'')
+      +p.fb.map((f,j)=>'<p class="'+(j===p.ok?'okf':'')+'"><b>'+'abcd'[j]+')</b> '+f+'</p>').join('')
+      +'<p class="ref">Base legal: '+p.ref+'</p>';
+  });
+  $('#deliver').hidden=true;$('#onlyKo').hidden=false;$('#again').hidden=false;$('#after').hidden=false;
+  drawScore();
+  $('#sheet').classList.add('open');$('#sheetToggle').setAttribute('aria-expanded','true');
+}
+function drawScore(){
+  const p=DATA[sup].preg;let a=0,f=0,b=0;
+  p.forEach((x,i)=>{if(resp[i]<0)b++;else if(resp[i]===x.ok)a++;else f++;});
+  const N=p.length, con=Math.max(0,(a-f/2)*25/N), sin=a*25/N, nota=pen?con:sin, otra=pen?sin:con;
+  const n=x=>x.toFixed(2).replace('.',',');
+  $('#score').innerHTML='<dl><dt>Aciertos</dt><dd>'+a+'</dd><dt>Fallos</dt><dd>'+f+'</dd><dt>En blanco</dt><dd>'+b+'</dd></dl>'
+    +'<div class="grade '+(nota>=12.5?'pass':'fail')+'"><b>'+n(nota)+'</b><span>de 25 '+(pen?'con':'sin')+' penalización, '+(nota>=12.5?'superado':'no superado')+'</span></div>'
+    +'<p class="other">'+(pen?'Sin':'Con')+' penalización habrías sacado '+n(otra)+'.</p>';
+}
+$('#onlyKo').onclick=()=>{koOnly=!koOnly;const p=DATA[sup].preg;p.forEach((x,i)=>$('#q'+i).classList.toggle('hidden',koOnly&&resp[i]===x.ok));$('#onlyKo').textContent=koOnly?'Ver todas las preguntas':'Ver solo los fallos';};
+$('#again').onclick=()=>open(sup);
+$('#switchSup').onclick=()=>{stopClock();sup=null;$('#exam').hidden=true;$('#after').hidden=true;$('#cover').hidden=false;$('#clock').hidden=true;window.scrollTo({top:0});};
+$$('[data-start]').forEach(b=>b.onclick=()=>open(b.dataset.start));
+$('#sheetToggle').onclick=()=>{const s=$('#sheet');s.classList.toggle('open');$('#sheetToggle').setAttribute('aria-expanded',s.classList.contains('open'));};
+</script>
+</body>
+</html>

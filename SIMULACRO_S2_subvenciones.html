@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulacro 2 de subvenciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#E6E9EE; --paper:#FFFFFF; --ink:#262A31; --ink2:#5B626D; --rule:#D5D9E0;
+  --drop:#3F9A92; --drop-soft:#E3F2F0; --pen:#1F3FA6; --pen-soft:#E7ECFA;
+  --ok:#17734A; --ok-soft:#E3F2EA; --ko:#B3261E; --ko-soft:#F9E5E3;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --cond:"IBM Plex Sans Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif;
+  --fs:17px;
+}
+:root[data-theme="dark"]{
+  --desk:#14171C; --paper:#1D2128; --ink:#E4E7EC; --ink2:#A2A9B4; --rule:#343A44;
+  --drop:#5BB5AC; --drop-soft:#1B3330; --pen:#8EA6F2; --pen-soft:#24304F;
+  --ok:#5CC28F; --ok-soft:#173226; --ko:#F08A82; --ko-soft:#3A1E1C;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --desk:#14171C; --paper:#1D2128; --ink:#E4E7EC; --ink2:#A2A9B4; --rule:#343A44;
+    --drop:#5BB5AC; --drop-soft:#1B3330; --pen:#8EA6F2; --pen-soft:#24304F;
+    --ok:#5CC28F; --ok-soft:#173226; --ko:#F08A82; --ko-soft:#3A1E1C;
+  }
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--serif);line-height:1.55;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* barra superior */
+.bar{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar-in{max-width:1180px;margin:0 auto;padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.bar h1{font-family:var(--cond);font-weight:600;font-size:1.02rem;margin:0;flex:1 1 auto;letter-spacing:.01em}
+.bar h1 span{font-weight:400;color:var(--ink2)}
+.ctl{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-family:var(--cond);font-size:.9rem}
+.btn{font-family:var(--cond);font-size:.92rem;font-weight:500;border:1px solid var(--rule);background:var(--paper);border-radius:6px;padding:.38rem .75rem;cursor:pointer}
+.btn:hover{border-color:var(--ink2)}
+.btn.primary{background:var(--pen);border-color:var(--pen);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0E1424}
+.btn.primary:hover{filter:brightness(1.08)}
+.switch{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.switch button{border:0;background:transparent;padding:.36rem .65rem;cursor:pointer;font-family:var(--cond);font-size:.88rem}
+.switch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+#clock{font-family:var(--cond);font-variant-numeric:tabular-nums;font-weight:600;min-width:5.2rem}
+#clock.out{color:var(--ko);border-color:var(--ko)}
+
+/* portada */
+.cover{max-width:1180px;margin:0 auto;padding:2.2rem 1rem 3rem}
+.cover-head{max-width:64ch}
+.cover h2{font-size:2.1rem;line-height:1.15;margin:0 0 .6rem;font-weight:700}
+.cover p{margin:.4rem 0}
+.bases{font-size:.93rem;color:var(--ink2);border-left:3px solid var(--drop);padding:.2rem 0 .2rem .9rem;margin:1rem 0 1.6rem}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+.booklet-cover{background:var(--paper);border:1px solid var(--rule);border-top:10px solid var(--drop);padding:1.4rem 1.5rem 1.5rem;display:flex;flex-direction:column;gap:.7rem;border-radius:2px}
+.booklet-cover .letter{font-family:var(--cond);font-weight:700;font-size:3.4rem;line-height:1;color:var(--drop)}
+.booklet-cover h3{margin:0;font-size:1.35rem;line-height:1.25}
+.booklet-cover ul{margin:0;padding-left:1.1rem;font-size:.95rem;color:var(--ink2)}
+.booklet-cover .btn{align-self:flex-start;margin-top:auto}
+.settings{margin-top:1.6rem;font-family:var(--cond);color:var(--ink2);display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+
+/* examen */
+.exam{max-width:1180px;margin:0 auto;padding:1.4rem 1rem 4rem;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1.6rem;align-items:start}
+.booklet{background:var(--paper);border:1px solid var(--rule);padding:2rem 2.4rem 2.4rem;border-radius:2px}
+.booklet h2{margin:0 0 .2rem;font-size:1.6rem;line-height:1.2}
+.booklet .sub{font-family:var(--cond);color:var(--ink2);margin:0 0 1.2rem}
+.enun{max-width:68ch}
+.enun p,.enun li{margin:.45rem 0}
+.enun ol.exps>li{margin:.6rem 0}
+table.datos{border-collapse:collapse;margin:.8rem 0;font-size:.95rem;width:100%;max-width:62ch}
+table.datos th,table.datos td{border-bottom:1px solid var(--rule);padding:.4rem .5rem;text-align:left;vertical-align:top}
+table.datos th{font-family:var(--cond);font-weight:600;color:var(--ink2)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cals{display:flex;gap:1.2rem;flex-wrap:wrap;margin:.8rem 0 .2rem}
+table.cal{border-collapse:collapse;font-family:var(--cond);font-size:.86rem}
+table.cal caption{font-weight:600;text-align:left;padding-bottom:.2rem}
+table.cal th{font-weight:500;color:var(--ink2);width:2rem;padding:.1rem}
+table.cal td{text-align:center;padding:.18rem 0;font-variant-numeric:tabular-nums}
+table.cal td.we{color:var(--ink2);background:var(--desk)}
+table.cal td.fe{color:var(--ko);background:var(--ko-soft)}
+.nota{font-family:var(--cond);font-size:.85rem;color:var(--ink2)}
+.qs{list-style:none;margin:2rem 0 0;padding:0;counter-reset:q}
+.q{border-top:1px solid var(--rule);padding:1.2rem 0 1rem;max-width:68ch;scroll-margin-top:5rem}
+.q-head{display:flex;gap:.8rem;align-items:baseline}
+.q-num{font-family:var(--cond);font-weight:700;font-size:1.05rem;color:var(--drop);min-width:1.6rem}
+.q-text{margin:0;font-weight:600}
+.opts{margin:.6rem 0 0 2.4rem;display:flex;flex-direction:column;gap:.25rem}
+.opt{display:flex;gap:.65rem;align-items:flex-start;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;padding:.35rem .5rem;cursor:pointer;font-family:var(--serif);font-size:1rem;line-height:1.45}
+.opt:hover{background:var(--desk)}
+.opt .l{font-family:var(--cond);font-weight:600;color:var(--ink2);min-width:1.1rem}
+.opt[aria-pressed="true"]{background:var(--pen-soft);border-color:var(--pen)}
+.opt[aria-pressed="true"] .l{color:var(--pen)}
+.done .opt{cursor:default}
+.done .opt:hover{background:transparent}
+.opt.is-ok{background:var(--ok-soft);border-color:var(--ok)}
+.opt.is-ko{background:var(--ko-soft);border-color:var(--ko)}
+.fb{margin:.7rem 0 0 2.4rem;font-size:.93rem;display:none}
+.done .fb{display:block}
+.fb p{margin:.3rem 0;padding-left:.7rem;border-left:3px solid var(--rule)}
+.fb p.okf{border-color:var(--ok)}
+.fb .ref{font-family:var(--cond);color:var(--ink2);font-size:.85rem;border:0;padding:0}
+.fb .blank{font-family:var(--cond);color:var(--ink2)}
+.q.hidden{display:none}
+
+/* hoja de respuestas */
+.sheet{position:sticky;top:4.2rem;background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:1rem 1rem 1.1rem;font-family:var(--cond)}
+.sheet h2{font-size:1rem;margin:0;font-weight:600}
+.sheet .who{color:var(--ink2);font-size:.88rem;margin:.1rem 0 .7rem}
+.grid{display:grid;grid-template-columns:repeat(2,max-content);justify-content:space-between;column-gap:.4rem;border-top:2px solid var(--drop);padding-top:.5rem}
+.row{display:flex;align-items:center;gap:.2rem;padding:.13rem 0}
+.row .n{width:1.25rem;text-align:right;font-size:.82rem;color:var(--drop);font-weight:600;font-variant-numeric:tabular-nums;margin-right:.15rem;cursor:pointer;background:none;border:0;padding:0}
+.bub{position:relative;width:1.3rem;height:.95rem;border:1.5px solid var(--drop);border-radius:50%;background:transparent;color:var(--drop);font-size:.66rem;font-weight:600;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.bub::after{content:"";position:absolute;inset:1.5px;border-radius:50%;background:var(--pen);transform:scale(0);transition:transform .16s ease-out}
+.bub[aria-pressed="true"]{border-color:var(--pen);color:transparent}
+.bub[aria-pressed="true"]::after{transform:scale(1)}
+.done .bub{cursor:default}
+.bub.ring{box-shadow:0 0 0 1.5px var(--paper),0 0 0 3.5px var(--ok)}
+.bub.cross::before{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:2px;background:var(--ko);transform:rotate(-28deg);z-index:2}
+.progress{display:flex;justify-content:space-between;color:var(--ink2);font-size:.86rem;margin:.75rem 0 .6rem}
+.score{border-top:1px solid var(--rule);margin-top:.7rem;padding-top:.7rem;display:none}
+.done .score{display:block}
+.score dl{display:grid;grid-template-columns:1fr auto;gap:.15rem .6rem;margin:0;font-size:.92rem}
+.score dt{color:var(--ink2)}
+.score dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.grade{margin:.7rem 0 .3rem;display:flex;align-items:baseline;gap:.5rem}
+.grade b{font-size:2.1rem;line-height:1;font-variant-numeric:tabular-nums}
+.grade.pass b{color:var(--ok)} .grade.fail b{color:var(--ko)}
+.grade span{color:var(--ink2);font-size:.88rem}
+.other{font-size:.85rem;color:var(--ink2);margin:0}
+.actions{display:flex;flex-direction:column;gap:.45rem;margin-top:.8rem}
+.actions .btn{width:100%}
+.confirm{display:none;font-size:.88rem;color:var(--ink2);margin:.2rem 0}
+.confirm.on{display:block}
+
+.after{max-width:1180px;margin:0 auto;padding:0 1rem 4rem}
+.after-in{background:var(--paper);border:1px solid var(--rule);padding:1.6rem 2.4rem;max-width:calc(100% - 300px - 1.6rem);border-radius:2px}
+.after h2{margin:0 0 .4rem;font-size:1.3rem}
+.lit{border-top:1px solid var(--rule);padding:.55rem 0}
+.lit summary{cursor:pointer;font-family:var(--cond);font-weight:600}
+.lit p{max-width:70ch;font-size:.94rem;margin:.45rem 0;padding-left:.8rem;border-left:3px solid var(--pen)}
+.disclaim{font-size:.86rem;color:var(--ink2)}
+
+/* móvil: la hoja pasa a un cajón inferior */
+.sheet-toggle{display:none}
+@media (max-width:900px){
+  .exam{grid-template-columns:1fr;padding-bottom:6rem}
+  .booklet{padding:1.4rem 1.1rem 1.8rem}
+  .opts,.fb{margin-left:0}
+  .choices{grid-template-columns:1fr}
+  .cover h2{font-size:1.65rem}
+  .after-in{max-width:none;padding:1.2rem 1.1rem}
+  .sheet{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:78vh;overflow:auto;border-radius:12px 12px 0 0;transform:translateY(calc(100% - 3.4rem));transition:transform .2s ease-out;z-index:40;box-shadow:0 -6px 24px rgba(20,30,50,.18)}
+  .sheet.open{transform:none}
+  .sheet-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;padding:.2rem 0 .7rem;cursor:pointer;font-family:var(--cond);font-weight:600;font-size:1rem}
+  .sheet h2{display:none}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+@media print{
+  .bar,.cover,.actions,.sheet-toggle,.ctl{display:none!important}
+  body{background:#fff}
+  .exam{display:block}
+  .sheet{position:static;transform:none;box-shadow:none;margin-top:1rem;break-inside:avoid}
+  .booklet,.sheet,.after-in{border:0}
+  .after-in{max-width:none}
+  details.lit{display:block} details.lit>*{display:block}
+}
+[hidden]{display:none!important}
+.booklet,.paper,main{min-width:0}.tw{overflow-x:auto;max-width:100%}
+</style>
+<style id="hdr-sim3">
+.bar .back{flex:none;font:600 .85rem/1 var(--cond);color:var(--pen);text-decoration:none;white-space:nowrap;padding:.45rem .6rem;border:1px solid var(--rule);border-radius:8px;background:var(--paper)}
+.bar .back:hover{border-color:var(--pen);background:var(--pen-soft)}
+.bar .back:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+@media (max-width:560px){.bar .back .lg{display:none}}
+@media print{.bar .back{display:none}}
+</style>
+<style id="fix-movil">
+/* En el móvil la página solo se desplaza en vertical: las tablas anchas se desplazan dentro de su recuadro */
+html,body{overflow-x:clip}
+@supports not (overflow-x:clip){body{overflow-x:hidden}}
+@media (max-width:760px){
+  main table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  main pre{max-width:100%;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="back" href="indice.html" aria-label="Volver al índice general">↩<span class="lg"> Índice general</span></a>
+    <h1>Simulacro 2 de subvenciones <span>tercer ejercicio, 5 de diciembre</span></h1>
+    <div class="ctl" aria-label="Controles del examen">
+      <span class="switch" role="group" aria-label="Regla de corrección">
+        <button type="button" data-pen="1" aria-pressed="true">Con penalización</button>
+        <button type="button" data-pen="0" aria-pressed="false">Sin penalización</button>
+      </span>
+      <button type="button" class="btn" id="clock" aria-label="Pausar o reanudar el tiempo" hidden>60:00</button>
+      <button type="button" class="btn" id="theme" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
+      <button type="button" class="btn" id="fsm" aria-label="Reducir el tamaño del texto">A−</button>
+      <button type="button" class="btn" id="fsp" aria-label="Aumentar el tamaño del texto">A+</button>
+    </div>
+  </div>
+</header>
+
+<section class="cover" id="cover" aria-labelledby="cover-title">
+  <div class="cover-head">
+    <h2 id="cover-title">Elige uno de los dos supuestos</h2>
+    <p>Como el día del examen: lee las dos portadas, decide en un par de minutos y resuelve solo uno. Tienes papel y calculadora, nada más.</p>
+    <p class="bases">Bases de la convocatoria, subgrupos C1 y C2: «esta prueba consistirá en la resolución de un supuesto práctico de entre los dos propuestos por el tribunal». Máximo de 25,00 puntos y mínimo de 12,50 para superarla.</p>
+  </div>
+  <div class="choices">
+    <article class="booklet-cover">
+      <div class="letter" aria-hidden="true">A</div>
+      <h3>Fuenteclara convoca ayudas culturales</h3>
+      <ul><li>Concurrencia competitiva y concesión directa</li><li>Convocatoria y subsanación</li><li>Instrucción y propuestas</li><li>Resolución, plazo y silencio</li><li>Reformulación y convenios</li></ul>
+      <button type="button" class="btn primary" data-start="A">Resolver el supuesto A</button>
+    </article>
+    <article class="booklet-cover">
+      <div class="letter" aria-hidden="true">B</div>
+      <h3>Monte Alegre y la Fundación Sierra Viva</h3>
+      <ul><li>Subcontratación y gastos subvencionables</li><li>Justificación y comprobación de valores</li><li>Pago y retención</li><li>Invalidez y causas de reintegro</li><li>Prescripción y procedimiento de reintegro</li></ul>
+      <button type="button" class="btn primary" data-start="B">Resolver el supuesto B</button>
+    </article>
+  </div>
+  <div class="settings">
+    <label for="mins">Tiempo disponible</label>
+    <select id="mins" class="btn"><option value="45">45 minutos</option><option value="60" selected>60 minutos</option><option value="90">90 minutos</option></select>
+    <span>El reloj empieza al abrir el supuesto. Con penalización, cada fallo resta medio acierto: deja en blanco lo que no sepas.</span>
+  </div>
+</section>
+
+<div class="exam" id="exam" hidden>
+  <article class="booklet" id="booklet" aria-labelledby="bk-title">
+    <h2 id="bk-title"></h2>
+    <p class="sub" id="bk-sub"></p>
+    <div class="enun" id="enun"></div>
+    <ol class="qs" id="qs"></ol>
+  </article>
+  <aside class="sheet" id="sheet" aria-label="Hoja de respuestas">
+    <button type="button" class="sheet-toggle" id="sheetToggle" aria-expanded="false"><span>Hoja de respuestas</span><span id="miniProg"></span></button>
+    <h2>Hoja de respuestas</h2>
+    <p class="who" id="who"></p>
+    <div class="grid" id="grid" role="group" aria-label="Respuestas marcadas"></div>
+    <div class="progress"><span id="prog">0 marcadas</span><span id="blank"></span></div>
+    <div class="score" id="score" aria-live="polite"></div>
+    <div class="actions">
+      <p class="confirm" id="confirm">Vas a entregar con <b id="cfBlank"></b> preguntas en blanco. Ya no podrás cambiar respuestas.</p>
+      <button type="button" class="btn primary" id="deliver">Entregar y corregir</button>
+      <button type="button" class="btn" id="onlyKo" hidden>Ver solo los fallos</button>
+      <button type="button" class="btn" id="again" hidden>Repetir este supuesto</button>
+      <button type="button" class="btn" id="switchSup">Volver a las portadas</button>
+    </div>
+  </aside>
+</div>
+
+<section class="after" id="after" hidden>
+  <div class="after-in">
+    <h2>Los preceptos que se aplican</h2>
+    <p class="disclaim">Fragmentos literales de la Ley 38/2003, General de Subvenciones, tal como figuran en el texto consolidado de tu carpeta (última modificación: 2 de agosto de 2024), y, cuando se indica, de la Ley 39/2015 y de la Ley 9/2017. Ese texto conserva remisiones a la Ley 30/1992 y a la Ley 30/2007, hoy derogadas: verifica la vigencia en el BOE. Los municipios, las entidades y las empresas son ficticios. Entrenamiento, no asesoramiento para casos reales.</p>
+    <details class="lit"><summary>Arts. 22 y 23 LGS · concurrencia, directa e inicio</summary><p>«En este supuesto, y sin perjuicio de las especialidades que pudieran derivarse de la capacidad de autoorganización de las Administraciones públicas, la propuesta de concesión se formulará al órgano concedente por un órgano colegiado a través del órgano instructor.»</p><p>«se entiende por subvención prevista nominativamente en los Presupuestos Generales del Estado aquella en que al menos su dotación presupuestaria y beneficiario aparezcan determinados en los estados de gasto del Presupuesto.»</p><p>«requerirá al interesado para que la subsane en el plazo máximo e improrrogable de 10 días»</p></details><details class="lit"><summary>Arts. 24 a 27 LGS · instrucción y resolución</summary><p>«formulará la propuesta de resolución provisional, debidamente motivada, que deberá notificarse a los interesados en la forma que establezca la convocatoria, y se concederá un plazo de 10 días para presentar alegaciones.»</p><p>«Las propuestas de resolución provisional y definitiva no crean derecho alguno a favor del beneficiario propuesto, frente a la Administración, mientras no se le haya notificado la resolución de concesión.»</p><p>«El plazo máximo para resolver y notificar la resolución del procedimiento no podrá exceder de seis meses, salvo que una norma con rango de ley establezca un plazo mayor o así venga previsto en la normativa de la Unión Europea.»</p><p>«El vencimiento del plazo máximo sin haberse notificado la resolución legitima a los interesados para entender desestimada por silencio administrativo la solicitud de concesión de la subvención.»</p></details><details class="lit"><summary>Art. 30 LPAC · cómputo de plazos (contexto, no es de la LGS)</summary><p>«El plazo concluirá el mismo día en que se produjo la notificación, publicación o silencio administrativo en el mes o el año de vencimiento.»</p><p>«Cuando el último día del plazo sea inhábil, se entenderá prorrogado al primer día hábil siguiente.»</p></details><details class="lit"><summary>Arts. 29 a 31 LGS · subcontratación, justificación y gastos</summary><p>«En el supuesto de que tal previsión no figure, el beneficiario podrá subcontratar hasta un porcentaje que no exceda del 50 por ciento del importe de la actividad subvencionada.»</p><p>«su presentación se realizará, como máximo, en el plazo de tres meses desde la finalización del plazo para la realización de la actividad.»</p><p>«el beneficiario deberá solicitar como mínimo tres ofertas de diferentes proveedores, con carácter previo a la contracción del compromiso para la obra, la prestación del servicio o la entrega del bien»</p><p>«que no podrá ser inferior a cinco años en caso de bienes inscribibles en un registro público, ni a dos años para el resto de bienes.»</p></details><details class="lit"><summary>Art. 118 LCSP · contrato menor (contexto, no es de la LGS)</summary><p>«Se consideran contratos menores los contratos de valor estimado inferior a 40.000 euros, cuando se trate de contratos de obras, o a 15.000 euros, cuando se trate de contratos de suministro o de servicios»</p></details><details class="lit"><summary>Arts. 33 a 35 LGS · comprobación de valores, pago y retención</summary><p>«Si la diferencia entre el valor comprobado por la Administración y la tasación practicada por el perito del beneficiario es inferior a 120.000 euros y al 10 por ciento del valor comprobado por la Administración, la tasación del perito del beneficiario servirá de base para el cálculo de la subvención.»</p><p>«La realización de pagos a cuenta o pagos anticipados, así como el régimen de garantías, deberán preverse expresamente en la normativa reguladora de la subvención.»</p></details><details class="lit"><summary>Arts. 36 a 38 LGS · invalidez, causas de reintegro e interés</summary><p>«b) La carencia o insuficiencia de crédito, de conformidad con lo establecido en el artículo 60 de la Ley General Presupuestaria»</p><p>«El interés de demora aplicable en materia de subvenciones será el interés legal del dinero incrementado en un 25 por ciento, salvo que la Ley de Presupuestos Generales del Estado establezca otro diferente.»</p></details><details class="lit"><summary>Arts. 39 a 42 LGS · prescripción, obligados y procedimiento</summary><p>«Prescribirá a los cuatro años el derecho de la Administración a reconocer o liquidar el reintegro.»</p><p>«El plazo máximo para resolver y notificar la resolución del procedimiento de reintegro será de 12 meses desde la fecha del acuerdo de iniciación.»</p><p>«La resolución del procedimiento de reintegro pondrá fin a la vía administrativa.»</p></details>
+  </div>
+</section>
+
+<script>
+const DATA={"A": {"titulo": "Fuenteclara convoca ayudas culturales", "enun": "<p>El <b>Ayuntamiento de Fuenteclara<\/b> (Málaga), de <b>15.000 habitantes<\/b>, convoca en 2027 ayudas a <b>asociaciones culturales<\/b> por <b>90.000 €<\/b>, en <b>concurrencia competitiva<\/b>. La convocatoria se publica el <b>lunes 11 de enero de 2027<\/b> y fija el plazo máximo de resolución que permite la Ley.<\/p>\n<ol class=\"exps\">\n<li>El Presupuesto de 2027 recoge también <b>30.000 €<\/b> a nombre de la <b>Coral Santa Cecilia<\/b>, con su dotación y su beneficiaria determinadas en el estado de gastos.<\/li>\n<li>La <b>Asociación Teatro del Sur<\/b> presenta su solicitud sin la memoria del proyecto que exige la convocatoria.<\/li>\n<li>El <b>Coro Luz de Luna<\/b> no aporta sus estatutos porque ya los presentó en otro procedimiento, que terminó en octubre de 2023.<\/li>\n<li>La <b>Asociación Amigos del Órgano<\/b> sustituye un certificado por una declaración responsable, y las bases lo admiten.<\/li>\n<li>El instructor pide un informe a otra concejalía sin indicar plazo.<\/li>\n<li>La propuesta de resolución provisional propone <b>6.000 €<\/b> a la <b>Tuna del Valle<\/b>, que había pedido <b>10.000 €<\/b>. Las bases prevén la reformulación.<\/li>\n<\/ol>\n<div class=\"cals\"><table class=\"cal\" aria-label=\"julio de 2027\"><caption>julio 2027<\/caption><thead><tr><th scope=\"col\">L<\/th><th scope=\"col\">M<\/th><th scope=\"col\">X<\/th><th scope=\"col\">J<\/th><th scope=\"col\">V<\/th><th scope=\"col\">S<\/th><th scope=\"col\">D<\/th><\/tr><\/thead><tbody><tr><td><\/td><td><\/td><td><\/td><td>1<\/td><td>2<\/td><td class=\"we\">3<\/td><td class=\"we\">4<\/td><\/tr><tr><td>5<\/td><td>6<\/td><td>7<\/td><td>8<\/td><td>9<\/td><td class=\"we\">10<\/td><td class=\"we\">11<\/td><\/tr><tr><td>12<\/td><td>13<\/td><td>14<\/td><td>15<\/td><td>16<\/td><td class=\"we\">17<\/td><td class=\"we\">18<\/td><\/tr><tr><td>19<\/td><td>20<\/td><td>21<\/td><td>22<\/td><td>23<\/td><td class=\"we\">24<\/td><td class=\"we\">25<\/td><\/tr><tr><td>26<\/td><td>27<\/td><td>28<\/td><td>29<\/td><td>30<\/td><td class=\"we\">31<\/td><td><\/td><\/tr><\/tbody><\/table><\/div>\n<p>En julio de 2027 no hay festivos nacionales, autonómicos ni locales.<\/p>", "preg": [{"id": "A01", "q": "¿Cuál es el procedimiento ordinario de concesión de subvenciones?", "o": ["La concesión directa", "El sorteo entre las solicitudes que cumplen los requisitos", "El orden de presentación de las solicitudes", "La concurrencia competitiva"], "ok": 3, "fb": ["Es excepcional y solo procede en los supuestos del art. 22.2.", "La Ley no prevé el sorteo.", "La Ley ordena por valoración, no por orden de entrada.", "Correcta. Art. 22.1."], "ref": "art. 22.1 LGS"}, {"id": "A02", "q": "¿En qué consiste la concurrencia competitiva?", "o": ["En comparar las solicitudes para establecer una prelación según los criterios fijados en las bases y la convocatoria, y adjudicar las de mayor valoración dentro del crédito disponible", "En conceder a todos los solicitantes que cumplan los requisitos, a partes iguales", "En conceder a quien presente antes su solicitud", "En negociar la cuantía con cada solicitante"], "ok": 0, "fb": ["Correcta. Art. 22.1.", "Eso es un prorrateo, que solo procede excepcionalmente si lo prevén las bases.", "No es el criterio de la Ley.", "No hay negociación individual: se comparan con criterios previamente fijados."], "ref": "art. 22.1 LGS"}, {"id": "A03", "q": "¿Quién formula la propuesta de concesión?", "o": ["El Alcalde, solo", "Un órgano colegiado, a través del órgano instructor; su composición es la que establezcan las bases reguladoras", "El órgano instructor, sin órgano colegiado", "Cada asociación solicitante, para sí misma"], "ok": 1, "fb": ["La propuesta la formula el órgano colegiado a través del instructor.", "Correcta. Art. 22.1.", "Salvo especialidades de autoorganización, interviene el órgano colegiado.", "Solicitan; no proponen la concesión."], "ref": "art. 22.1 LGS"}, {"id": "A04", "q": "¿Cuándo puede el órgano competente prorratear el importe global entre los beneficiarios?", "o": ["Excepcionalmente, siempre que lo prevean las bases reguladoras", "Siempre que falte crédito", "Cuando lo decida el instructor al ver las solicitudes", "Nunca: la concurrencia lo prohíbe"], "ok": 0, "fb": ["Correcta. Art. 22.1, último párrafo.", "La falta de crédito no basta: hay que haberlo previsto en las bases.", "Debe estar previsto en las bases.", "La Ley lo admite excepcionalmente."], "ref": "art. 22.1 LGS"}, {"id": "A05", "q": "Los 30.000 € de la Coral Santa Cecilia (con dotación y beneficiaria en el estado de gastos), ¿cómo pueden concederse?", "o": ["Solo en concurrencia competitiva, como toda subvención", "De forma directa solo si el objeto no está determinado", "Mediante prorrateo entre todas las asociaciones", "De forma directa: es una subvención prevista nominativamente, para lo que basta que su dotación y su beneficiaria aparezcan determinadas en el estado de gastos"], "ok": 3, "fb": ["Las nominativas son un supuesto de concesión directa.", "Su objeto debe quedar determinado en el convenio o en la resolución de concesión, y ser congruente con la clasificación del crédito.", "Es otra figura, propia de la concurrencia competitiva.", "Correcta. Art. 22.2.a)."], "ref": "art. 22.2.a LGS"}, {"id": "A06", "q": "¿Cuál de estas subvenciones puede concederse de forma directa?", "o": ["Cualquiera que el Alcalde considere oportuna, sin motivarlo", "La que una norma con rango de ley impone en su otorgamiento o en su cuantía", "La que quede sin solicitantes en una convocatoria", "Toda subvención inferior a 6.000 €"], "ok": 1, "fb": ["La vía excepcional del art. 22.2.c) exige acreditar razones de interés público, social, económico o humanitario que dificulten la convocatoria.", "Correcta. Art. 22.2.b).", "La Ley no prevé ese supuesto.", "La Ley no fija un umbral de importe."], "ref": "art. 22.2 LGS"}, {"id": "A07", "q": "¿Cómo se inicia el procedimiento de concesión en concurrencia competitiva?", "o": ["A instancia de la primera asociación que lo solicite", "De oficio o a solicitud, según elija el instructor", "Mediante la propuesta del órgano colegiado", "Siempre de oficio, mediante convocatoria aprobada por el órgano competente"], "ok": 3, "fb": ["Se inicia siempre de oficio.", "No hay elección: siempre de oficio.", "La propuesta es posterior, en la fase de instrucción.", "Correcta. Art. 23.1 y 23.2."], "ref": "art. 23 LGS"}, {"id": "A08", "q": "¿Dónde se publica la convocatoria?", "o": ["Solo en el tablón de anuncios del Ayuntamiento", "En la BDNS, y un extracto en el diario oficial por el procedimiento del art. 20.8", "Solo en el BOP, y después se comunica a la BDNS", "Solo en la web del Ayuntamiento"], "ok": 1, "fb": ["No cumple el art. 23.2.", "Correcta. Art. 23.2.", "El orden legal es el inverso: se comunica a la BDNS y esta da traslado del extracto.", "No cumple el art. 23.2."], "ref": "art. 23.2 LGS"}, {"id": "A09", "q": "¿Cuál de estos extremos debe figurar necesariamente en la convocatoria?", "o": ["El importe individual que recibirá cada solicitante", "El orden de prelación definitivo de las solicitudes", "La lista de beneficiarios", "La indicación de si la resolución pone fin a la vía administrativa y, si no, el órgano ante el que interponer recurso de alzada"], "ok": 3, "fb": ["Se conoce solo al resolver.", "Es resultado de la instrucción, no contenido de la convocatoria.", "No se conoce al convocar.", "Correcta. Art. 23.2.k)."], "ref": "art. 23.2 LGS"}, {"id": "A10", "q": "La Asociación Teatro del Sur presenta su solicitud sin la memoria exigida. ¿Qué hace el órgano competente?", "o": ["Inadmitirla de plano, sin requerimiento", "Requerirle con un plazo de 15 días, prorrogable", "Requerirle que subsane en el plazo máximo e improrrogable de 10 días, con la advertencia de que, si no lo hace, se le tendrá por desistida", "Darla por desistida sin más trámite"], "ok": 2, "fb": ["La Ley obliga a requerir la subsanación.", "El plazo es de 10 días, máximo e improrrogable.", "Correcta. Art. 23.5.", "El desistimiento exige previo requerimiento y resolución."], "ref": "art. 23.5 LGS"}, {"id": "A11", "q": "El Coro Luz de Luna no aporta sus estatutos porque ya constan en el Ayuntamiento desde un procedimiento terminado en octubre de 2023. ¿Es posible?", "o": ["No: siempre hay que aportar toda la documentación", "Sí, sin indicar nada más", "Sí, si hace constar la fecha y el órgano o dependencia donde los presentó, pues no han pasado más de cinco años desde que terminó ese procedimiento", "Sí, pero solo si han pasado menos de tres años"], "ok": 2, "fb": ["La Ley permite no aportar lo que ya está en poder de la Administración actuante.", "Hay que hacer constar la fecha y el órgano o dependencia.", "Correcta. Art. 23.3.", "El límite legal es de cinco años, no tres."], "ref": "art. 23.3 LGS"}, {"id": "A12", "q": "Amigos del Órgano presenta una declaración responsable en lugar del certificado, y las bases lo admiten. ¿Qué debe hacer el órgano?", "o": ["Requerir, antes de la propuesta de resolución de concesión, la documentación que acredite los datos declarados, en un plazo no superior a 15 días", "Nada: la declaración responsable es definitiva", "Requerirla después de conceder la subvención", "Requerirla en 10 días"], "ok": 0, "fb": ["Correcta. Art. 23.4.", "Con anterioridad a la propuesta debe comprobarse la realidad de los datos.", "El requerimiento va antes de la propuesta de resolución de concesión.", "El plazo máximo del art. 23.4 es de 15 días; los 10 días son los de la subsanación del art. 23.5."], "ref": "art. 23.4 LGS"}, {"id": "A13", "q": "El instructor pide un informe a otra concejalía sin indicar plazo. ¿En cuánto debe emitirse?", "o": ["En 15 días, sin posibilidad de cambio", "En un mes, siempre", "En 10 días, salvo que el instructor fije otro menor o mayor, que nunca podrá exceder de dos meses", "En 10 días, sin que el instructor pueda ampliarlo"], "ok": 2, "fb": ["El plazo general es de 10 días y el instructor puede modificarlo.", "No es el plazo del art. 24.3.a).", "Correcta. Art. 24.3.a). Si el informe preceptivo y determinante no llega a tiempo, podrá interrumpirse el plazo de los trámites sucesivos.", "Puede ampliarlo hasta un máximo de dos meses."], "ref": "art. 24.3.a LGS"}, {"id": "A14", "q": "Evaluadas las solicitudes, ¿qué hacen el órgano colegiado y el instructor?", "o": ["El instructor resuelve y el colegiado lo ratifica", "El colegiado propone la definitiva, sin alegaciones", "El órgano concedente propone y el colegiado resuelve", "El colegiado emite informe con el resultado de la evaluación; el instructor, con el expediente y ese informe, formula la propuesta de resolución provisional motivada, que se notifica con 10 días para alegaciones"], "ok": 3, "fb": ["Resuelve el órgano competente, tras la propuesta definitiva.", "Antes de la definitiva hay propuesta provisional y alegaciones, salvo que se prescinda de la audiencia.", "Los papeles están invertidos.", "Correcta. Art. 24.4."], "ref": "art. 24.4 LGS"}, {"id": "A15", "q": "¿Cuándo puede prescindirse del trámite de audiencia?", "o": ["Siempre que el instructor lo considere conveniente", "Cuando haya menos de cinco solicitudes", "Cuando no figuren en el procedimiento ni se tengan en cuenta otros hechos, alegaciones o pruebas que las aducidas por los interesados; entonces la propuesta provisional es definitiva", "Cuando todos los interesados lo pidan"], "ok": 2, "fb": ["La Ley lo limita a ese supuesto.", "El número de solicitudes es irrelevante.", "Correcta. Art. 24.4.", "La Ley no lo condiciona a esa petición."], "ref": "art. 24.4 LGS"}, {"id": "A16", "q": "La Tuna del Valle figura en la propuesta de resolución provisional con 6.000 €. ¿Qué derecho tiene frente al Ayuntamiento?", "o": ["A cobrar los 6.000 € en cuanto acepte", "Ninguno, mientras no se le haya notificado la resolución de concesión", "A que se le conceda exactamente esa cuantía", "A recurrir la concesión como acto firme"], "ok": 1, "fb": ["La aceptación (art. 24.5) no genera por sí el derecho al cobro.", "Correcta. Art. 24.6: ni la propuesta provisional ni la definitiva crean derecho alguno.", "Es solo una propuesta.", "No hay concesión mientras no se resuelva."], "ref": "art. 24.6 LGS"}, {"id": "A17", "q": "La Tuna del Valle pidió 10.000 € y la propuesta le ofrece 6.000 €. ¿Qué puede hacerse?", "o": ["Cambiar libremente el objeto de la actividad", "Instarle a reformular su solicitud para ajustar compromisos y condiciones a la subvención otorgable, respetando el objeto, las condiciones, la finalidad y los criterios de valoración", "Nada: debe aceptar la cuantía tal cual", "Reformular aunque las bases no lo hubieran previsto"], "ok": 1, "fb": ["La reformulación debe respetar el objeto, condiciones y finalidad.", "Correcta. Art. 27.1 y 27.3, porque las bases lo prevén.", "Las bases prevén la reformulación.", "Solo procede si las bases lo prevén."], "ref": "art. 27 LGS"}, {"id": "A18", "q": "La convocatoria se publica el lunes 11 de enero de 2027 y el plazo es el máximo legal. ¿Hasta qué día puede notificarse la resolución?", "o": ["Hasta el lunes 12 de julio de 2027", "Hasta el domingo 11 de julio de 2027", "Hasta el sábado 10 de julio de 2027", "Hasta el martes 13 de julio de 2027"], "ok": 0, "fb": ["Correcta. Son seis meses desde la publicación (art. 25.4): terminan el 11 de julio, domingo, y se prorrogan al primer día hábil (arts. 30.4 y 30.5 LPAC).", "Es el último día del cómputo, pero es inhábil y se prorroga.", "El plazo no termina antes: concluye el mismo día numérico del mes de vencimiento.", "Sería un día más del necesario."], "ref": "art. 25.4 LGS; art. 30 LPAC"}, {"id": "A19", "q": "Pasa el 12 de julio sin notificación. ¿Qué efecto tiene para las asociaciones solicitantes?", "o": ["Pueden entender desestimada su solicitud por silencio administrativo", "Se entiende concedida por silencio", "El procedimiento caduca y se archiva", "Se pierde el derecho a reclamar"], "ok": 0, "fb": ["Correcta. Art. 25.5.", "El silencio es desestimatorio.", "La caducidad es una figura distinta; aquí el silencio es desestimatorio.", "El silencio legitima a entenderla desestimada, no hace perder derechos."], "ref": "art. 25.5 LGS"}, {"id": "A20", "q": "¿Cuál es el instrumento habitual para canalizar la subvención nominativa de la Coral?", "o": ["Un real decreto del Gobierno", "Una convocatoria pública", "El convenio", "Una orden ministerial"], "ok": 2, "fb": ["El real decreto del art. 28.2 regula las del art. 22.2.c), excepcionales, en el ámbito estatal.", "La concesión directa no se tramita por convocatoria.", "Correcta. Art. 28.1: los convenios son el instrumento habitual para las subvenciones previstas nominativamente.", "No es el instrumento previsto."], "ref": "art. 28.1 LGS"}]}, "B": {"titulo": "Monte Alegre y la Fundación Sierra Viva", "enun": "<p>El <b>Ayuntamiento de Monte Alegre<\/b> (Málaga) concede en 2027 una subvención de <b>400.000 €<\/b> a la <b>Fundación Sierra Viva<\/b> para adquirir y rehabilitar un edificio destinado a residencia de mayores. Las bases permiten subcontratar sin fijar el porcentaje, y no dicen nada sobre el plazo de realización del gasto, la forma y el plazo de justificación ni los pagos anticipados.<\/p>\n<ol class=\"exps\">\n<li>La Fundación hará las obras con su personal y para ello alquila <b>andamios y maquinaria<\/b>. Además, quiere encargar la rehabilitación de la planta superior, por <b>90.000 €<\/b>, a una empresa.<\/li>\n<li>Esa empresa pertenece a un <b>patrono de la Fundación<\/b>.<\/li>\n<li>El edificio se compra por <b>900.000 €<\/b> y se inscribe en el Registro de la Propiedad.<\/li>\n<li>Un estudio de arquitectura le factura <b>18.000 €<\/b> por un informe técnico. El contrato menor de servicios es el de valor estimado inferior a 15.000 €.<\/li>\n<li>La actividad termina el <b>miércoles 30 de junio de 2027<\/b>.<\/li>\n<li>El Ayuntamiento comprueba el valor del edificio y lo fija en <b>760.000 €<\/b>. El perito de la Fundación lo tasa en <b>830.000 €<\/b>.<\/li>\n<li>Entre los gastos que presenta hay <b>honorarios notariales<\/b> de la escritura, los de una <b>garantía bancaria<\/b> y los <b>costes de un pleito<\/b> con un proveedor.<\/li>\n<li>La Fundación pide un <b>anticipo del 30 %<\/b> (120.000 €) antes de justificar.<\/li>\n<li>Más tarde, la justificación cubre solo <b>310.000 €<\/b> de los 400.000 € de la subvención, y el Ayuntamiento <b>acuerda iniciar el reintegro el lunes 14 de enero de 2030<\/b>.<\/li>\n<li>El mismo año se concede otra ayuda, de <b>25.000 €<\/b>, a otra entidad, sin crédito presupuestario.<\/li>\n<\/ol>\n<div class=\"cals\"><table class=\"cal\" aria-label=\"junio de 2027\"><caption>junio 2027<\/caption><thead><tr><th scope=\"col\">L<\/th><th scope=\"col\">M<\/th><th scope=\"col\">X<\/th><th scope=\"col\">J<\/th><th scope=\"col\">V<\/th><th scope=\"col\">S<\/th><th scope=\"col\">D<\/th><\/tr><\/thead><tbody><tr><td><\/td><td>1<\/td><td>2<\/td><td>3<\/td><td>4<\/td><td class=\"we\">5<\/td><td class=\"we\">6<\/td><\/tr><tr><td>7<\/td><td>8<\/td><td>9<\/td><td>10<\/td><td>11<\/td><td class=\"we\">12<\/td><td class=\"we\">13<\/td><\/tr><tr><td>14<\/td><td>15<\/td><td>16<\/td><td>17<\/td><td>18<\/td><td class=\"we\">19<\/td><td class=\"we\">20<\/td><\/tr><tr><td>21<\/td><td>22<\/td><td>23<\/td><td>24<\/td><td>25<\/td><td class=\"we\">26<\/td><td class=\"we\">27<\/td><\/tr><tr><td>28<\/td><td>29<\/td><td>30<\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr><\/tbody><\/table><table class=\"cal\" aria-label=\"septiembre de 2027\"><caption>septiembre 2027<\/caption><thead><tr><th scope=\"col\">L<\/th><th scope=\"col\">M<\/th><th scope=\"col\">X<\/th><th scope=\"col\">J<\/th><th scope=\"col\">V<\/th><th scope=\"col\">S<\/th><th scope=\"col\">D<\/th><\/tr><\/thead><tbody><tr><td><\/td><td><\/td><td>1<\/td><td>2<\/td><td>3<\/td><td class=\"we\">4<\/td><td class=\"we\">5<\/td><\/tr><tr><td>6<\/td><td>7<\/td><td>8<\/td><td>9<\/td><td>10<\/td><td class=\"we\">11<\/td><td class=\"we\">12<\/td><\/tr><tr><td>13<\/td><td>14<\/td><td>15<\/td><td>16<\/td><td>17<\/td><td class=\"we\">18<\/td><td class=\"we\">19<\/td><\/tr><tr><td>20<\/td><td>21<\/td><td>22<\/td><td>23<\/td><td>24<\/td><td class=\"we\">25<\/td><td class=\"we\">26<\/td><\/tr><tr><td>27<\/td><td>28<\/td><td>29<\/td><td>30<\/td><td><\/td><td><\/td><td><\/td><\/tr><\/tbody><\/table><table class=\"cal\" aria-label=\"enero de 2030\"><caption>enero 2030<\/caption><thead><tr><th scope=\"col\">L<\/th><th scope=\"col\">M<\/th><th scope=\"col\">X<\/th><th scope=\"col\">J<\/th><th scope=\"col\">V<\/th><th scope=\"col\">S<\/th><th scope=\"col\">D<\/th><\/tr><\/thead><tbody><tr><td><\/td><td>1<\/td><td>2<\/td><td>3<\/td><td>4<\/td><td class=\"we\">5<\/td><td class=\"we\">6<\/td><\/tr><tr><td>7<\/td><td>8<\/td><td>9<\/td><td>10<\/td><td>11<\/td><td class=\"we\">12<\/td><td class=\"we\">13<\/td><\/tr><tr><td>14<\/td><td>15<\/td><td>16<\/td><td>17<\/td><td>18<\/td><td class=\"we\">19<\/td><td class=\"we\">20<\/td><\/tr><tr><td>21<\/td><td>22<\/td><td>23<\/td><td>24<\/td><td>25<\/td><td class=\"we\">26<\/td><td class=\"we\">27<\/td><\/tr><tr><td>28<\/td><td>29<\/td><td>30<\/td><td>31<\/td><td><\/td><td><\/td><td><\/td><\/tr><\/tbody><\/table><table class=\"cal\" aria-label=\"enero de 2031\"><caption>enero 2031<\/caption><thead><tr><th scope=\"col\">L<\/th><th scope=\"col\">M<\/th><th scope=\"col\">X<\/th><th scope=\"col\">J<\/th><th scope=\"col\">V<\/th><th scope=\"col\">S<\/th><th scope=\"col\">D<\/th><\/tr><\/thead><tbody><tr><td><\/td><td><\/td><td>1<\/td><td>2<\/td><td>3<\/td><td class=\"we\">4<\/td><td class=\"we\">5<\/td><\/tr><tr><td>6<\/td><td>7<\/td><td>8<\/td><td>9<\/td><td>10<\/td><td class=\"we\">11<\/td><td class=\"we\">12<\/td><\/tr><tr><td>13<\/td><td>14<\/td><td>15<\/td><td>16<\/td><td>17<\/td><td class=\"we\">18<\/td><td class=\"we\">19<\/td><\/tr><tr><td>20<\/td><td>21<\/td><td>22<\/td><td>23<\/td><td>24<\/td><td class=\"we\">25<\/td><td class=\"we\">26<\/td><\/tr><tr><td>27<\/td><td>28<\/td><td>29<\/td><td>30<\/td><td>31<\/td><td><\/td><td><\/td><\/tr><\/tbody><\/table><\/div>\n<p>En los meses de los calendarios no hay festivos nacionales, autonómicos ni locales.<\/p>", "preg": [{"id": "B01", "q": "La Fundación alquila andamios y maquinaria para ejecutar las obras con su propio personal. ¿Es subcontratación?", "o": ["Sí: todo contrato con terceros es subcontratación", "No: queda fuera del concepto la contratación de los gastos en que el beneficiario incurre para realizar por sí mismo la actividad", "Sí, si el importe supera 60.000 €", "No, porque alquilar nunca es subcontratar"], "ok": 1, "fb": ["La Ley excluye los gastos para realizar la actividad por sí mismo.", "Correcta. Art. 29.1. En cambio, encargar a una empresa la rehabilitación de la planta superior sí es subcontratar.", "El umbral de 60.000 € solo marca los requisitos de la subcontratación, no su existencia.", "No es el alquiler lo que decide, sino que sea un gasto para realizar la actividad por sí mismo."], "ref": "art. 29.1 LGS"}, {"id": "B02", "q": "Las bases permiten subcontratar pero no fijan porcentaje. ¿Hasta cuánto puede subcontratar la Fundación?", "o": ["Hasta el 20 % de la subvención", "Hasta el 100 %", "Nada: sin porcentaje en las bases no se puede", "Hasta el 50 % del importe de la actividad subvencionada"], "ok": 3, "fb": ["El 20 % es el umbral para exigir contrato escrito y autorización, no el límite.", "No: el límite supletorio es del 50 %.", "Si no figura porcentaje, se aplica el 50 %.", "Correcta. Art. 29.2."], "ref": "art. 29.2 LGS"}, {"id": "B03", "q": "Subcontratar la planta superior por 90.000 € supera el 20 % de la subvención (80.000 €) y los 60.000 €. ¿Qué exige la Ley?", "o": ["Solo que se celebre por escrito", "Una comunicación al Ayuntamiento después de firmarlo", "Que el contrato se celebre por escrito y que la entidad concedente lo autorice previamente, en la forma que digan las bases", "Nada: solo se exige cuando se supera el 50 %"], "ok": 2, "fb": ["Además se exige autorización previa.", "La autorización debe ser previa.", "Correcta. Art. 29.3.", "El 50 % es el límite máximo; los requisitos se activan al superar el 20 % y 60.000 €."], "ref": "art. 29.3 LGS"}, {"id": "B04", "q": "Esa empresa pertenece a un patrono de la Fundación. ¿Puede subcontratarse con ella?", "o": ["Sí, sin ningún requisito adicional", "No, en ningún caso", "Sí, si el patrono se abstiene en la decisión", "Solo con la previa autorización expresa del órgano concedente y siempre que el importe subvencionable no exceda del coste incurrido por la entidad vinculada"], "ok": 3, "fb": ["La vinculación exige esas dos condiciones.", "Con las dos condiciones del art. 29.7.d), sí.", "No es la condición legal.", "Correcta. Art. 29.7.d)."], "ref": "art. 29.7 LGS"}, {"id": "B05", "q": "Para justificar la compra del edificio, ¿qué hace falta además de los justificantes del gasto?", "o": ["Un certificado de tasador independiente, acreditado e inscrito en el correspondiente registro oficial", "Un informe del Interventor municipal", "Una declaración jurada del patronato", "Nada especial: bastan las facturas"], "ok": 0, "fb": ["Correcta. Art. 30.5.", "No es lo que exige el art. 30.5.", "No sustituye al certificado de tasador.", "Para bienes inmuebles se exige además el certificado de tasador."], "ref": "art. 30.5 LGS"}, {"id": "B06", "q": "Las bases no dicen nada sobre la justificación y la actividad termina el 30 de junio de 2027. ¿Cuándo vence el plazo de la cuenta justificativa?", "o": ["El viernes 30 de julio de 2027", "El jueves 30 de diciembre de 2027", "El jueves 30 de septiembre de 2027", "El viernes 1 de octubre de 2027"], "ok": 2, "fb": ["Sería un mes, no tres.", "Serían seis meses.", "Correcta. Art. 30.2: a falta de previsión, tres meses desde la finalización del plazo para realizar la actividad. La cuenta incluye la declaración de actividades y el coste desglosado de cada gasto.", "Se pasaría un día: los meses terminan el mismo día numérico."], "ref": "art. 30.2 LGS"}, {"id": "B07", "q": "¿Cuándo se considera «gasto realizado», salvo disposición contraria de las bases?", "o": ["Cuando ha sido efectivamente pagado antes de que finalice el período de justificación", "Cuando se ha contratado", "Cuando se ha facturado", "Cuando el beneficiario lo declara bajo su responsabilidad"], "ok": 0, "fb": ["Correcta. Art. 31.2.", "No basta contratar: hay que haber pagado.", "La factura no basta: el gasto debe estar pagado.", "Debe estar pagado y justificado."], "ref": "art. 31.2 LGS"}, {"id": "B08", "q": "El informe técnico de 18.000 €, ¿exige alguna especialidad?", "o": ["No: hasta 20.000 € no hace falta nada", "Sí: supera el límite del contrato menor, por lo que debe pedir al menos tres ofertas de proveedores distintos antes de comprometer el servicio, salvo que no haya suficientes proveedores", "Sí, pero las ofertas se piden después de contratar", "Sí, pero la elección debe recaer siempre en la oferta más barata"], "ok": 1, "fb": ["El límite es el del contrato menor de servicios, 15.000 €.", "Correcta. Art. 31.3. En contratación pública, el contrato menor de servicios es el inferior a 15.000 € (art. 118 LCSP).", "Deben solicitarse antes de contraer el compromiso.", "Puede elegirse otra si se justifica en una memoria."], "ref": "art. 31.3 LGS; art. 118 LCSP"}, {"id": "B09", "q": "El edificio es inscribible. ¿Durante cuánto tiempo debe destinarse al fin para el que se concedió la subvención?", "o": ["Dos años, al ser una fundación", "El que fijen las bases, que no podrá ser inferior a cinco años; para los bienes no inscribibles, dos años como mínimo", "Diez años, siempre", "Solo mientras dure la actividad subvencionada"], "ok": 1, "fb": ["Dos años es el mínimo para bienes no inscribibles.", "Correcta. Art. 31.4.a). Enajenarlo o gravarlo antes es causa de reintegro.", "La Ley no fija diez años.", "La Ley fija mínimos de cinco o dos años."], "ref": "art. 31.4 LGS"}, {"id": "B10", "q": "¿Cuál de estos gastos no es subvencionable en ningún caso?", "o": ["Los honorarios notariales de la escritura", "Los gastos de la garantía bancaria", "Un tributo que la Fundación abona efectivamente", "Los costes del pleito con el proveedor"], "ok": 3, "fb": ["Son subvencionables si están directamente relacionados con la actividad, son indispensables y las bases lo prevén.", "Con carácter excepcional, pueden subvencionarse si la normativa reguladora lo prevé.", "Los tributos son subvencionables cuando el beneficiario los abona efectivamente (art. 31.8).", "Correcta. Art. 31.7: en ningún caso los gastos de procedimientos judiciales."], "ref": "art. 31.7 LGS"}, {"id": "B11", "q": "El valor comprobado por la Administración es de 760.000 € y el perito de la Fundación lo tasa en 830.000 €. ¿Qué sirve de base para calcular la subvención?", "o": ["El valor de la Administración", "La media de ambas tasaciones", "La tasación del perito de la Fundación (830.000 €), porque la diferencia, 70.000 €, es inferior a 120.000 € y al 10 % del valor comprobado (76.000 €)", "El de un perito tercero, porque hay diferencia"], "ok": 2, "fb": ["Solo sería la base si no se cumplieran las dos condiciones.", "La Ley no prevé promediar.", "Correcta. Art. 33.4.", "El perito tercero solo se designa si la diferencia no es inferior a 120.000 € y al 10 %."], "ref": "art. 33.4 LGS"}, {"id": "B12", "q": "La Fundación pide un anticipo del 30 % antes de justificar. Las bases no lo prevén. ¿Es posible?", "o": ["No: los pagos anticipados y el régimen de garantías deben preverse expresamente en la normativa reguladora", "Sí, si la Fundación lo pide por escrito", "Sí, por la mitad", "Sí, si presenta un aval"], "ok": 0, "fb": ["Correcta. Art. 34.4. Con carácter general, el pago exige justificación previa (art. 34.3) y no puede hacerse si el beneficiario es deudor por reintegro o no está al corriente con Hacienda y la Seguridad Social (art. 34.5).", "La petición no sustituye a la previsión de la normativa reguladora.", "No hay una cuantía fija: depende de lo que prevea la normativa reguladora.", "Las garantías también deben estar previstas expresamente."], "ref": "art. 34 LGS"}, {"id": "B13", "q": "Detectada la justificación insuficiente, ¿quién resuelve el reintegro y cómo se inicia?", "o": ["El Interventor; se inicia a solicitud de la Fundación", "El órgano concedente, previa solicitud de la Fundación", "El Pleno, siempre; y cabe recurso de alzada", "El órgano concedente; el procedimiento se inicia de oficio por acuerdo del órgano competente, y la resolución pone fin a la vía administrativa"], "ok": 3, "fb": ["Lo resuelve el órgano concedente y se inicia de oficio.", "Se inicia de oficio, no a solicitud.", "Resuelve el órgano concedente, y la resolución pone fin a la vía administrativa.", "Correcta. Arts. 41.1, 42.2 y 42.5."], "ref": "arts. 41 y 42 LGS"}, {"id": "B14", "q": "Iniciado el reintegro, ¿qué puede hacer el órgano concedente con los pagos pendientes?", "o": ["Nada hasta que la resolución del reintegro sea firme", "Suspender los libramientos como medida cautelar, por resolución motivada y proporcional, sin superar el importe del reintegro más los intereses; y debe levantarla si se constituye una garantía suficiente", "Suspenderlos por el total de la subvención, sin motivación", "Suspenderlos solo si lo pide la Fundación"], "ok": 1, "fb": ["La retención puede acordarse una vez iniciado el procedimiento.", "Correcta. Art. 35.", "La medida debe motivarse y limitarse al importe que fije la propuesta o resolución de inicio, con intereses.", "Se acuerda a iniciativa del órgano concedente, a propuesta de la IGAE o por decisión de la Comisión Europea."], "ref": "art. 35 LGS"}, {"id": "B15", "q": "La ayuda de 25.000 € concedida sin crédito presupuestario, ¿cómo se califica?", "o": ["Anulable, como cualquier infracción", "Válida, pero reintegrable", "Nula: la carencia o insuficiencia de crédito es causa de nulidad de la resolución de concesión", "Válida si la aprueba después el Pleno"], "ok": 2, "fb": ["Las demás infracciones del ordenamiento son causa de anulabilidad (art. 36.2); la falta de crédito es de nulidad.", "Es nula, y la declaración de nulidad obliga a devolver lo percibido (art. 36.4).", "Correcta. Art. 36.1.b).", "La falta de crédito es causa de nulidad."], "ref": "art. 36 LGS"}, {"id": "B16", "q": "La Fundación justifica solo 310.000 € de los 400.000 €. ¿Qué causa de reintegro es?", "o": ["Falsear las condiciones requeridas para obtenerla, del art. 37.1.a)", "No es causa de reintegro mientras no haya sanción", "Exceso sobre el coste de la actividad, del art. 37.3", "La justificación insuficiente, del art. 37.1.c)"], "ok": 3, "fb": ["No hay falseamiento de condiciones: faltan justificantes.", "El reintegro es independiente de las sanciones (art. 40.1).", "Aquí el problema es que falta justificar, no que sobre dinero.", "Correcta. Es incumplimiento de la obligación de justificación en los términos del art. 30."], "ref": "art. 37.1.c LGS"}, {"id": "B17", "q": "Si el interés legal del dinero fuera del 3 %, ¿qué interés de demora se aplica a los reintegros?", "o": ["El 3 %, el mismo interés legal", "El 3,75 %: el interés legal incrementado en un 25 %, salvo que la Ley de Presupuestos fije otro", "El 4 %, un punto más", "El 5,25 %, un 75 % más"], "ok": 1, "fb": ["La Ley lo incrementa en un 25 %.", "Correcta. Art. 38.2. Las cantidades a reintegrar son ingresos de derecho público (art. 38.1).", "No es un punto fijo: es un incremento del 25 %.", "Es un 25 %, no un 75 %."], "ref": "art. 38.2 LGS"}, {"id": "B18", "q": "¿En qué plazo prescribe el derecho de la Administración a reconocer o liquidar el reintegro, y desde cuándo se cuenta en este caso?", "o": ["Cuatro años, desde que se concedió la subvención", "Cinco años, desde el último pago", "Cuatro años, desde que venció el plazo para presentar la justificación", "Cuatro años, desde que el Ayuntamiento detecta la irregularidad"], "ok": 2, "fb": ["Solo se cuenta desde la concesión en el caso del art. 30.7 (subvenciones por situación del perceptor).", "El plazo es de cuatro años y no se cuenta desde el pago.", "Correcta. Art. 39.1 y 39.2.a).", "No depende del momento de detección."], "ref": "art. 39 LGS"}, {"id": "B19", "q": "Si la Fundación no paga, ¿cómo responden sus representantes legales que no hicieron lo necesario para cumplir las obligaciones infringidas?", "o": ["Subsidiariamente", "Solidariamente", "No responden: la deuda es solo de la Fundación", "Mancomunadamente, por partes iguales"], "ok": 0, "fb": ["Correcta. Art. 40.3. Responden solidariamente, en cambio, los miembros de agrupaciones y entidades del art. 11 (art. 40.2).", "La responsabilidad solidaria es la de los miembros de las agrupaciones del art. 11.", "Los administradores y representantes legales responden subsidiariamente.", "La Ley no prevé esa forma de responsabilidad."], "ref": "art. 40 LGS"}, {"id": "B20", "q": "El Ayuntamiento acordó iniciar el reintegro el lunes 14 de enero de 2030. ¿Hasta cuándo puede notificarse la resolución, y qué pasa si no se hace?", "o": ["Hasta el martes 14 de enero de 2031; si no, caduca el procedimiento, sin que las actuaciones realizadas hasta entonces interrumpan la prescripción", "Hasta el domingo 14 de julio de 2030; si no, silencio estimatorio", "Hasta el martes 14 de enero de 2031; si no, silencio desestimatorio", "Hasta el 14 de enero de 2031; si no, prescribe la deuda automáticamente"], "ok": 0, "fb": ["Correcta. Art. 42.4: 12 meses desde el acuerdo de iniciación.", "El plazo es de 12 meses, y el efecto es la caducidad.", "El efecto del vencimiento es la caducidad.", "Caduca el procedimiento, pero la Administración puede continuar las actuaciones hasta su terminación."], "ref": "art. 42.4 LGS"}]}};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let sup=null, resp=[], done=false, pen=1, koOnly=false, left=3600, tick=null;
+
+/* tema y tamaño */
+$('#theme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';};
+let fs=17;$('#fsp').onclick=()=>{fs=Math.min(22,fs+1);document.documentElement.style.setProperty('--fs',fs+'px');};
+$('#fsm').onclick=()=>{fs=Math.max(14,fs-1);document.documentElement.style.setProperty('--fs',fs+'px');};
+
+/* regla de corrección */
+$$('[data-pen]').forEach(b=>b.onclick=()=>{pen=+b.dataset.pen;$$('[data-pen]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(done)drawScore();});
+
+/* reloj */
+function fmt(t){const m=Math.floor(Math.abs(t)/60),s=Math.abs(t)%60;return(t<0?'−':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function paintClock(){const c=$('#clock');c.textContent=left>0?fmt(left):'Tiempo agotado';c.classList.toggle('out',left<=0);}
+function stopClock(){if(tick){clearInterval(tick);tick=null;}}
+function startClock(){stopClock();tick=setInterval(()=>{left--;paintClock();if(left<=0)stopClock();},1000);}
+$('#clock').onclick=()=>{if(done||left<=0)return;tick?stopClock():startClock();$('#clock').setAttribute('aria-pressed',tick?'false':'true');};
+
+/* abrir supuesto */
+function open(k){
+  sup=k;const d=DATA[k];resp=d.preg.map(()=>-1);done=false;koOnly=false;
+  $('#cover').hidden=true;$('#exam').hidden=false;$('#after').hidden=true;$('#clock').hidden=false;
+  $('#bk-title').textContent='Supuesto '+k+'. '+d.titulo;
+  $('#bk-sub').textContent=d.preg.length+' preguntas con cuatro opciones y una sola correcta. La nota se escala a 25 puntos.';
+  $('#who').textContent='Supuesto '+k;
+  $('#enun').innerHTML=d.enun;
+  $('#qs').innerHTML=d.preg.map((p,i)=>'<li class="q" id="q'+i+'"><div class="q-head"><span class="q-num">'+(i+1)+'</span><p class="q-text">'+p.q+'</p></div><div class="opts" role="group" aria-label="Opciones de la pregunta '+(i+1)+'">'
+    +p.o.map((o,j)=>'<button type="button" class="opt" data-i="'+i+'" data-j="'+j+'" aria-pressed="false"><span class="l">'+'abcd'[j]+')</span><span>'+o+'</span></button>').join('')
+    +'</div><div class="fb" id="fb'+i+'"></div></li>').join('');
+  $('#grid').innerHTML=d.preg.map((p,i)=>'<div class="row"><button type="button" class="n" data-go="'+i+'" aria-label="Ir a la pregunta '+(i+1)+'">'+(i+1)+'</button>'
+    +[0,1,2,3].map(j=>'<button type="button" class="bub" data-i="'+i+'" data-j="'+j+'" aria-pressed="false" aria-label="Pregunta '+(i+1)+', opción '+'abcd'[j]+'">'+'abcd'[j]+'</button>').join('')+'</div>').join('');
+  document.body.classList.remove('done');$('#exam').classList.remove('done');
+  $('#deliver').hidden=false;$('#onlyKo').hidden=true;$('#again').hidden=true;$('#confirm').classList.remove('on');$('#deliver').textContent='Entregar y corregir';
+  $('#score').innerHTML='';
+  left=+$('#mins').value*60;paintClock();startClock();
+  bind();sync();window.scrollTo({top:0});
+}
+function bind(){
+  $$('#qs .opt, #grid .bub').forEach(b=>b.onclick=()=>{if(done)return;const i=+b.dataset.i,j=+b.dataset.j;resp[i]=resp[i]===j?-1:j;sync();resetConfirm();});
+  $$('#grid .n').forEach(b=>b.onclick=()=>{const q=$('#q'+b.dataset.go);q.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});$('#sheet').classList.remove('open');$('#sheetToggle').setAttribute('aria-expanded','false');});
+}
+function sync(){
+  resp.forEach((r,i)=>{
+    $$('[data-i="'+i+'"]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.j===r));
+  });
+  const m=resp.filter(r=>r>=0).length;
+  $('#prog').textContent=m+(m===1?' marcada':' marcadas');$('#blank').textContent=(resp.length-m)+' en blanco';
+  $('#miniProg').textContent=m+' de '+resp.length+', '+(left>0?fmt(left):'sin tiempo');
+}
+setInterval(()=>{if(sup&&!done)$('#miniProg').textContent=resp.filter(r=>r>=0).length+' de '+resp.length+', '+(left>0?fmt(left):'sin tiempo');},1000);
+
+/* entregar con confirmación en dos pasos */
+let armed=false;
+function resetConfirm(){armed=false;$('#confirm').classList.remove('on');$('#deliver').textContent='Entregar y corregir';}
+$('#deliver').onclick=()=>{
+  const b=resp.filter(r=>r<0).length;
+  if(!armed){armed=true;$('#cfBlank').textContent=b;$('#confirm').classList.add('on');$('#deliver').textContent='Sí, entregar';return;}
+  correct();
+};
+function correct(){
+  done=true;armed=false;stopClock();$('#confirm').classList.remove('on');
+  $('#exam').classList.add('done');
+  const d=DATA[sup];
+  d.preg.forEach((p,i)=>{
+    $$('#q'+i+' .opt').forEach(b=>{const j=+b.dataset.j;b.classList.toggle('is-ok',j===p.ok);b.classList.toggle('is-ko',j===resp[i]&&j!==p.ok);b.disabled=true;});
+    $$('#grid .bub[data-i="'+i+'"]').forEach(b=>{const j=+b.dataset.j;b.classList.toggle('ring',j===p.ok);b.classList.toggle('cross',j===resp[i]&&j!==p.ok);b.disabled=true;});
+    $('#fb'+i).innerHTML=(resp[i]<0?'<p class="blank">La dejaste en blanco: ni suma ni resta.</p>':'')
+      +p.fb.map((f,j)=>'<p class="'+(j===p.ok?'okf':'')+'"><b>'+'abcd'[j]+')</b> '+f+'</p>').join('')
+      +'<p class="ref">Base legal: '+p.ref+'</p>';
+  });
+  $('#deliver').hidden=true;$('#onlyKo').hidden=false;$('#again').hidden=false;$('#after').hidden=false;
+  drawScore();
+  $('#sheet').classList.add('open');$('#sheetToggle').setAttribute('aria-expanded','true');
+}
+function drawScore(){
+  const p=DATA[sup].preg;let a=0,f=0,b=0;
+  p.forEach((x,i)=>{if(resp[i]<0)b++;else if(resp[i]===x.ok)a++;else f++;});
+  const N=p.length, con=Math.max(0,(a-f/2)*25/N), sin=a*25/N, nota=pen?con:sin, otra=pen?sin:con;
+  const n=x=>x.toFixed(2).replace('.',',');
+  $('#score').innerHTML='<dl><dt>Aciertos</dt><dd>'+a+'</dd><dt>Fallos</dt><dd>'+f+'</dd><dt>En blanco</dt><dd>'+b+'</dd></dl>'
+    +'<div class="grade '+(nota>=12.5?'pass':'fail')+'"><b>'+n(nota)+'</b><span>de 25 '+(pen?'con':'sin')+' penalización, '+(nota>=12.5?'superado':'no superado')+'</span></div>'
+    +'<p class="other">'+(pen?'Sin':'Con')+' penalización habrías sacado '+n(otra)+'.</p>';
+}
+$('#onlyKo').onclick=()=>{koOnly=!koOnly;const p=DATA[sup].preg;p.forEach((x,i)=>$('#q'+i).classList.toggle('hidden',koOnly&&resp[i]===x.ok));$('#onlyKo').textContent=koOnly?'Ver todas las preguntas':'Ver solo los fallos';};
+$('#again').onclick=()=>open(sup);
+$('#switchSup').onclick=()=>{stopClock();sup=null;$('#exam').hidden=true;$('#after').hidden=true;$('#cover').hidden=false;$('#clock').hidden=true;window.scrollTo({top:0});};
+$$('[data-start]').forEach(b=>b.onclick=()=>open(b.dataset.start));
+$('#sheetToggle').onclick=()=>{const s=$('#sheet');s.classList.toggle('open');$('#sheetToggle').setAttribute('aria-expanded',s.classList.contains('open'));};
+</script>
+</body>
+</html>

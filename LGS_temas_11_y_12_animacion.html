@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LGS: temas 11 y 12</title>
+<style>
+/* VOICE: sobria, de estudio; frases cortas.
+   IDEA: un expediente administrativo con pestañas; cada concepto es un folio con su artículo.
+   PICTURE: el mecanismo de cada concepto se monta paso a paso dentro del folio; los plazos, como un expediente que avanza.
+   COLOUR and TYPE: granate de carpeta oficial sobre blanco; azul = texto legal, verde = ejemplo, ámbar = trampa, rojo = excepción.
+   LAYOUT: banda granate con pestañas; mapa del tema arriba; folios en dos columnas; una columna en móvil. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#171214);--soft:light-dark(#f7f1f2,#221a1d);--line:light-dark(#e3d6d9,#3a2d31);
+--ink:light-dark(#1d1416,#f2e9eb);--mute:light-dark(#6b5a5e,#b9a7ab);
+--gr:light-dark(#6e1f35,#e38aa2);--grbg:light-dark(#6e1f35,#3a1520);--onGr:#fff;
+--legal:light-dark(#1f5aa0,#8fbaf0);--legalbg:light-dark(#eef4fb,#1a2433);
+--ej:light-dark(#2c7149,#86cfa2);--ejbg:light-dark(#eef7f1,#16261d);
+--tr:light-dark(#9a5a00,#f0b866);--trbg:light-dark(#fdf5e8,#2b2112);
+--ex:light-dark(#b3322c,#f08f88);--fs:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:var(--fs);scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sitka Heading","Sitka Text",Cambria,Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--legal);outline-offset:2px}
+.top{background:var(--grbg);color:var(--onGr);padding:clamp(20px,3vw,36px) max(5vw,16px) 6px}
+.top h1{font-size:clamp(28px,4.2vw,46px);font-weight:600}
+.top p{margin:.4rem 0 1rem;opacity:.85;max-width:70ch;font-size:.95rem}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--grbg);padding:0 max(5vw,16px)}
+nav.tabs a{flex:none;color:var(--onGr);text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;opacity:.8;min-height:44px}
+nav.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1;font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:28px max(4vw,16px) 64px}
+.view{display:none}.view.on{display:block}
+.lead{color:var(--mute);max-width:72ch;margin:.5rem 0 1.4rem}
+.epi{border-left:4px solid var(--gr);background:var(--soft);padding:14px 18px;border-radius:0 10px 10px 0;margin:0 0 22px;font-style:italic;max-width:80ch}
+/* mapa */
+.map{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:26px}
+.branch{border:1px solid var(--line);border-radius:12px;padding:14px}
+.branch h3{font-size:1.05rem;color:var(--gr);margin-bottom:4px}
+.branch small{color:var(--mute)}
+.branch ul{list-style:none;margin:10px 0 0;padding:0 0 0 14px;border-left:2px solid var(--gr)}
+.branch li{margin:6px 0;position:relative}
+.branch li::before{content:"";position:absolute;left:-15px;top:50%;width:12px;border-top:2px solid var(--gr)}
+.branch button{background:none;border:0;padding:6px 4px;text-align:left;min-height:36px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.branch button:hover{text-decoration-color:var(--gr)}
+.branch em{font-style:normal;color:var(--mute);font-size:.85rem}
+/* toolbar */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px;padding:10px 0;border-block:1px solid var(--line)}
+.bar input{flex:1 1 220px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:8px 12px;min-height:42px}
+.seg button[aria-pressed=true]{background:var(--gr);color:var(--onGr)}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;min-height:42px}
+.btn.pri{background:var(--gr);color:var(--onGr);border-color:var(--gr)}
+.count{color:var(--mute);font-size:.9rem}
+/* folios */
+.cards{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr))}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.card header{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h3{font-size:1.25rem}
+.art{flex:none;color:var(--legal);font-weight:600;font-size:.9rem;white-space:nowrap}
+.norma{background:var(--legalbg);border-left:3px solid var(--legal);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.95rem}
+.norma b,.sig b{display:block;font-size:.8rem;margin-bottom:2px}
+.norma b{color:var(--legal)}.sig b{color:var(--mute)}
+.sig{font-size:.98rem}
+body[data-vista=norma] .sig,body[data-vista=sig] .norma{display:none}
+details{border-radius:8px;padding:8px 12px}
+details summary{cursor:pointer;font-weight:600;min-height:28px}
+details.ej{background:var(--ejbg)}details.ej summary{color:var(--ej)}
+details.tr{background:var(--trbg)}details.tr summary{color:var(--tr)}
+.sem{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--mute);flex-wrap:wrap}
+.sem button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;min-height:36px}
+.sem button[aria-pressed=true][data-v=g]{background:#2c7149;color:#fff;border-color:#2c7149}
+.sem button[aria-pressed=true][data-v=y]{background:#b07a12;color:#fff;border-color:#b07a12}
+.sem button[aria-pressed=true][data-v=r]{background:#b3322c;color:#fff;border-color:#b3322c}
+.card.hit{box-shadow:0 0 0 3px var(--gr)}
+.empty{padding:30px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+/* diagramas animados: solo opacity y transform */
+.dg{background:var(--soft);border-radius:10px;padding:14px;margin:0}
+.dg [data-s]{opacity:.18;transform:translateY(6px);transition:opacity .45s,transform .45s}
+.dg [data-s].on{opacity:1;transform:none}
+.flow{list-style:none;padding:14px 14px 14px 34px;position:relative}
+.flow::before{content:"";position:absolute;left:19px;top:22px;bottom:22px;border-left:2px dashed var(--line)}
+.flow li{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 8px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.flow li::before{content:"";position:absolute;left:-20px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--gr)}
+.flow li.ok{border-color:var(--ej)}.flow li.ok::before{background:var(--ej)}
+.flow li.bad{border-color:var(--ex)}.flow li.bad::before{background:var(--ex)}
+.chip{flex:none;font-weight:700;font-size:.85rem;color:var(--gr);background:var(--soft);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.res{margin:6px 0 0;font-weight:600;font-size:.95rem}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.chk li:last-child{border:0}
+.mk{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.85rem}
+.mk.y{background:#2c7149}.mk.n{background:#b3322c}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bins h4{margin:0 0 6px;font-size:.9rem}
+.bins div{background:var(--bg);border-radius:8px;padding:10px;border-top:3px solid var(--ex)}
+.bins div+div{border-top-color:var(--ej)}
+.bins p{margin:0 0 6px;font-size:.92rem;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+@media(max-width:480px){.bins{grid-template-columns:1fr}}
+.gauge{position:relative;height:34px;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin:6px 0 12px;overflow:hidden}
+.gauge i{position:absolute;inset:0 auto 0 0;width:100%;background:var(--gr);opacity:.75;transform-origin:left;transition:transform .8s}
+.gauge span{position:absolute;top:0;bottom:0;border-left:2px dashed var(--ink);font-size:.78rem;padding-left:4px;line-height:34px;font-weight:700}
+.glist p{margin:4px 0;font-size:.95rem}
+/* plazos */
+.tl{list-style:none;margin:0;padding:0 0 0 0;position:relative;max-width:860px}
+.tl::before{content:"";position:absolute;left:131px;top:8px;bottom:8px;border-left:3px solid var(--line)}
+.tl .prog{position:absolute;left:131px;top:8px;width:3px;background:var(--gr);transform-origin:top;transition:transform .6s;height:calc(100% - 16px)}
+.tl li{display:grid;grid-template-columns:118px 1fr;gap:42px;padding:10px 0;position:relative}
+.tl li::after{content:"";position:absolute;left:124px;top:16px;width:17px;height:17px;border-radius:50%;background:var(--bg);border:3px solid var(--line);transition:background .4s,border-color .4s}
+.tl li.on::after{background:var(--gr);border-color:var(--gr)}
+.tl li.cur{background:var(--soft);border-radius:10px}
+.tl .t{text-align:right;font-family:"Sitka Heading",Cambria,Georgia,serif;font-size:1.35rem;font-weight:700;color:var(--gr);line-height:1.1;padding-top:6px}
+.tl .t small{display:block;font:600 .78rem system-ui,sans-serif;color:var(--mute)}
+.tl h3{font-size:1.05rem;font-family:inherit;font-weight:650;margin-top:6px}
+.tl p{margin:2px 0;color:var(--mute);font-size:.93rem}
+.tl .a{color:var(--legal);font-weight:600}
+@media(max-width:600px){.tl::before,.tl .prog{left:83px}.tl li{grid-template-columns:72px 1fr;gap:36px}.tl li::after{left:76px}.tl .t{font-size:1.05rem}}
+table{border-collapse:collapse;width:100%;max-width:860px;margin-top:10px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.85rem;color:var(--mute)}
+td.n{font-weight:700;color:var(--gr);white-space:nowrap}
+td.ar{color:var(--legal);white-space:nowrap}
+/* flashcards */
+.fcwrap{max-width:620px}
+.fc{perspective:1200px;height:240px;margin:14px 0}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:22px;display:flex;flex-direction:column;justify-content:center;gap:8px;border:1px solid var(--line)}
+.fc .f{background:var(--soft);font-size:1.2rem;font-family:"Sitka Heading",Cambria,Georgia,serif}
+.fc .b{background:var(--grbg);color:var(--onGr);transform:rotateY(180deg);font-size:1.15rem}
+.fc .b small{opacity:.8;font-size:.85rem}
+.fc button.hit{all:unset;position:absolute;inset:0;cursor:pointer;border-radius:14px}
+.fc button.hit:focus-visible{outline:3px solid var(--legal)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* test */
+.q{border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px;max-width:860px}
+.q h3{font-family:inherit;font-size:1.02rem;font-weight:650;line-height:1.4}
+.q h3 span{color:var(--mute);font-weight:500}
+.opts{display:grid;gap:8px;margin:12px 0 0}
+.opts button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;min-height:44px}
+.opts button.ok{border-color:var(--ej);background:var(--ejbg)}
+.opts button.ko{border-color:var(--ex);background:var(--trbg)}
+.fb{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--legalbg);font-size:.95rem;display:none}
+.q.done .fb{display:block}
+.score{font-size:1.3rem;font-weight:700;color:var(--gr)}
+.semsum{margin-top:30px;max-width:860px}
+.semsum li{margin:4px 0}
+dl.glos{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:6px 18px;max-width:920px}
+dl.glos dt{font-weight:650}dl.glos dd{margin:0;color:var(--ink)}dl.glos dd span{color:var(--legal);font-size:.88rem}
+@media(max-width:600px){dl.glos{grid-template-columns:1fr}dl.glos dd{margin-bottom:10px}}
+.note{font-size:.85rem;color:var(--mute);max-width:80ch;margin-top:28px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.fc .in{transition:none}}
+@media print{.top nav,.bar,.sem,#pause{display:none}.view{display:block!important}details{display:block}.card{break-inside:avoid}}
+</style>
+<style id="hdr-volver">
+.volver-ig{display:inline-block;margin:0 0 14px;padding:6px 11px;border:1px solid color-mix(in srgb,var(--onGr) 45%,transparent);border-radius:8px;color:var(--onGr);font:650 .85rem/1.2 system-ui,Segoe UI,sans-serif;text-decoration:none}
+.volver-ig:hover{background:color-mix(in srgb,var(--onGr) 14%,transparent)}
+.volver-ig:focus-visible{outline:2px solid var(--onGr);outline-offset:2px}
+@media print{.volver-ig{display:none}}
+</style>
+<style id="fix-movil">
+/* En el móvil la página solo se desplaza en vertical: las tablas anchas se desplazan dentro de su recuadro */
+html,body{overflow-x:clip}
+@supports not (overflow-x:clip){body{overflow-x:hidden}}
+@media (max-width:760px){
+  main table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  main pre{max-width:100%;overflow-x:auto}
+}
+</style>
+</head>
+<body data-vista="ambos">
+<header class="top">
+<a class="volver-ig" href="indice.html" aria-label="Volver al índice general">↩ Índice general</a>
+  <h1>Ley General de Subvenciones: temas 11 y 12</h1>
+  <p>Ley 38/2003, de 17 de noviembre. Texto consolidado del BOE (última modificación: 2 de agosto de 2024), tomado de tu carpeta. Tema 11: arts. 1 a 21. Tema 12: arts. 22 a 35.</p>
+</header>
+<nav class="tabs" aria-label="Secciones">
+  <a href="#tema-11">Tema 11</a><a href="#tema-12">Tema 12</a><a href="#plazos">Línea de plazos</a><a href="#flashcards">Flashcards</a><a href="#test">Test</a><a href="#glosario">Glosario</a>
+</nav>
+<main>
+  <section class="view" id="v-tema-11" aria-labelledby="h11">
+    <h2 id="h11">Tema 11. Ámbito de aplicación y disposiciones comunes</h2>
+    <p class="epi">«La actividad subvencional de las Administraciones Públicas (I). La Ley 38/2003, 17 de noviembre, General de Subvenciones: Ámbito de aplicación y disposiciones a las subvenciones públicas comunes.»</p>
+    <div class="map" data-map="11"></div>
+    <div class="bar" data-bar="11"></div>
+    <div class="cards" data-cards="11"></div>
+  </section>
+  <section class="view" id="v-tema-12" aria-labelledby="h12">
+    <h2 id="h12">Tema 12. Procedimiento de concesión y gestión</h2>
+    <p class="epi">«La actividad subvencional de las Administraciones Públicas (II). La Ley 38/2003, 17 de noviembre, General de Subvenciones: procedimiento de concesión y gestión de subvenciones.»</p>
+    <div class="map" data-map="12"></div>
+    <div class="bar" data-bar="12"></div>
+    <div class="cards" data-cards="12"></div>
+  </section>
+  <section class="view" id="v-plazos" aria-labelledby="hp">
+    <h2 id="hp">Un expediente de concurrencia competitiva, de principio a fin</h2>
+    <p class="lead">El punto avanza por cada trámite con su plazo. Debajo tienes las cifras que no son trámites del procedimiento.</p>
+    <div class="row" style="margin-bottom:14px"><button class="btn" id="pause" aria-pressed="false">Pausar animaciones</button></div>
+    <ol class="tl" id="tl"><span class="prog" id="prog" aria-hidden="true"></span></ol>
+    <h3 style="margin:34px 0 4px;font-size:1.3rem">Otras cifras literales</h3>
+    <table class="stack"><thead><tr><th>Dato</th><th>Cifra</th><th>Artículo</th></tr></thead><tbody id="cifras"></tbody></table>
+  </section>
+  <section class="view" id="v-flashcards" aria-labelledby="hf">
+    <h2 id="hf">Flashcards de datos literales</h2>
+    <p class="lead">Pulsa la tarjeta (o Intro) para girarla. Marca si lo sabías; las de «Repasar» vuelven a salir.</p>
+    <div class="fcwrap">
+      <div class="row"><span class="count" id="fcpos"></span><span class="count" id="fcstat"></span></div>
+      <div class="fc" id="fc"><div class="in"><div class="f" id="fcf"></div><div class="b" id="fcb"></div></div><button class="hit" id="fchit" aria-label="Girar tarjeta"></button></div>
+      <div class="row"><button class="btn" id="fcno">Repasar</button><button class="btn pri" id="fcyes">Lo sabía</button><button class="btn" id="fconly">Solo las de repasar</button><button class="btn" id="fcall">Todas</button></div>
+    </div>
+  </section>
+  <section class="view" id="v-test" aria-labelledby="ht">
+    <h2 id="ht">Test tipo examen: 15 preguntas</h2>
+    <p class="lead">Una sola respuesta correcta. Al responder ves el artículo y por qué fallan las otras opciones.</p>
+    <div class="row" style="margin-bottom:16px"><span class="score" id="score">0 / 15</span><button class="btn" id="retry">Repetir solo los fallos</button><button class="btn" id="reset">Empezar de nuevo</button></div>
+    <div id="qs"></div>
+    <div class="semsum" id="semsum"></div>
+  </section>
+  <section class="view" id="v-glosario" aria-labelledby="hg">
+    <h2 id="hg">Glosario</h2>
+    <p class="lead">Cada término con el artículo de la LGS donde se regula o se usa.</p>
+    <dl class="glos" id="glos"></dl>
+  </section>
+  <p class="note">Resumen didáctico basado solo en el texto de la LGS de tu carpeta. Los artículos 1 a 35 todavía remiten a la Ley 30/1992, hoy derogada; aquí se recogen tal como están. El art. 7.1.a está anulado y los apartados 5 y 6 del art. 16 están afectados por la STC 206/2013, así que no se usan en el test.</p>
+</main>
+<script>
+{
+const C=[
+// TEMA 11
+{id:'c1',tm:11,br:0,t:'Concepto de subvención',a:'art. 2.1',
+n:'«toda disposición dineraria realizada por cualesquiera de los sujetos contemplados en el artículo 3 de esta ley, a favor de personas públicas o privadas» que cumpla tres requisitos: a) «sin contraprestación directa de los beneficiarios»; b) sujeta a un objetivo, proyecto, actividad, comportamiento singular o situación; c) que fomente «una actividad de utilidad pública o interés social o de promoción de una finalidad pública».',
+s:'Es dinero público que se entrega para un fin de interés general sin que la Administración reciba nada a cambio. Si la Administración recibe una prestación a cambio, ya no es una subvención: es otra figura.',
+e:'La Diputación entrega 3.000 € a un club de bádminton para organizar una liga escolar abierta. El club no presta ningún servicio a la Diputación: realiza una actividad de interés social. Es una subvención.',
+tr:'«Contraprestación directa» no significa «sin obligaciones». El beneficiario tiene que hacer la actividad y justificarla, y eso no es una contraprestación. Además, la entrega tiene que ser «dineraria».',
+d:{k:'chk',i:[['Entrega de dinero (disposición dineraria)',1],['Sin contraprestación directa',1],['Afectada a un objetivo, proyecto, actividad, comportamiento o situación',1],['Fomenta utilidad pública, interés social o una finalidad pública',1]],r:'Se cumplen todos: es subvención (art. 2.1).'}},
+{id:'c2',tm:11,br:0,t:'Lo que no es subvención',a:'arts. 2.2 a 2.4',
+n:'Quedan fuera «las aportaciones dinerarias entre diferentes Administraciones públicas, para financiar globalmente la actividad de la Administración a la que vayan destinadas» (…) «siempre que no resulten de una convocatoria pública» (2.2). También las cuotas de las entidades locales a las asociaciones de la disposición adicional quinta de la LBRL (2.3). El 2.4 enumera lo que «no tienen carácter de subvenciones».',
+s:'Hay entregas de dinero público con régimen propio que la ley deja fuera: prestaciones de la Seguridad Social, FOGASA, beneficios fiscales, crédito oficial, ayudas a víctimas de violencia de género o sexual, entre otras.',
+e:'La cuota anual que paga un ayuntamiento a una asociación de municipios (por ejemplo, la federación de municipios de su comunidad) no es una subvención (art. 2.3).',
+tr:'Dos «salvo» muy preguntados. El crédito oficial sí es subvención cuando la Administración subvenciona los intereses (2.4.h). La aportación entre Administraciones sí entra si sale de una convocatoria pública (2.2).',
+d:{k:'bins',a:'Fuera de la LGS',b:'Dentro de la LGS',i:[['Aportación de una Administración para financiar globalmente a otra','a'],['Cuota de un ayuntamiento a una asociación de entidades locales','a'],['Prestación de la Seguridad Social','a'],['Beneficio fiscal','a'],['Crédito oficial','a'],['Crédito oficial con intereses subvencionados','b'],['Aportación entre Administraciones que sale de una convocatoria pública','b']]}},
+{id:'c3',tm:11,br:0,t:'Ámbito subjetivo',a:'art. 3',
+n:'Administraciones públicas: «a) La Administración General del Estado. b) Las entidades que integran la Administración local. c) La Administración de las comunidades autónomas.» Los organismos de derecho público quedan sujetos «en la medida en que las subvenciones que otorguen sean consecuencia del ejercicio de potestades administrativas». A los que se rigen por derecho privado se les aplican «los principios de gestión contenidos en esta ley y los de información a que se hace referencia en el artículo 20».',
+s:'La ley obliga por completo a las tres Administraciones territoriales. Sus organismos públicos solo quedan sujetos cuando actúan como Administración. Las entidades vinculadas que se rigen por derecho privado aplican solo los principios de gestión e informan a la BDNS.',
+e:'Una sociedad mercantil municipal entrega 2.000 € a un club sin pedir nada a cambio. No tramita un expediente completo de la LGS, pero aplica sus principios de gestión y comunica la información del art. 20. Además, la entrega debe tener relación directa con el objeto de la sociedad.',
+tr:'La clave del organismo público es «potestades administrativas». Si la pregunta habla de un ente de derecho privado, la respuesta no es «la ley entera».',
+d:{k:'bins',a:'Solo principios de gestión e información (art. 20)',b:'Ley completa',i:[['Administración General del Estado','b'],['Entidades locales','b'],['Comunidades autónomas','b'],['Organismo público que ejerce potestades administrativas','b'],['Ente vinculado que se rige por derecho privado','a']]}},
+{id:'c4',tm:11,br:0,t:'Exclusiones',a:'art. 4',
+n:'Quedan excluidos: «a) Los premios que se otorguen sin la previa solicitud del beneficiario». b) Las subvenciones de la LOREG. c) Las de la Ley Orgánica 3/1987 de financiación de los partidos políticos. d) Las de los grupos parlamentarios y «a los grupos políticos de las corporaciones locales, según establezca su propia normativa».',
+s:'Cuatro casos con régimen propio. Para un ayuntamiento, los dos que importan son los premios sin solicitud y la asignación a los grupos políticos municipales.',
+e:'El ayuntamiento concede de oficio una distinción con 1.000 € a una ONG que no se había presentado: es un premio sin solicitud y queda fuera de la LGS. Si convoca un concurso de fotografía al que hay que presentarse, el premio sí se rige por la LGS.',
+tr:'Todo depende de «sin la previa solicitud». Un premio con solicitud está sujeto a la ley.',
+d:{k:'bins',a:'Excluido (art. 4)',b:'Sujeto a la LGS',i:[['Premio sin solicitud previa','a'],['Subvenciones electorales (LOREG)','a'],['Financiación de partidos políticos','a'],['Grupos políticos de la corporación local','a'],['Premio de un concurso al que hay que presentarse','b']]}},
+{id:'c5',tm:11,br:0,t:'Régimen jurídico',a:'arts. 5 y 6',
+n:'Las subvenciones se rigen «por esta ley y sus disposiciones de desarrollo, las restantes normas de derecho administrativo, y, en su defecto, se aplicarán las normas de derecho privado» (5.1). Las de fondos UE, por las normas comunitarias y nacionales de desarrollo; los procedimientos de la LGS tienen «carácter supletorio» (6.2).',
+s:'Orden de aplicación: primero la LGS, después el resto del derecho administrativo y, solo si falta norma, el derecho privado. Consorcios y mancomunidades se rigen por su instrumento de creación o convenio, que siempre se ajusta a la LGS (5.2).',
+e:'Una mancomunidad de municipios convoca ayudas al comercio. Sigue lo que digan sus estatutos o su convenio, pero estos no pueden contradecir la LGS.',
+tr:'El derecho privado va «en su defecto», nunca por delante del administrativo. Con fondos UE la LGS no manda: rellena huecos.',
+d:{k:'flow',i:[['LGS y su desarrollo reglamentario'],['Resto del derecho administrativo'],['Derecho privado, solo en defecto de los anteriores']],r:'Fondos UE: normas comunitarias primero; la LGS es supletoria (art. 6).'}},
+{id:'c6',tm:11,br:1,t:'Plan estratégico y principios',a:'art. 8',
+n:'«con carácter previo, deberán concretar en un plan estratégico de subvenciones los objetivos y efectos que se pretenden con su aplicación, el plazo necesario para su consecución, los costes previsibles y sus fuentes de financiación» (8.1). Principios: «a) Publicidad, transparencia, concurrencia, objetividad, igualdad y no discriminación. b) Eficacia (…) c) Eficiencia (…)» (8.3).',
+s:'Primero se planifica y después se subvenciona. Las bases dicen en qué parte del plan encaja la subvención. Si no está prevista en el plan, hay que motivar por qué es necesaria.',
+e:'El plan estratégico de la Diputación fija como objetivo aumentar el deporte en municipios pequeños. Las bases de la convocatoria de deporte explican cómo contribuyen a ese objetivo.',
+tr:'Contenido del plan: objetivos y efectos, plazo, costes previsibles y fuentes de financiación, siempre supeditado a la estabilidad presupuestaria. Si la subvención afecta al mercado, debe corregir fallos identificados con efectos «mínimamente distorsionadores» (8.2).',
+d:{k:'flow',i:[['Plan estratégico: objetivos, plazo, costes y financiación'],['Bases reguladoras: cómo contribuyen al plan, o motivación si no está previsto'],['Gestión: publicidad, transparencia, concurrencia, objetividad, igualdad y no discriminación'],['Eficacia en los objetivos y eficiencia en los recursos']]}},
+{id:'c7',tm:11,br:1,t:'Requisitos para otorgar',a:'art. 9',
+n:'«Con carácter previo al otorgamiento de las subvenciones, deberán aprobarse las normas que establezcan las bases reguladoras» (9.2), que se publican en el diario oficial correspondiente (9.3). Además: «a) La competencia del órgano administrativo concedente. b) La existencia de crédito adecuado y suficiente (…) c) La tramitación del procedimiento (…) d) La fiscalización previa de los actos administrativos de contenido económico (…) e) La aprobación del gasto por el órgano competente para ello» (9.4).',
+s:'Antes de dar un euro: bases aprobadas y publicadas, más cinco requisitos. Si falta alguno, no se puede otorgar.',
+e:'Las bases están aprobadas, pero la aplicación presupuestaria de transferencias a asociaciones no tiene saldo. Sin crédito adecuado y suficiente no se puede conceder.',
+tr:'Regla para recordar el 9.4: CO-CRE-TRA-FIS-APRO (competencia, crédito, tramitación, fiscalización y aprobación del gasto). Ayudas de Estado: si hay que comunicarlas a la Comisión Europea, no se puede hacer efectiva la subvención hasta que se declare compatible (9.1).',
+d:{k:'chk',i:[['Bases reguladoras aprobadas',1],['Bases publicadas en el diario oficial',1],['Órgano concedente competente',1],['Crédito adecuado y suficiente',1],['Procedimiento tramitado según sus normas',1],['Fiscalización previa',1],['Aprobación del gasto',1]],r:'Con todo cumplido, la subvención puede otorgarse.'}},
+{id:'c8',tm:11,br:1,t:'Órganos competentes',a:'art. 10',
+n:'En el Estado, «Los Ministros y los Secretarios de Estado» y los presidentes o directores de organismos, «previa consignación presupuestaria» (10.1). «la concesión de subvenciones de cuantía superior a 12 millones de euros requerirá la previa autorización del Consejo de Ministros» (10.2). En lo local: «corresponde a los órganos que tengan atribuidas tales funciones en la legislación de régimen local» (10.4).',
+s:'La LGS no dice quién concede en un ayuntamiento o en una diputación: lo remite a la normativa de régimen local.',
+e:'Para saber quién firma la concesión en tu entidad se mira la legislación de régimen local, no la LGS.',
+tr:'La autorización del Consejo de Ministros «no implicará la aprobación del gasto». En concurrencia competitiva se pide antes de aprobar la convocatoria. Las facultades del Estado pueden desconcentrarse por real decreto (10.3).',
+d:{k:'bins',a:'Estado',b:'Corporaciones locales',i:[['Ministros y secretarios de Estado, con consignación previa','a'],['Más de 12 millones €: autorización previa del Consejo de Ministros','a'],['Órganos que fije la legislación de régimen local','b']]}},
+{id:'c9',tm:11,br:1,t:'Beneficiario y entidad colaboradora',a:'arts. 11, 12, 15 y 16',
+n:'Beneficiario: «la persona que haya de realizar la actividad que fundamentó su otorgamiento o que se encuentre en la situación que legitima su concesión» (11.1). Entidad colaboradora: la que, «actuando en nombre y por cuenta del órgano concedente», entrega y distribuye los fondos o colabora en la gestión. «Estos fondos, en ningún caso, se considerarán integrantes de su patrimonio» (12.1).',
+s:'El beneficiario hace la actividad. La entidad colaboradora es una intermediaria que reparte el dinero o ayuda a gestionarlo. La relación se formaliza en un convenio (16.1).',
+e:'Un ayuntamiento canaliza ayudas a pequeños comercios a través de una asociación de comerciantes, que reparte el dinero y revisa las facturas. La asociación es la entidad colaboradora; los comercios, los beneficiarios.',
+tr:'Convenio: máximo 4 años; las prórrogas no pueden superar el periodo inicial y el total no puede pasar de 6 (16.2). Agrupaciones sin personalidad (por ejemplo, comunidades de bienes): solo si lo prevén las bases, con representante único, y no pueden disolverse hasta que pase el plazo de prescripción de los arts. 39 y 65 (11.3).',
+d:{k:'flow',i:[['Órgano concedente'],['Entidad colaboradora: actúa en nombre y por cuenta del concedente (convenio)'],['Beneficiario: realiza la actividad o está en la situación']],r:'Los fondos nunca pasan al patrimonio de la colaboradora (art. 12.1).'}},
+{id:'c10',tm:11,br:1,t:'Prohibiciones para ser beneficiario',a:'art. 13',
+n:'No pueden ser beneficiarios ni entidades colaboradoras «las personas o entidades en quienes concurra alguna de las circunstancias siguientes, salvo que por la naturaleza de la subvención se exceptúe por su normativa reguladora» (13.2). Si la prohibición no deriva de sentencia firme, su alcance se fija por vía reglamentaria «sin que pueda exceder de cinco años» (13.5).',
+s:'Es la lista de vetos. Si concurre uno, la persona o entidad no puede recibir la subvención mientras dure la causa.',
+e:'Una asociación tiene deudas con la Seguridad Social. No puede ser beneficiaria hasta que se ponga al corriente: la prohibición se aprecia de forma automática y dura mientras dura la causa (13.2.e y 13.4).',
+tr:'Las letras a) y h) se aprecian automáticamente y su alcance lo fija la sentencia o la resolución firme (13.5). La letra c) se determina con la legislación de contratos (13.6). Subvenciones de más de 30.000 €: las entidades con ánimo de lucro deben acreditar que cumplen los plazos de pago de la Ley 3/2004 (13.3 bis).',
+d:{k:'chk',i:[['Condena firme por prevaricación, cohecho, malversación y otros delitos (a)',0],['Concurso, insolvencia o inhabilitación concursal (b)',0],['Culpable de la resolución firme de un contrato público (c)',0],['Incompatibilidades o cargo electivo (d)',0],['No estar al corriente con Hacienda o la Seguridad Social (e)',0],['Residencia fiscal en un paraíso fiscal (f)',0],['Deudas por reintegro de subvenciones (g)',0],['Sanción firme de pérdida de subvenciones (h)',0]],r:'Cualquiera de ellas impide obtener la condición de beneficiario o entidad colaboradora.'}},
+{id:'c11',tm:11,br:1,t:'Obligaciones del beneficiario',a:'art. 14',
+n:'Entre otras: comunicar otras ayudas «tan pronto como se conozca y, en todo caso, con anterioridad a la justificación de la aplicación dada a los fondos percibidos» (14.1.d). «Acreditar con anterioridad a dictarse la propuesta de resolución de concesión que se halla al corriente en el cumplimiento de sus obligaciones tributarias y frente a la Seguridad Social» (14.1.e).',
+s:'Quien recibe la subvención tiene que hacer la actividad, justificarla, dejarse controlar, avisar de otras ayudas, conservar los papeles, decir que la financiación es pública y devolver el dinero si procede.',
+e:'Un club recibe 5.000 € del ayuntamiento y después 2.000 € de la Junta para la misma actividad. Tiene que comunicárselo al ayuntamiento como tarde antes de justificar.',
+tr:'Dos momentos que se cruzan en el test: estar al corriente, antes de la propuesta de resolución; comunicar otras ayudas, antes de la justificación.',
+d:{k:'chk',i:[['Cumplir la actividad o el objetivo',1],['Justificar ante el órgano concedente o la entidad colaboradora',1],['Someterse a comprobación y control',1],['Comunicar otras ayudas antes de justificar',1],['Estar al corriente antes de la propuesta de resolución',1],['Llevar los libros y registros exigidos',1],['Conservar los justificantes',1],['Dar publicidad a la financiación pública',1],['Reintegrar cuando proceda',1]]}},
+{id:'c12',tm:11,br:1,t:'Bases reguladoras en las entidades locales',a:'art. 17',
+n:'«Las bases reguladoras de las subvenciones de las corporaciones locales se deberán aprobar en el marco de las bases de ejecución del presupuesto, a través de una ordenanza general de subvenciones o mediante una ordenanza específica para las distintas modalidades de subvenciones» (17.2). Su contenido mínimo está en las letras a) a n) del 17.3.',
+s:'En el mundo local, las bases son una ordenanza: general (para todas las subvenciones) o específica (para una modalidad).',
+e:'El ayuntamiento tiene una ordenanza general de subvenciones y, para las ayudas al alquiler de jóvenes, una ordenanza específica.',
+tr:'La orden ministerial es la vía del Estado (17.1), no la local. Contenido del 17.3: objeto, requisitos, procedimiento, criterios objetivos y su ponderación, cuantía, órganos y plazo de notificación, justificación, garantías, pagos anticipados, modificación, compatibilidad y graduación de incumplimientos con proporcionalidad.',
+d:{k:'flow',i:[['Bases de ejecución del presupuesto (marco)'],['Ordenanza general o específica de subvenciones'],['Contenido mínimo del art. 17.3, letras a) a n)'],['Convocatoria']]}},
+{id:'c13',tm:11,br:1,t:'Financiación y límite del coste',a:'art. 19',
+n:'«El importe de las subvenciones en ningún caso podrá ser de tal cuantía que, aisladamente o en concurrencia con otras subvenciones, ayudas, ingresos o recursos, supere el coste de la actividad subvencionada» (19.3). Los rendimientos financieros «incrementarán el importe de la subvención concedida y se aplicarán igualmente a la actividad subvencionada», salvo disposición motivada de las bases (19.5).',
+s:'Nadie puede ganar dinero con una subvención: todo lo que recibe para una actividad, sumado, no puede superar lo que cuesta.',
+e:'Una fiesta de barrio cuesta 10.000 €. El ayuntamiento da 7.000 € y la Diputación 4.000 €. Suman 11.000 €, más que el coste: la resolución puede modificarse (19.4).',
+tr:'Lo de los rendimientos financieros no se aplica si el beneficiario es una Administración pública (19.5, último párrafo). Las bases pueden exigir financiación propia, que se acredita al justificar (19.1).',
+d:{k:'flow',i:[['Coste de la actividad: 10.000 €'],['Ayuntamiento 7.000 € + Diputación 4.000 € = 11.000 €','','bad'],['Supera el coste: puede modificarse la resolución (19.4)']],r:'Límite: todo lo recibido, sumado, no puede superar el coste (19.3).'}},
+{id:'c14',tm:11,br:1,t:'Publicidad y BDNS',a:'arts. 18 y 20',
+n:'La BDNS «operará como sistema nacional de publicidad de subvenciones» (18.1). La IGAE «es el órgano responsable de la administración y custodia de la BDNS» (20.3). En las entidades locales informa «la Intervención u órgano que designe la propia Entidad Local» (20.4.c). «La convocatoria de una subvención sin seguir el procedimiento indicado será causa de anulabilidad de la convocatoria» (20.8.a).',
+s:'Toda convocatoria pasa por la BDNS, que envía un extracto al diario oficial para publicarlo gratis. Las concesiones también se comunican.',
+e:'El servicio de deportes remite a la BDNS el texto de la convocatoria. La BDNS traslada el extracto al boletín oficial de la provincia, que lo publica sin coste.',
+tr:'Anulabilidad, no nulidad. Las prohibiciones a) y h) del art. 13 quedan inscritas hasta 10 años después del fin de la prohibición (20.2). La información es reservada y solo se cede en los casos del 20.5. Violar el secreto es siempre falta disciplinaria muy grave (20.7). Los beneficiarios deben dar publicidad al carácter público de la financiación (18.4).',
+d:{k:'flow',i:[['La entidad local remite el texto de la convocatoria a la BDNS'],['La BDNS (IGAE) traslada el extracto al diario oficial, gratis'],['Se publica el extracto'],['Sin seguir este procedimiento: convocatoria anulable (20.8.a)','','bad']]}},
+// TEMA 12
+{id:'c15',tm:12,br:0,t:'Concurrencia competitiva',a:'art. 22.1',
+n:'«El procedimiento ordinario de concesión de subvenciones se tramitará en régimen de concurrencia competitiva». Consiste en «la comparación de las solicitudes presentadas, a fin de establecer una prelación entre las mismas de acuerdo con los criterios de valoración previamente fijados en las bases reguladoras y en la convocatoria, y adjudicar, con el límite fijado en la convocatoria dentro del crédito disponible, aquellas que hayan obtenido mayor valoración».',
+s:'Es un concurso: se puntúan todas las solicitudes con los mismos criterios y se concede por orden hasta agotar el dinero. La propuesta la hace un órgano colegiado a través del órgano instructor.',
+e:'Una convocatoria tiene 20.000 € y la piden 12 asociaciones. La comisión las puntúa y se conceden por orden de puntos hasta agotar los 20.000 €.',
+tr:'El prorrateo del importe entre todos es excepcional y tiene que estar previsto en las bases. Nunca puede concederse más de la cuantía fijada en la convocatoria (22.3).',
+d:{k:'flow',i:[['Solicitudes presentadas'],['Comparación con los criterios de las bases y de la convocatoria'],['Prelación por puntuación'],['Concesión a las mejor valoradas hasta agotar el crédito','','ok']],r:'Propone un órgano colegiado a través del órgano instructor.'}},
+{id:'c16',tm:12,br:0,t:'Concesión directa',a:'arts. 22.2 y 28',
+n:'a) Las «previstas nominativamente en los Presupuestos». b) «Aquellas cuyo otorgamiento o cuantía venga impuesto a la Administración por una norma de rango legal». c) «Con carácter excepcional, aquellas otras subvenciones en que se acrediten razones de interés público, social, económico o humanitario, u otras debidamente justificadas que dificulten su convocatoria pública». «Los convenios serán el instrumento habitual para canalizar las subvenciones previstas nominativamente» (28.1).',
+s:'Sin concurso, solo en tres casos. Fuera de ellos, toca concurrencia competitiva.',
+e:'El presupuesto de la Diputación recoge una aplicación con el nombre de una asociación concreta y 15.000 €. Es nominativa: se concede de forma directa y se formaliza con un convenio.',
+tr:'Nominativa significa que en el presupuesto figuran al menos la dotación y el beneficiario. Para el supuesto c), el real decreto con las normas especiales es la vía del Estado (28.2 y 28.3).',
+d:{k:'chk',i:[['Nominativa en el presupuesto (22.2.a)',1],['Impuesta por una norma con rango de ley (22.2.b)',1],['Excepcional, con razones de interés público, social, económico o humanitario (22.2.c)',1]],r:'Fuera de estos tres supuestos: concurrencia competitiva.'}},
+{id:'c17',tm:12,br:0,t:'Iniciación: la convocatoria',a:'arts. 23.1 y 23.2',
+n:'«El procedimiento para la concesión de subvenciones se inicia siempre de oficio» (23.1), «mediante convocatoria aprobada por el órgano competente». La convocatoria «deberá publicarse en la BDNS y un extracto de la misma» en el diario oficial, por el procedimiento del art. 20.8 (23.2).',
+s:'Nadie puede abrir la convocatoria pidiéndolo: la abre la Administración.',
+e:'El órgano competente aprueba la convocatoria de ayudas a asociaciones juveniles. Se remite a la BDNS y el extracto sale en el boletín oficial. Desde entonces se pueden presentar solicitudes.',
+tr:'Contenido obligatorio (23.2, letras a a m): bases y diario, créditos y cuantía máxima, objeto, que es concurrencia competitiva, requisitos, órganos de instrucción y resolución, plazo de solicitudes, plazo de resolución, documentos, reformulación, si agota la vía administrativa (o ante quién va la alzada), criterios de valoración y medio de notificación.',
+d:{k:'flow',i:[['Bases reguladoras aprobadas y publicadas'],['Convocatoria aprobada por el órgano competente (siempre de oficio)'],['Publicación en la BDNS'],['Extracto en el diario oficial'],['Se abre el plazo de solicitudes','','ok']]}},
+{id:'c18',tm:12,br:0,t:'Solicitud y subsanación',a:'arts. 23.3 a 23.5',
+n:'No hay que aportar documentos que ya tenga la Administración «cuando no hayan transcurrido más de cinco años desde la finalización del procedimiento al que correspondan» (23.3). Si se admite declaración responsable, la documentación se requiere «en un plazo no superior a 15 días» (23.4). Si falta algo, el interesado debe subsanar «en el plazo máximo e improrrogable de 10 días» o «se le tendrá por desistido de su solicitud» (23.5).',
+s:'Si la solicitud está incompleta, hay una sola oportunidad de 10 días. Si no se completa, la solicitud se da por abandonada.',
+e:'Una asociación olvida el certificado del acuerdo de su junta directiva. Recibe un requerimiento: si en 10 días no lo aporta, se la tiene por desistida.',
+tr:'No mezcles plazos: 15 días para aportar documentos tras una declaración responsable; 10 días improrrogables para subsanar. Presentar la solicitud autoriza a recabar los certificados de la AEAT y de la TGSS (23.3).',
+d:{k:'flow',i:[['Solicitud con sus documentos (no los que ya tenga la Administración, si no han pasado 5 años)'],['¿Falta algo? Requerimiento de subsanación','10 días'],['Subsana: el procedimiento sigue','','ok'],['No subsana: se le tiene por desistido, previa resolución','','bad']]}},
+{id:'c19',tm:12,br:0,t:'Instrucción',a:'art. 24',
+n:'Informes: «El plazo para su emisión será de 10 días» y, si se pide uno mayor, no puede «exceder de dos meses» (24.3.a). Propuesta de resolución provisional: «se concederá un plazo de 10 días para presentar alegaciones» (24.4). «Las propuestas de resolución provisional y definitiva no crean derecho alguno a favor del beneficiario propuesto, frente a la Administración, mientras no se le haya notificado la resolución de concesión» (24.6).',
+s:'El órgano instructor reúne informes, evalúa, recibe el informe del órgano colegiado y propone. Primero una propuesta provisional, con alegaciones, y después una definitiva.',
+e:'La propuesta provisional da 4.000 € a un club. El club no tiene ningún derecho hasta que se le notifica la resolución de concesión.',
+tr:'Se puede prescindir de la audiencia si no se tienen en cuenta otros hechos ni alegaciones que los del interesado: entonces la propuesta ya es definitiva. Puede haber una fase de preevaluación de requisitos (24.3.b). El instructor informa de que los beneficiarios cumplen todos los requisitos.',
+d:{k:'flow',i:[['Petición de informes','10 días (máx. 2 meses)'],['Evaluación según los criterios'],['Informe del órgano colegiado'],['Propuesta de resolución provisional','10 días alegaciones'],['Propuesta de resolución definitiva'],['Aceptación, si lo prevén las bases']],r:'Ninguna propuesta crea derecho hasta que se notifica la resolución.'}},
+{id:'c20',tm:12,br:0,t:'Resolución y silencio',a:'arts. 25 y 26',
+n:'El plazo máximo para resolver y notificar «no podrá exceder de seis meses, salvo que una norma con rango de ley establezca un plazo mayor o así venga previsto en la normativa de la Unión Europea. El plazo se computará a partir de la publicación de la correspondiente convocatoria, salvo que la misma posponga sus efectos a una fecha posterior» (25.4). Si vence sin notificación, se puede entender «desestimada por silencio administrativo» (25.5).',
+s:'Seis meses que se cuentan desde que se publica la convocatoria. Si pasan sin respuesta, la solicitud se entiende denegada.',
+e:'La convocatoria se publica el 15 de marzo. Si el 15 de septiembre no se ha notificado nada, los solicitantes pueden entender desestimada su solicitud.',
+tr:'Se cuenta desde la publicación de la convocatoria, no desde la solicitud. La resolución es motivada y desestima expresamente el resto de solicitudes (25.2 y 25.3).',
+d:{k:'flow',i:[['Publicación de la convocatoria: empieza el plazo'],['Plazo máximo para resolver y notificar','6 meses'],['Resolución motivada: concede y desestima expresamente el resto','','ok'],['Vence sin notificar: desestimación por silencio','','bad']]}},
+{id:'c21',tm:12,br:0,t:'Reformulación',a:'art. 27',
+n:'Cuando «el importe de la subvención de la propuesta de resolución provisional sea inferior al que figura en la solicitud presentada, se podrá instar del beneficiario, si así se ha previsto en las bases reguladoras, la reformulación de su solicitud» (27.1). Debe «respetar el objeto, condiciones y finalidad de la subvención, así como los criterios de valoración» (27.3).',
+s:'Si te proponen menos dinero del que pediste, puedes ajustar tu proyecto a lo que te dan, siempre que las bases lo permitan.',
+e:'Una asociación pide 10.000 € para 10 talleres. La propuesta provisional le da 6.000 €. Reformula su proyecto a 6 talleres.',
+tr:'Solo para actividades que va a desarrollar el solicitante, y solo si lo prevén las bases. Tras la conformidad del órgano colegiado, se remite al órgano competente para resolver (27.2).',
+d:{k:'flow',i:[['Solicitud: 10.000 €'],['Propuesta provisional: 6.000 €'],['Reformulación: ajusta compromisos y condiciones'],['Conformidad del órgano colegiado'],['Resolución','','ok']]}},
+{id:'c22',tm:12,br:1,t:'Subcontratación',a:'art. 29',
+n:'Subcontrata quien «concierta con terceros la ejecución total o parcial de la actividad que constituye el objeto de la subvención» (29.1). Si las bases no fijan porcentaje, puede subcontratar «hasta un porcentaje que no exceda del 50 por ciento del importe de la actividad subvencionada» (29.2). «Cuando la actividad concertada con terceros exceda del 20 por ciento del importe de la subvención y dicho importe sea superior a 60.000 euros», el contrato debe ser escrito y autorizado previamente (29.3).',
+s:'Subcontratar es encargar a otro la propia actividad. Comprar lo que necesitas para hacerla tú no es subcontratar.',
+e:'Un club tiene una subvención para un campus de verano. Si contrata a una empresa para que organice todo el campus, subcontrata. Si compra camisetas, no.',
+tr:'Solo se puede subcontratar si la normativa reguladora lo prevé. Los contratistas responden solo ante el beneficiario (29.5). No se puede fraccionar el contrato (29.4). El 29.7 prohíbe subcontratar, entre otros, con personas vinculadas (salvo autorización y coste real) y con quien pidió la subvención en la misma convocatoria y no la obtuvo.',
+d:{k:'bar',m:[[20,'20 %: si se supera y el importe pasa de 60.000 €, contrato escrito y autorización previa (29.3)'],[50,'50 %: tope legal si las bases no fijan porcentaje (29.2)']]}},
+{id:'c23',tm:12,br:1,t:'Justificación',a:'art. 30',
+n:'Formas: «cuenta justificativa del gasto realizado o acreditarse dicho gasto por módulos o mediante la presentación de estados contables» (30.1). Si las bases no dicen nada, la cuenta se presenta «como máximo, en el plazo de tres meses desde la finalización del plazo para la realización de la actividad» (30.2).',
+s:'Justificar es demostrar que hiciste la actividad y en qué gastaste el dinero. Si no justificas, o lo haces de forma insuficiente, hay que devolver (30.8).',
+e:'Las bases fijan que la actividad se hace hasta el 30 de junio, pero no dicen cuándo se justifica. El plazo acaba el 30 de septiembre.',
+tr:'Los tres meses solo se aplican si las bases no prevén otro plazo, y se cuentan desde el fin del plazo para hacer la actividad. Inmuebles: certificado de tasador independiente (30.5). Subvenciones por situación: basta acreditar esa situación antes de concederlas (30.7).',
+d:{k:'flow',i:[['Fin del plazo para realizar la actividad'],['Cuenta justificativa con actividades y gastos desglosados','máx. 3 meses'],['Comprobación por el órgano concedente (art. 32)'],['Pago, o reintegro si no se justifica','','ok']]}},
+{id:'c24',tm:12,br:1,t:'Gastos subvencionables',a:'art. 31',
+n:'Son los que «de manera indubitada respondan a la naturaleza de la actividad subvencionada, resulten estrictamente necesarios y se realicen en el plazo establecido». Si no hay plazo, «antes de que finalice el año natural en que se haya concedido la subvención» (31.1). Destino de los bienes: «no podrá ser inferior a cinco años en caso de bienes inscribibles en un registro público, ni a dos años para el resto de bienes» (31.4.a).',
+s:'Solo cuenta lo necesario para la actividad, pagado a tiempo y a precio de mercado. Lo que se compra con la subvención debe dedicarse a su fin durante un tiempo mínimo.',
+e:'Un club compra con la subvención una furgoneta, que se inscribe en un registro: debe dedicarla al fin al menos 5 años. Un equipo de sonido: al menos 2.',
+tr:'Gasto realizado = efectivamente pagado antes de que acabe el periodo de justificación (31.2). Si se supera la cuantía del contrato menor, hay que pedir al menos 3 ofertas (31.3). Los tributos son subvencionables si se pagan, salvo los impuestos indirectos recuperables y los personales sobre la renta (31.8).',
+d:{k:'chk',i:[['Responde a la actividad y es estrictamente necesario',1],['Pagado antes de que acabe el periodo de justificación',1],['Coste no superior al valor de mercado',1],['Intereses deudores de cuentas bancarias',0],['Intereses, recargos y sanciones',0],['Gastos de procedimientos judiciales',0],['Impuestos indirectos recuperables',0]]}},
+{id:'c25',tm:12,br:1,t:'Comprobación de valores',a:'arts. 32 y 33',
+n:'La Administración puede comprobar el valor de mercado de los gastos (33.1). El beneficiario puede promover la tasación pericial contradictoria «dentro del plazo del primer recurso que proceda» (33.3). «Si la diferencia entre el valor comprobado por la Administración y la tasación practicada por el perito del beneficiario es inferior a 120.000 euros y al 10 por ciento del valor comprobado por la Administración, la tasación del perito del beneficiario servirá de base para el cálculo de la subvención» (33.4).',
+s:'Si la Administración cree que pagaste de más, puede revisar el valor. Puedes defenderte con tu propio perito y, si la diferencia es pequeña, vale el tuyo.',
+e:'La Administración valora una obra en 200.000 € y el perito del beneficiario en 190.000 €. La diferencia es de 10.000 € (un 5 %): menos de 120.000 € y menos del 10 %. Vale la tasación del beneficiario.',
+tr:'Tienen que darse las dos condiciones a la vez. Pedir la tasación suspende la ejecución y el plazo del recurso. Gastos del perito tercero: los paga el beneficiario si la tasación del tercero es inferior a su valor; si es superior, la Administración.',
+d:{k:'flow',i:[['La Administración comprueba el valor de mercado (33.1)'],['El beneficiario pide tasación pericial contradictoria','plazo del 1.er recurso'],['¿Diferencia menor de 120.000 € y del 10 %?'],['Sí: vale la tasación del perito del beneficiario','','ok'],['No: se designa un perito tercero']]}},
+{id:'c26',tm:12,br:2,t:'Gestión presupuestaria y pago',a:'art. 34',
+n:'«Con carácter previo a la convocatoria de la subvención o a la concesión directa de la misma, deberá efectuarse la aprobación del gasto» (34.1). «La resolución de concesión de la subvención conllevará el compromiso del gasto correspondiente» (34.2). «El pago de la subvención se realizará previa justificación» (34.3).',
+s:'Conecta con las fases del gasto del tema 8: se aprueba el gasto antes de convocar, se compromete al conceder y se paga después de justificar.',
+e:'Antes de publicar la convocatoria se aprueba el gasto de 20.000 €. Con la resolución de concesión se compromete. El club cobra cuando justifica, salvo que las bases prevean pagos anticipados o a cuenta.',
+tr:'Pagos a cuenta: fraccionados según el ritmo de ejecución y por el importe justificado. Pagos anticipados: antes de justificar, como financiación necesaria. Ambos deben estar previstos en la normativa reguladora (34.4). No se paga a quien no esté al corriente o deba un reintegro (34.5). No se anticipa a concursados o insolventes.',
+d:{k:'flow',i:[['Aprobación del gasto: antes de convocar'],['Resolución de concesión: compromiso del gasto'],['Justificación de la actividad'],['Pago, si está al corriente y no debe reintegros','','ok']]}},
+{id:'c27',tm:12,br:2,t:'Retención de pagos',a:'art. 35',
+n:'«Una vez acordado el inicio del procedimiento de reintegro, como medida cautelar, el órgano concedente puede acordar (…) la suspensión de los libramientos de pago» (35.1), por resolución motivada (35.2). Debe levantarse «cuando desaparezcan las circunstancias que la originaron o cuando el interesado proponga la sustitución de esta medida cautelar por la constitución de una garantía que se considere suficiente» (35.4.c).',
+s:'Si se abre un reintegro, la Administración puede congelar los pagos pendientes para no seguir pagando mientras lo resuelve.',
+e:'El ayuntamiento inicia un reintegro a una asociación que tiene pendiente el segundo pago. Suspende ese pago hasta resolver.',
+tr:'Solo después de iniciar el reintegro. Procede en todo caso si hay indicios de que no se podrá recuperar el dinero (35.3). El límite es el importe fijado al iniciar el reintegro más los intereses de demora.',
+d:{k:'flow',i:[['Inicio del procedimiento de reintegro'],['Retención cautelar: resolución motivada y notificada con sus recursos'],['Se mantiene hasta resolver el reintegro'],['Se levanta si desaparecen las causas o se aporta garantía suficiente','','ok']]}}
+];
+const BR={11:[['Ámbito de aplicación','Cap. I, arts. 1 a 7'],['Disposiciones comunes','Cap. II, arts. 8 a 21']],12:[['Concesión','Caps. I a III, arts. 22 a 28'],['Gestión y justificación','Cap. IV, arts. 29 a 33'],['Gestión presupuestaria','Cap. V, arts. 34 y 35']]};
+const TL=[
+['Antes','Aprobación del gasto','Antes de la convocatoria.','34.1'],
+['Día 0','Convocatoria en la BDNS y extracto en el diario oficial','Empieza a contar el plazo máximo para resolver.','23.2 y 25.4'],
+['Lo que fije','Presentación de solicitudes','El plazo lo fija la propia convocatoria.','23.2.g'],
+['10 días','Subsanación','Máximo e improrrogable. Si no se subsana, desistimiento.','23.5'],
+['≤ 15 días','Documentos tras una declaración responsable','Se piden antes de la propuesta de resolución.','23.4'],
+['10 días','Emisión de informes','Ampliable por el instructor hasta 2 meses como máximo.','24.3.a'],
+['10 días','Alegaciones a la propuesta provisional','Si no hay hechos nuevos, puede omitirse la audiencia.','24.4'],
+['10 días hábiles','Acreditar plazos de pago (más de 30.000 €)','Desde la notificación de la propuesta provisional, salvo otra previsión de las bases.','13.3 bis'],
+['6 meses','Resolución y notificación','Desde la publicación de la convocatoria. Si vence: silencio desestimatorio.','25.4 y 25.5'],
+['Año natural','Realización de los gastos','Si las bases no fijan plazo, antes de que acabe el año de la concesión.','31.1'],
+['3 meses','Justificación','Desde el fin del plazo para realizar la actividad, si las bases no dicen otra cosa.','30.2'],
+['Tras justificar','Pago','Si está al corriente y no debe reintegros.','34.3 y 34.5'],
+['5 / 2 años','Destino de los bienes','5 años los inscribibles en un registro; 2 años el resto.','31.4.a']];
+const CIF=[['Autorización previa del Consejo de Ministros','Más de 12 millones €','10.2'],['Alcance máximo de una prohibición que no deriva de sentencia firme','5 años','13.5'],['Permanencia en la BDNS de las prohibiciones a) y h)','10 años desde que termina la prohibición','20.2'],['Acreditar los plazos de pago de la Ley 3/2004','Subvenciones de más de 30.000 €','13.3 bis'],['Vigencia del convenio con la entidad colaboradora','4 años; con prórrogas, 6 en total','16.2'],['Documentos que ya tiene la Administración','No se aportan si no han pasado 5 años','23.3'],['Tope de subcontratación sin previsión en las bases','50 %','29.2'],['Requisitos especiales de subcontratación','Más del 20 % del importe de la subvención y más de 60.000 €','29.3'],['Ofertas si se supera la cuantía del contrato menor','Al menos 3','31.3'],['Tasación pericial contradictoria','Diferencia menor de 120.000 € y del 10 %','33.4']];
+const FC=[['¿Por encima de qué cuantía hace falta autorización previa del Consejo de Ministros?','Más de 12 millones €','art. 10.2'],['Alcance máximo de una prohibición que no deriva de sentencia firme','5 años','art. 13.5'],['¿Cuánto tiempo siguen inscritas en la BDNS las prohibiciones a) y h)?','10 años desde que termina la prohibición','art. 20.2'],['¿Desde qué importe se acreditan los plazos de pago de la Ley 3/2004, y en qué plazo?','Más de 30.000 €; 10 días hábiles','art. 13.3 bis'],['Vigencia máxima del convenio con una entidad colaboradora','4 años; con prórrogas, 6 en total','art. 16.2'],['Plazo para aportar la documentación tras una declaración responsable','No superior a 15 días','art. 23.4'],['Plazo de subsanación de la solicitud','10 días, máximo e improrrogable; si no, desistimiento','art. 23.5'],['Plazo de emisión de los informes en la instrucción','10 días; ampliable hasta 2 meses como máximo','art. 24.3.a'],['Plazo de alegaciones a la propuesta provisional','10 días','art. 24.4'],['Plazo máximo para resolver y notificar','6 meses desde la publicación de la convocatoria','art. 25.4'],['Sentido del silencio en la concesión','Desestimatorio','art. 25.5'],['¿Cómo se inicia la concurrencia competitiva?','Siempre de oficio, mediante convocatoria','art. 23.1 y 23.2'],['Subcontratación cuando las bases no fijan porcentaje','Hasta el 50 % del importe de la actividad','art. 29.2'],['¿Cuándo exige la subcontratación contrato escrito y autorización previa?','Más del 20 % del importe de la subvención y más de 60.000 €','art. 29.3'],['Plazo de justificación si las bases no dicen nada','3 meses desde el fin del plazo de la actividad','art. 30.2'],['Plazo para realizar los gastos si las bases no fijan uno','Antes de que acabe el año natural de la concesión','art. 31.1'],['Ofertas cuando el gasto supera la cuantía del contrato menor','Al menos 3','art. 31.3'],['Destino mínimo de los bienes subvencionados','5 años los inscribibles; 2 años el resto','art. 31.4.a'],['Tasación del beneficiario: ¿cuándo vale?','Diferencia menor de 120.000 € y del 10 %','art. 33.4'],['¿Quién administra la BDNS?','La IGAE','art. 20.3'],['¿Quién informa a la BDNS en una entidad local?','La Intervención u órgano que designe la entidad','art. 20.4.c'],['¿Qué conlleva la resolución de concesión?','El compromiso del gasto','art. 34.2']];
+const Q=[
+{p:'Según el art. 2.1 LGS, ¿cuál de estos NO es un requisito para que una entrega dineraria sea subvención?',o:['Que se realice sin contraprestación directa de los beneficiarios','Que esté sujeta al cumplimiento de un objetivo, proyecto, actividad, comportamiento o situación','Que fomente una actividad de utilidad pública o interés social o una finalidad pública','Que el beneficiario sea una persona jurídica privada'],c:3,x:'Art. 2.1: la entrega puede hacerse «a favor de personas públicas o privadas». a), b) y c) son literalmente los tres requisitos de las letras a), b) y c).'},
+{p:'Queda excluido del ámbito de aplicación de la LGS:',o:['El premio de un concurso de fotografía al que hay que presentarse','El premio que se otorga sin la previa solicitud del beneficiario','Una subvención nominativa del presupuesto municipal','Una ayuda a una asociación vecinal concedida en concurrencia competitiva'],c:1,x:'Art. 4.a). a) Si hay que presentarse, hay solicitud y el premio sí está sujeto. c) La nominativa es un supuesto de concesión directa de la propia LGS (22.2.a). d) Es el procedimiento ordinario (22.1).'},
+{p:'El crédito oficial:',o:['Es siempre una subvención','No tiene carácter de subvención en ningún caso','No tiene carácter de subvención, salvo que la Administración subvencione al prestatario la totalidad o parte de los intereses u otras contraprestaciones','Solo es subvención si lo concede una entidad local'],c:2,x:'Art. 2.4.h). a) y b) ignoran la excepción. d) La ley no distingue según la Administración que lo concede.'},
+{p:'Las bases reguladoras de las subvenciones de las corporaciones locales se aprueban:',o:['Por orden ministerial, previo informe de los servicios jurídicos','En el marco de las bases de ejecución del presupuesto, mediante ordenanza general de subvenciones u ordenanza específica','Por resolución de la Intervención de la entidad local','Por real decreto del Gobierno a propuesta del ministro competente'],c:1,x:'Art. 17.2. a) Es la vía del Estado (17.1). c) La Intervención informa a la BDNS (20.4.c), no aprueba bases. d) El real decreto regula la concesión directa excepcional del Estado (28.2).'},
+{p:'Si la prohibición de obtener subvenciones no deriva de sentencia firme, su alcance no podrá exceder de:',o:['Tres años','Cinco años','Diez años','Cuatro años'],c:1,x:'Art. 13.5. c) Diez años es lo que sigue la inscripción en la BDNS después de terminar la prohibición (20.2). d) Cuatro años es la vigencia máxima del convenio con una entidad colaboradora (16.2). a) No aparece en la ley para este caso.'},
+{p:'Convocar una subvención sin seguir el procedimiento de publicación a través de la BDNS es causa de:',o:['Nulidad de pleno derecho de la convocatoria','Anulabilidad de la convocatoria','Irregularidad no invalidante','Reintegro automático de lo concedido'],c:1,x:'Art. 20.8.a), último inciso: «será causa de anulabilidad de la convocatoria». a) y c) son grados de invalidez distintos del que fija la ley. d) No es la consecuencia que prevé el art. 20.8.a).'},
+{p:'El convenio de colaboración con una entidad colaboradora no podrá tener una vigencia superior a:',o:['Dos años, prorrogables hasta cuatro','Cuatro años, sin que con las prórrogas la duración total exceda de seis','Cinco años, prorrogables hasta diez','Cuatro años, prorrogables por otros cuatro'],c:1,x:'Art. 16.2: las prórrogas no pueden superar la vigencia inicial y el total no puede pasar de seis años. d) Daría ocho. Excepción: si la subvención tiene por objeto la subsidiación de préstamos, hasta que se cancelen.'},
+{p:'El procedimiento de concesión en régimen de concurrencia competitiva se inicia:',o:['A solicitud del interesado','De oficio o a solicitud, según prevean las bases','Siempre de oficio, mediante convocatoria aprobada por el órgano competente','Por acuerdo del órgano colegiado de evaluación'],c:2,x:'Art. 23.1 y 23.2. a) y b) contradicen el «siempre de oficio». d) El órgano colegiado evalúa y emite informe (24.4); no inicia el procedimiento.'},
+{p:'Si la solicitud no reúne los requisitos de la convocatoria, se requiere al interesado para que subsane en un plazo de:',o:['15 días, ampliable a petición del interesado','10 días, máximo e improrrogable, advirtiéndole de que si no lo hace se le tendrá por desistido','10 días, prorrogable por otros 5','Un mes, tras el cual se archiva sin más trámite'],c:1,x:'Art. 23.5. a) 15 días es el tope para aportar documentos tras una declaración responsable (23.4). c) El plazo es improrrogable. d) El plazo es de 10 días y el desistimiento exige resolución previa.'},
+{p:'Notificada la propuesta de resolución provisional, el plazo para presentar alegaciones es de:',o:['5 días','10 días','15 días','Un mes'],c:1,x:'Art. 24.4. 15 días corresponde a la documentación tras una declaración responsable (23.4). 5 días y un mes no aparecen para este trámite.'},
+{p:'Plazo máximo para resolver y notificar en concurrencia competitiva y efecto del silencio:',o:['Tres meses desde la solicitud; silencio estimatorio','Seis meses desde la publicación de la convocatoria, salvo que esta posponga sus efectos; silencio desestimatorio','Seis meses desde la presentación de la solicitud; silencio estimatorio','Un año desde la publicación de la convocatoria; silencio desestimatorio'],c:1,x:'Art. 25.4 y 25.5. a) y c) fallan en el plazo o en el cómputo y en el sentido del silencio. d) Duplica el plazo. Un plazo mayor solo lo puede fijar una norma con rango de ley o la normativa de la UE.'},
+{p:'¿Cuál de estas subvenciones NO puede concederse de forma directa?',o:['La prevista nominativamente en el presupuesto de la entidad local','Aquella cuyo otorgamiento venga impuesto por una norma de rango legal','La excepcional, con razones de interés público, social, económico o humanitario que dificulten su convocatoria pública','Aquella cuya cuantía fije un decreto de Alcaldía por razones de urgencia'],c:3,x:'Art. 22.2 solo admite tres supuestos: a), b) y c). d) Un decreto no es una norma con rango de ley y la urgencia no es un supuesto de concesión directa.'},
+{p:'Supuesto: las bases de una subvención municipal permiten subcontratar, pero no fijan porcentaje. ¿Hasta qué porcentaje del importe de la actividad subvencionada puede subcontratar el beneficiario?',o:['20 %','50 %','60 %','100 %, porque las bases lo permiten'],c:1,x:'Art. 29.2. a) El 20 % es un umbral del 29.3 que activa el contrato escrito y la autorización previa, no el tope. c) La cifra del 29.3 son 60.000 €, no un porcentaje. d) Sin porcentaje en las bases rige el tope legal del 50 %.'},
+{p:'Si con la subvención se adquiere un bien inscribible en un registro público, el periodo de destino al fin subvencionado no podrá ser inferior a:',o:['Dos años','Cuatro años','Cinco años','Diez años'],c:2,x:'Art. 31.4.a). a) Dos años es el mínimo para el resto de bienes. b) y d) no aparecen en el artículo.'},
+{p:'Según el art. 34 LGS, la resolución de concesión de la subvención conlleva:',o:['La aprobación del gasto','El compromiso del gasto correspondiente','El reconocimiento de la obligación y el pago','La fiscalización previa del gasto'],c:1,x:'Art. 34.2. a) La aprobación del gasto es anterior: antes de convocar o de conceder de forma directa (34.1). c) El pago se hace previa justificación (34.3). d) La fiscalización previa es un requisito del art. 9.4.d), no un efecto de la concesión.'}];
+const G=[['Subvención','Entrega de dinero público sin contraprestación directa, ligada a un fin de interés público.','art. 2.1'],['Contraprestación directa','Lo que la Administración recibe a cambio. Si existe, no hay subvención.','art. 2.1.a'],['Plan estratégico de subvenciones','Documento previo con objetivos, plazo, costes y financiación de las subvenciones.','art. 8.1'],['Crédito adecuado y suficiente','Hay una partida del presupuesto con dinero disponible para ese gasto.','art. 9.4.b'],['Fiscalización previa','Control de la Intervención antes de aprobar un acto que supone gasto.','art. 9.4.d'],['Bases reguladoras','Reglas de una subvención. En las entidades locales, una ordenanza general o específica.','arts. 9 y 17'],['Beneficiario','Quien realiza la actividad o está en la situación subvencionada.','art. 11'],['Entidad colaboradora','Intermediaria que entrega los fondos o gestiona en nombre y por cuenta del órgano concedente.','art. 12'],['Declaración responsable','El solicitante afirma, bajo su responsabilidad, que cumple; la prueba se le pide después.','art. 23.4'],['BDNS','Base de Datos Nacional de Subvenciones: sistema nacional de publicidad de subvenciones.','arts. 18 y 20'],['IGAE','Intervención General de la Administración del Estado; administra la BDNS.','art. 20.3'],['Anulabilidad','Defecto que permite anular un acto; es menos grave que la nulidad de pleno derecho.','art. 20.8.a'],['Concurrencia competitiva','Procedimiento ordinario: se comparan solicitudes y se concede por orden de valoración.','art. 22.1'],['Prorrateo','Reparto del importe máximo entre los beneficiarios; excepcional y previsto en las bases.','art. 22.1'],['Concesión directa','Concesión sin comparar solicitudes; solo en los tres supuestos del art. 22.2.','arts. 22.2 y 28'],['Subvención nominativa','La que figura en el presupuesto con su dotación y su beneficiario.','art. 22.2.a'],['Convocatoria','Acto que inicia de oficio la concurrencia competitiva.','art. 23'],['Desistimiento','Se tiene por abandonada la solicitud de quien no subsana a tiempo.','art. 23.5'],['Órgano instructor','Tramita el procedimiento y formula las propuestas de resolución.','art. 24'],['Órgano colegiado','Comisión que evalúa y emite informe; propone a través del instructor.','arts. 22.1 y 24.4'],['Propuesta provisional y definitiva','Pasos previos a la resolución; ninguna crea derecho hasta notificar la concesión.','art. 24'],['Silencio desestimatorio','Si vence el plazo sin notificación, la solicitud se entiende denegada.','art. 25.5'],['Reformulación','Ajustar la solicitud al importe propuesto, si es menor que el pedido.','art. 27'],['Subcontratación','Encargar a un tercero la propia actividad subvencionada.','art. 29'],['Cuenta justificativa','Documento con las actividades realizadas y sus gastos desglosados.','art. 30'],['Gasto subvencionable','Gasto necesario, del plazo, pagado y a precio de mercado.','art. 31'],['Tasación pericial contradictoria','Valoración del perito del beneficiario frente a la de la Administración.','art. 33'],['Aprobación del gasto','Fase del gasto previa a la convocatoria o a la concesión directa.','art. 34.1'],['Compromiso del gasto','Fase que conlleva la resolución de concesión.','art. 34.2'],['Pago a cuenta y pago anticipado','A cuenta: según se justifica. Anticipado: antes de justificar. Ambos previstos en las bases.','art. 34.4'],['Retención de pagos','Suspensión cautelar de pagos pendientes una vez iniciado un reintegro.','art. 35'],['Reintegro','Devolución de lo cobrado. Se regula en el Título II, fuera de estos temas.','arts. 30.8 y 37']];
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let paused=false;const sem={};
+const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+function diag(d){let k=0;
+ if(d.k==='flow')return `<ol class="dg flow">${d.i.map(([t,p,c])=>`<li data-s="${k++}" class="${c||''}"><span>${t}</span>${p?`<b class="chip">${p}</b>`:''}</li>`).join('')}${d.r?`<p class="res" data-s="${k++}">${d.r}</p>`:''}</ol>`;
+ if(d.k==='chk')return `<div class="dg"><ul class="chk">${d.i.map(([t,y])=>`<li data-s="${k++}"><span class="mk ${y?'y':'n'}" aria-hidden="true">${y?'✓':'✗'}</span><span>${t}<span class="sr" style="position:absolute;left:-9999px">${y?' (sí)':' (no)'}</span></span></li>`).join('')}</ul>${d.r?`<p class="res" data-s="${k++}">${d.r}</p>`:''}</div>`;
+ if(d.k==='bins'){const it=d.i.map(([t,c])=>({t,c,s:k++}));const col=c=>it.filter(x=>x.c===c).map(x=>`<p data-s="${x.s}">${x.t}</p>`).join('');
+  return `<div class="dg bins"><div><h4>${d.a}</h4>${col('a')}</div><div><h4>${d.b}</h4>${col('b')}</div></div>`}
+ if(d.k==='bar')return `<div class="dg"><div class="gauge" aria-hidden="true"><i data-g style="transform:scaleX(0)"></i>${d.m.map(([v])=>`<span style="left:${v}%">${v} %</span>`).join('')}</div><div class="glist">${d.m.map(([v,t])=>`<p data-s="${k++}">${t}</p>`).join('')}</div></div>`;
+}
+function card(c){return `<article class="card" id="${c.id}" data-txt="${norm(c.t+' '+c.a+' '+c.n+' '+c.s+' '+c.e+' '+c.tr).replace(/"/g,'')}">
+<header><h3>${c.t}</h3><span class="art">${c.a}</span></header>
+${diag(c.d)}
+<div class="norma"><b>Qué dice la norma</b>${c.n}</div>
+<div class="sig"><b>Qué significa</b>${c.s}</div>
+<details class="ej"><summary>Ejemplo</summary><p>${c.e}</p></details>
+<details class="tr"><summary>Trampa de test</summary><p>${c.tr}</p></details>
+<div class="sem" role="group" aria-label="Semáforo de ${c.t}">¿Lo dominas? <button data-v="g" aria-pressed="false">Sí</button><button data-v="y" aria-pressed="false">Dudas</button><button data-v="r" aria-pressed="false">No</button></div></article>`}
+
+[11,12].forEach(tm=>{
+ const cs=C.filter(c=>c.tm===tm);
+ $(`[data-map="${tm}"]`).innerHTML=BR[tm].map((b,i)=>`<div class="branch"><h3>${b[0]}</h3><small>${b[1]}</small><ul>${cs.filter(c=>c.br===i).map(c=>`<li><button data-go="${c.id}">${c.t}</button> <em>${c.a}</em></li>`).join('')}</ul></div>`).join('');
+ $(`[data-bar="${tm}"]`).innerHTML=`<input type="search" placeholder="Buscar en el tema ${tm}" aria-label="Buscar en el tema ${tm}" data-q="${tm}"><div class="seg" role="group" aria-label="Vista"><button data-vista="norma" aria-pressed="false">Norma</button><button data-vista="sig" aria-pressed="false">Significado</button><button data-vista="ambos" aria-pressed="true">Ambos</button></div><button class="btn" data-pause aria-pressed="false">Pausar animaciones</button><button class="btn" data-fs="-1" aria-label="Reducir texto">A−</button><button class="btn" data-fs="1" aria-label="Aumentar texto">A+</button><span class="count" data-n="${tm}">${cs.length} conceptos</span>`;
+ $(`[data-cards="${tm}"]`).innerHTML=cs.map(card).join('')+`<p class="empty" hidden data-empty="${tm}">Ningún concepto contiene ese término. Prueba con un artículo («29») o una palabra más corta.</p>`;
+});
+
+// timeline y tablas
+$('#tl').insertAdjacentHTML('beforeend',TL.map((r,i)=>`<li data-s="${i}"><div class="t">${r[0]}</div><div><h3>${r[1]}</h3><p>${r[2]}</p><p class="a">Art. ${r[3]} LGS</p></div></li>`).join(''));
+$('#cifras').innerHTML=CIF.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="ar">Art. ${r[2]}</td></tr>`).join('');
+$('#glos').innerHTML=G.map(g=>`<dt>${g[0]}</dt><dd>${g[1]} <span>${g[2]}</span></dd>`).join('');
+
+// animación: un solo reloj para todo
+const anims=$$('.dg').map(el=>({el,n:el.querySelectorAll('[data-s]').length,cur:-1,vis:false}));
+const tlA={el:$('#tl'),n:TL.length,cur:-1,vis:false,tl:true};anims.push(tlA);
+function show(a,k){a.el.querySelectorAll('[data-s]').forEach(x=>{const s=+x.dataset.s;x.classList.toggle('on',s<=k);if(a.tl)x.classList.toggle('cur',s===k)});
+ const g=a.el.querySelector('[data-g]');if(g){const m=[...a.el.querySelectorAll('.glist p')];const v=k<0?0:[20,50][Math.min(k,m.length-1)];g.style.transform=`scaleX(${v/100})`}
+ if(a.tl)$('#prog').style.transform=`scaleY(${Math.max(0,(k+1)/a.n)})`}
+const io=new IntersectionObserver(es=>es.forEach(e=>{const a=anims.find(x=>x.el===e.target);if(a)a.vis=e.isIntersecting}));
+anims.forEach(a=>io.observe(a.el));
+if(reduce)anims.forEach(a=>show(a,a.n));
+else setInterval(()=>{if(paused)return;anims.forEach(a=>{if(!a.vis)return;a.cur++;if(a.cur>a.n+2)a.cur=-1;show(a,a.cur)})},1300);
+function setPause(p){paused=p;$$('[data-pause],#pause').forEach(b=>{b.setAttribute('aria-pressed',p);b.textContent=p?'Reanudar animaciones':'Pausar animaciones'});if(p)anims.forEach(a=>{a.cur=a.n;show(a,a.n)})}
+if(reduce)$$('[data-pause],#pause').forEach(b=>b.hidden=true);
+
+// navegación por hash
+const views=['tema-11','tema-12','plazos','flashcards','test','glosario'];
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'tema-11';
+ $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ $$('nav.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){const el=document.getElementById(b.dataset.go);el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),1800);return}
+ if(b.dataset.vista){document.body.dataset.vista=b.dataset.vista;$$('[data-vista]').forEach(x=>{if(x.tagName==='BUTTON')x.setAttribute('aria-pressed',x.dataset.vista===b.dataset.vista)});return}
+ if(b.hasAttribute('data-pause')||b.id==='pause'){setPause(!paused);return}
+ if(b.dataset.fs){const cur=parseFloat(getComputedStyle(document.documentElement).fontSize);document.documentElement.style.setProperty('--fs',Math.min(22,Math.max(13,cur+ +b.dataset.fs))+'px');return}
+ const sm=b.closest('.sem');if(sm){const id=sm.closest('.card').id;sem[id]=sem[id]===b.dataset.v?null:b.dataset.v;sm.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===sem[id]));renderSem();return}
+});
+document.addEventListener('input',e=>{const q=e.target.dataset.q;if(!q)return;const t=norm(e.target.value.trim());let n=0;
+ $$(`[data-cards="${q}"] .card`).forEach(c=>{const ok=!t||c.dataset.txt.includes(t);c.hidden=!ok;if(ok)n++});
+ $(`[data-empty="${q}"]`).hidden=n>0;$(`[data-n="${q}"]`).textContent=`${n} conceptos`});
+
+// flashcards
+let deck=FC.map((_,i)=>i),pos=0;const rep=new Set(),ok=new Set();
+function fcShow(){const fc=$('#fc');fc.classList.remove('flip');const i=deck[pos];
+ $('#fcf').textContent=FC[i][0];$('#fcb').innerHTML=`<span>${FC[i][1]}</span><small>${FC[i][2]} LGS</small>`;
+ $('#fcpos').textContent=`Tarjeta ${pos+1} de ${deck.length}`;$('#fcstat').textContent=`Lo sabía: ${ok.size}. Repasar: ${rep.size}.`}
+const flip=()=>$('#fc').classList.toggle('flip');
+$('#fchit').addEventListener('click',flip);
+const next=()=>{pos=(pos+1)%deck.length;fcShow()};
+$('#fcyes').onclick=()=>{const i=deck[pos];ok.add(i);rep.delete(i);next()};
+$('#fcno').onclick=()=>{const i=deck[pos];rep.add(i);ok.delete(i);next()};
+$('#fconly').onclick=()=>{if(!rep.size){$('#fcstat').textContent='No hay tarjetas marcadas para repasar.';return}deck=[...rep];pos=0;fcShow()};
+$('#fcall').onclick=()=>{deck=FC.map((_,i)=>i);pos=0;fcShow()};
+fcShow();
+
+// test
+const ans={};
+function renderQ(only){$('#qs').innerHTML=Q.map((q,i)=>{if(only&&!only.includes(i))return'';return `<div class="q" data-i="${i}"><h3><span>${i+1}.</span> ${q.p}</h3><div class="opts">${q.o.map((o,j)=>`<button data-o="${j}">${'abcd'[j]}) ${o}</button>`).join('')}</div><p class="fb" role="status"></p></div>`}).join('');upd()}
+function upd(){const n=Object.values(ans).filter(Boolean).length;$('#score').textContent=`${n} / ${Q.length}`}
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const box=b.closest('.q');if(box.classList.contains('done'))return;
+ const i=+box.dataset.i,j=+b.dataset.o,q=Q[i];ans[i]=j===q.c;box.classList.add('done');
+ box.querySelectorAll('[data-o]').forEach(x=>{if(+x.dataset.o===q.c)x.classList.add('ok');else if(x===b)x.classList.add('ko')});
+ box.querySelector('.fb').innerHTML=`<b>${j===q.c?'Correcta.':'Incorrecta. La correcta es la '+'abcd'[q.c]+').'}</b> ${q.x}`;upd()});
+$('#retry').onclick=()=>{const f=Q.map((_,i)=>i).filter(i=>ans[i]===false);if(!f.length){$('#score').textContent+=' (sin fallos que repetir)';return}f.forEach(i=>delete ans[i]);renderQ(f)};
+$('#reset').onclick=()=>{for(const k in ans)delete ans[k];renderQ()};
+renderQ();
+function renderSem(){const r=C.filter(c=>sem[c.id]==='r'),y=C.filter(c=>sem[c.id]==='y'),g=C.filter(c=>sem[c.id]==='g');
+ const li=a=>a.map(c=>`<li>${c.t} (${c.a}, tema ${c.tm})</li>`).join('');
+ $('#semsum').innerHTML=`<h3 style="font-size:1.2rem">Tu semáforo</h3>`+(r.length+y.length+g.length?`<p>Dominados: ${g.length}. Con dudas: ${y.length}. Pendientes: ${r.length}.</p>${r.length?`<p><b>Repasa primero:</b></p><ul>${li(r)}</ul>`:''}${y.length?`<p><b>Después:</b></p><ul>${li(y)}</ul>`:''}`:'<p class="count">Marca cada concepto como Sí, Dudas o No en su folio y aquí verás qué repasar.</p>')}
+renderSem();
+}
+</script>
+</body>
+</html>
